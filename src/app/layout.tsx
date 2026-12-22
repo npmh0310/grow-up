@@ -30,9 +30,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   await connection();
   const day = vietnamDate(new Date());
+  // Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes before hydration; only these two tags' own attributes are exempt.
   return (
-    <html data-type="software" lang="vi" className={fontSans.variable}>
-      <body><DailyActivityProvider initialDay={day}>{children}</DailyActivityProvider></body>
+    <html data-type="software" lang="vi" className={fontSans.variable} suppressHydrationWarning>
+      <body suppressHydrationWarning><DailyActivityProvider initialDay={day}>{children}</DailyActivityProvider></body>
     </html>
   );
 }
