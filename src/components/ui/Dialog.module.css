@@ -1,0 +1,205 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 34, 36, 0.42);
+  animation: fade var(--duration) ease-out;
+}
+
+.content {
+  position: fixed;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+  outline: none;
+}
+
+/* Centered dialog */
+.dialog {
+  top: 50%;
+  left: 50%;
+  width: min(calc(100vw - 32px), 480px);
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--radius-frame);
+  transform: translate(-50%, -50%);
+  animation: pop var(--duration) ease-out;
+}
+.wide {
+  width: min(calc(100vw - 32px), 640px);
+}
+
+/* Sheets */
+.sheet {
+  top: 0;
+  bottom: 0;
+  width: min(88vw, 320px);
+  max-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.left {
+  left: 0;
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  animation: slideLeft 200ms ease-out;
+}
+.right {
+  right: 0;
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  animation: slideRight 200ms ease-out;
+}
+.bottom {
+  top: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-height: min(88dvh, 720px);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  animation: slideUp 200ms ease-out;
+}
+
+@media (max-width: 767.98px) {
+  /* Long dialogs become a full-height sheet on phones. */
+  .dialog {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    transform: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: slideUp 200ms ease-out;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+.headerText {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.close {
+  margin: -8px -8px 0 0;
+}
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%);
+  }
+}
+@keyframes slideLeft {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slideRight {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Dropdown menu */
+.menu {
+  z-index: 60;
+  min-width: 220px;
+  max-width: min(calc(100vw - 32px), 320px);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-overlay);
+  animation: fade var(--duration) ease-out;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.menuItem svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+}
+.menuItem[data-highlighted] {
+  background: var(--color-surface-muted);
+}
+.menuItem[data-disabled] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.menuItemDanger {
+  color: var(--color-danger);
+}
+.menuItemDanger svg {
+  color: currentColor;
+}
+.menuItemText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.menuItemHint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.menuLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.menuSeparator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-border);
+}

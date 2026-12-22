@@ -1,0 +1,178 @@
+/* Warm cream surfaces, deep teal accent, sunrise-orange highlight; shared by every preview route. */
+:root {
+  --color-canvas: #f8f6f1;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0ede5;
+  --color-text: #152224;
+  --color-text-muted: #5f6a6b;
+  --color-accent: #0e6466;
+  --color-accent-hover: #0b5557;
+  --color-accent-soft: #dcf0ee;
+  --color-hero: #0e6466;
+  --color-highlight: #ffb347;
+  /* Cards share the button language: flat fill, 2px rim, thicker bottom edge in a darker shade of the fill. */
+  --tile-mint: #cdeceb;
+  --tile-butter: #ffe7bf;
+  --tile-sage: #dcefd2;
+  --tile-plain: #ffffff;
+  --tile-mint-edge: #a9d6d3;
+  --tile-butter-edge: #f2cf92;
+  --tile-sage-edge: #bcdcae;
+  --tile-edge-width: 4px;
+  --radius-tile: 22px;
+  /* Thin 2px bottom edges: buttons look pressable and sink on :active. */
+  --color-accent-edge: #07444a;
+  --color-highlight-edge: #d98a1f;
+  --color-danger-edge: #9c2015;
+  --color-edge: #e5e1d7;
+  --color-streak: #b8610e;
+  --color-on-accent: #ffffff;
+  --color-border: #e5e1d7;
+  --color-border-strong: #a7aca9;
+  --color-hover: rgba(14, 40, 42, 0.045);
+
+  --color-danger: #d93a2b;
+  --color-danger-hover: #c23224;
+  --color-danger-soft: #fdeceb;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf3dc;
+  --color-success: #1e7a46;
+  --color-success-soft: #e7f4ec;
+
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 21px;
+  --text-2xl: 24px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-control: 12px;
+  --radius-panel: 16px;
+  --radius-frame: 18px;
+  --radius-pill: 999px;
+
+  --control-height: 40px;
+  --input-height: 42px;
+
+  --shadow-overlay: 0 8px 28px rgba(14, 40, 42, 0.10);
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
+
+  --sidebar-width: 208px;
+  --topbar-height: 56px;
+  --mobile-nav-height: 64px;
+  --content-max: 1120px;
+
+  --duration: 120ms;
+  --edge: 2px;
+  --shadow-card: 0 1px 2px rgba(14, 40, 42, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
+input, textarea { caret-color: var(--color-accent); }
+:target { scroll-margin-top: 80px; }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Ginger nằm nghỉ và chờ bạn</title>
+  <ellipse cx="122" cy="209" rx="91" ry="8" fill="#0e6466" opacity=".04"/>
+  <ellipse cx="122" cy="209" rx="76" ry="5" fill="#0e6466" opacity=".06"/>
+  <path d="M76 174Q65 122 123 112T198 156Q217 194 166 202H82Z" fill="#ffb347"/>
+  <path d="M139 114q-6 14 2 22m16-20q-3 13 4 20m15-14q-2 10 5 17" stroke="#ca641f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M169 186C224 198 217 145 197 150C180 155 212 179 160 179" stroke="#ff963d" stroke-width="23" stroke-linecap="round"/>
+  <path d="m205 165 10 2m-19 20 3 8" stroke="#ca641f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M101 188C112 180 127 181 132 190C141 205 120 209 105 204C98 202 96 194 101 188Z" fill="#f8f6f1"/>
+  <g transform="translate(22 96) scale(1.42) rotate(7 40 40)">
+  <path d="M11 36 10 13Q10 7 16 10L30 20Q40 17 50 20L64 10Q70 7 70 13L69 36Q76 45 72 57Q67 73 40 73T8 57Q4 45 11 36Z" fill="#ffb347"/>
+  <path d="m16 29-1-13 12 9Zm37-4 12-9-1 13Z" fill="#dd744b"/>
+  <path d="M29 21q-2 8 3 10 5-3 4-12Zm11-2q-3 8 1 12 5-3 5-11Zm12 3q-5 5-3 9 6 0 9-6Z" fill="#ca641f"/>
+  <path d="M17 52q2-12 13-10 10 1 10 8 0-7 10-8 11-2 13 10 3 15-23 15T17 52Z" fill="#f8f6f1"/>
+  <path d="M22 40q5 6 10 0m16 0q5 6 10 0" stroke="#0e6466" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M36 49q4-3 8 0l-4 5Z" fill="#dd744b"/>
+  <path d="M40 54q-4 7-8 2m8-2q4 7 8 2" stroke="#0e6466" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  </g>
+  <path d="M37 194C43 187 54 189 60 194C67 188 78 188 84 195C93 207 74 212 60 207C45 212 27 205 37 194Z" fill="#f8f6f1"/>
+</svg>

@@ -1,0 +1,11 @@
+file:///Users/nguyenphuocminhhieu/.codex/skills/design-taste-frontend/scripts/consistency.mjs:3690
+    proc.once('exit', (c) => { clearTimeout(t); rej(new Error('Chrome exited early (' + c + ')')); });
+                                                    ^
+
+Error: Chrome exited early (null)
+    at ChildProcess.<anonymous> (file:///Users/nguyenphuocminhhieu/.codex/skills/design-taste-frontend/scripts/consistency.mjs:3690:53)
+    at Object.onceWrapper (node:events:623:26)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+
+Node.js v25.2.1

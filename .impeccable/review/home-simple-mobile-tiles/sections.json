@@ -1,0 +1,36 @@
+{
+ "url": "http://127.0.0.1:3100/",
+ "views": {
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 1090,
+   "screens": 1.29,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "div",
+     "id": "",
+     "cls": "YeEf2G_home",
+     "top": 73,
+     "h": 913,
+     "hScreens": 1.08,
+     "offGrid": 69,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 73
+      },
+      {
+       "file": "mobile-sec-01-b.jpg",
+       "scrollY": 142
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-11-24T16:33:06.597Z"
+}

@@ -1,0 +1,70 @@
+{
+ "url": "http://127.0.0.1:3100/preview/year",
+ "views": {
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 844,
+   "screens": 1,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "header",
+     "id": "",
+     "cls": "lnUIdW_pageHeader",
+     "top": 73,
+     "h": 69,
+     "hScreens": 0.08,
+     "offGrid": 69,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 0,
+       "cutTop": 73,
+       "height": 69
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "section",
+     "id": "",
+     "cls": "cegLpG_yearIntro",
+     "top": 166,
+     "h": 103,
+     "hScreens": 0.12,
+     "offGrid": 103,
+     "tiles": [
+      {
+       "file": "mobile-sec-02-a.jpg",
+       "scrollY": 0,
+       "cutTop": 166,
+       "height": 103
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "section",
+     "id": "",
+     "cls": "cegLpG_section",
+     "top": 301,
+     "h": 268,
+     "hScreens": 0.32,
+     "offGrid": 268,
+     "tiles": [
+      {
+       "file": "mobile-sec-03-a.jpg",
+       "scrollY": 0,
+       "cutTop": 301,
+       "height": 268
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-11-24T16:05:13.911Z"
+}

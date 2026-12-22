@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T03:51:46.140292+00:00",
+  "title": "Design System: Grow Up",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface"
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Surface Muted"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text"
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent"
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Accent Hover"
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Accent Soft"
+      },
+      "on-accent": {
+        "role": "local",
+        "displayName": "On Accent"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Border Strong"
+      },
+      "hover": {
+        "role": "local",
+        "displayName": "Hover"
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger"
+      },
+      "danger-hover": {
+        "role": "semantic",
+        "displayName": "Danger Hover"
+      },
+      "danger-soft": {
+        "role": "semantic",
+        "displayName": "Danger Soft"
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning"
+      },
+      "warning-soft": {
+        "role": "semantic",
+        "displayName": "Warning Soft"
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success"
+      },
+      "success-soft": {
+        "role": "semantic",
+        "displayName": "Success Soft"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page headings; mobile steps down to 21px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Existing compact dashboard title role."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Existing compact dashboard body role."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Existing compact dashboard label role."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Existing compact dashboard caption role."
+      },
+      "home-quote": {
+        "displayName": "Home Energy",
+        "purpose": "Open energy row: 18px/1.6 medium-weight quote, 48ch maximum, 16px on mobile."
+      },
+      "home-stage": {
+        "displayName": "Home Stage",
+        "purpose": "21px/1.4 medium-weight stage title on all widths, beside shared 96px short-plan art."
+      },
+      "annual-title": {
+        "displayName": "Annual Goal Title",
+        "purpose": "21px/1.5 medium-weight annual goal title."
+      },
+      "life-invitation": {
+        "displayName": "Life Invitation",
+        "purpose": "21px/1.6 medium-weight invitation above the wish form."
+      },
+      "planning-title-mobile": {
+        "displayName": "Planning Title Mobile",
+        "purpose": "Intentional compact 18px annual title and Life invitation below 768px; retain their respective 1.5/1.6 line heights."
+      },
+      "navigation-label": {
+        "displayName": "Navigation Label",
+        "purpose": "11px labels in the five-action mobile dock."
+      },
+      "headline-mobile": {
+        "displayName": "Mobile Headline",
+        "purpose": "Existing 21px mobile page heading, with the headline line height and tracking."
+      },
+      "home-quote-mobile": {
+        "displayName": "Mobile Energy",
+        "purpose": "16px/1.6 medium-weight quote below 768px."
+      },
+      "home-next-heading": {
+        "displayName": "Today Step Heading",
+        "purpose": "18px/1.4 medium-weight heading beside shared daily-plan art."
+      },
+      "home-support-heading": {
+        "displayName": "Home Support Heading",
+        "purpose": "16px semibold annual-goal and due-habit headings in aligned ruled headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 8px 28px rgba(36, 40, 32, 0.10)",
+        "purpose": "Menus and overlays."
+      },
+      {
+        "name": "mobile-dock",
+        "value": "0 8px 32px rgba(36, 61, 40, 0.13)",
+        "purpose": "Separate mobile navigation from scrolling content."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent)",
+        "purpose": "Visible keyboard focus on shared controls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration",
+        "value": "150ms",
+        "purpose": "Shared state transitions; suppressed for reduced motion."
+      },
+      {
+        "name": "progress",
+        "value": "width 200ms ease",
+        "purpose": "Shared progress bar transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "767.98px"
+      },
+      {
+        "name": "tablet-min",
+        "value": "768px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "1023.98px"
+      },
+      {
+        "name": "desktop-min",
+        "value": "1024px"
+      },
+      {
+        "name": "home-narrow-max",
+        "value": "1100px"
+      },
+      {
+        "name": "result-fields-stack-max",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Existing primary control.",
+      "html": "<button class=\"ds-button ds-primary\">Tiếp tục</button>",
+      "css": ".ds-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--control-height); padding:0 var(--space-4); border:1px solid transparent; border-radius:var(--radius-control); font-family:var(--font-sans); font-size:var(--text-sm); font-weight:500; line-height:1.2; cursor:pointer; transition:background-color var(--duration) ease,border-color var(--duration) ease,color var(--duration) ease,transform var(--duration) ease; } .ds-button:focus-visible { outline:none; box-shadow:var(--focus-ring); } .ds-button:active { transform:translateY(1px); }.ds-primary { background:var(--color-accent); color:var(--color-on-accent); } .ds-primary:hover { background:var(--color-accent-hover); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Existing secondary control.",
+      "html": "<button class=\"ds-button ds-secondary\">Tiếp tục</button>",
+      "css": ".ds-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--control-height); padding:0 var(--space-4); border:1px solid transparent; border-radius:var(--radius-control); font-family:var(--font-sans); font-size:var(--text-sm); font-weight:500; line-height:1.2; cursor:pointer; transition:background-color var(--duration) ease,border-color var(--duration) ease,color var(--duration) ease,transform var(--duration) ease; } .ds-button:focus-visible { outline:none; box-shadow:var(--focus-ring); } .ds-button:active { transform:translateY(1px); }.ds-secondary { background:var(--color-surface); color:var(--color-text);border-color:var(--color-border-strong); } .ds-secondary:hover { background:var(--color-surface-muted); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Existing ghost control.",
+      "html": "<button class=\"ds-button ds-ghost\">Tiếp tục</button>",
+      "css": ".ds-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--control-height); padding:0 var(--space-4); border:1px solid transparent; border-radius:var(--radius-control); font-family:var(--font-sans); font-size:var(--text-sm); font-weight:500; line-height:1.2; cursor:pointer; transition:background-color var(--duration) ease,border-color var(--duration) ease,color var(--duration) ease,transform var(--duration) ease; } .ds-button:focus-visible { outline:none; box-shadow:var(--focus-ring); } .ds-button:active { transform:translateY(1px); }.ds-ghost { background:transparent; color:var(--color-text); } .ds-ghost:hover { background:var(--color-hover); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Existing danger control.",
+      "html": "<button class=\"ds-button ds-danger\">Tiếp tục</button>",
+      "css": ".ds-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--control-height); padding:0 var(--space-4); border:1px solid transparent; border-radius:var(--radius-control); font-family:var(--font-sans); font-size:var(--text-sm); font-weight:500; line-height:1.2; cursor:pointer; transition:background-color var(--duration) ease,border-color var(--duration) ease,color var(--duration) ease,transform var(--duration) ease; } .ds-button:focus-visible { outline:none; box-shadow:var(--focus-ring); } .ds-button:active { transform:translateY(1px); }.ds-danger { background:var(--color-danger); color:var(--color-on-accent); } .ds-danger:hover { background:var(--color-danger-hover); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Shared labeled text input.",
+      "html": "<label class=\"ds-field\">Tên công việc<input class=\"ds-input\" placeholder=\"Việc nhỏ tiếp theo\" /></label>",
+      "css": ".ds-field {display:grid;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--text-sm);font-weight:500;} .ds-input {min-height:var(--input-height);padding:0 var(--space-4);background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border-strong);border-radius:var(--radius-control);font-family:var(--font-sans);font-size:var(--text-md);transition:border-color var(--duration) ease,box-shadow var(--duration) ease;} .ds-input:hover {border-color:var(--color-text);} .ds-input:focus-visible {outline:none;border-color:var(--color-accent);box-shadow:0 0 0 1px var(--color-accent);} @media(max-width:767.98px){.ds-input{font-size:16px;}}"
+    },
+    {
+      "name": "Accent Badge",
+      "kind": "chip",
+      "refersTo": "badge-accent",
+      "description": "Informational accent status, not an interactive filter.",
+      "html": "<span class=\"ds-badge\">Đang thực hiện</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;min-height:24px;max-width:100%;padding:2px 10px;border-radius:var(--radius-pill);background:var(--color-accent-soft);color:var(--color-accent-hover);font-family:var(--font-sans);font-size:var(--text-xs);font-weight:500;line-height:1.2;}"
+    },
+    {
+      "name": "Working Band",
+      "kind": "custom",
+      "refersTo": "home-journey",
+      "description": "One compact white journey panel combining stage, parent goal, measured result and next action. Annual goals stay open beside it.",
+      "html": "<section class=\"ds-journey\"><div class=\"ds-head\"><img src=\"/art/shared/short-v1.webp\" width=\"80\" height=\"53\" alt=\"\" /><div><h3>Chạy liên tục5km</h3><a href=\"/preview/year\">Chạy10km pace6 trong năm nay</a></div></div><p>3 /5km đã ghi nhận</p><div class=\"ds-next\"><h4>Bước hôm nay</h4><p>Ghi lại quãng đường và pace buổi chạy</p><button class=\"ds-record\">Ghi kết quả</button></div></section>",
+      "css": ".ds-journey{padding:24px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;color:var(--color-text);font-family:var(--font-sans);}.ds-head{display:flex;align-items:center;gap:16px;margin-bottom:24px;}.ds-head h3{font-size:18px;font-weight:500;line-height:1.5;}.ds-head a{font-size:12px;color:var(--color-text-muted);}.ds-next{margin-top:24px;padding-top:20px;border-top:1px solid var(--color-border);}.ds-next h4{font-size:12px;color:var(--color-text-muted);font-weight:500;}.ds-next p{font-size:14px;}.ds-record{min-height:44px;padding:0 16px;background:var(--color-accent);color:var(--color-on-accent);border:0;border-radius:6px;}.ds-record:hover{background:var(--color-accent-hover);}"
+    },
+    {
+      "name": "Daily Energy",
+      "kind": "custom",
+      "refersTo": "home-quote",
+      "description": "Dominant forest quote banner with white text and citation; existing energy art rests on a pale circular stage.",
+      "html": "<aside class=\"ds-quote\" aria-label=\"Câu tiếp năng lượng\"><div><blockquote>Chân cứng đá mềm.</blockquote><a href=\"https://vi.wikiquote.org/wiki/Tục_ngữ_Việt_Nam\">Tục ngữ Việt Nam · Wikiquote</a></div><div class=\"ds-quote-art\"><img src=\"/art/shared/energy-v1.webp\" width=\"112\" height=\"75\" alt=\"\" /></div></aside>",
+      "css": ".ds-quote{display:grid;grid-template-columns:minmax(0,1fr)112px;gap:32px;align-items:center;padding:28px 32px;background:var(--color-accent);color:var(--color-on-accent);border-radius:14px;font-family:var(--font-sans);}.ds-quote blockquote{margin:0;font-size:21px;font-weight:500;line-height:1.55;}.ds-quote a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-size:12px;color:inherit;opacity:.8;}.ds-quote a:focus-visible{outline:2px solid var(--color-on-accent);outline-offset:3px;opacity:1;}.ds-quote-art{width:112px;height:112px;display:grid;place-items:center;background:var(--color-accent-soft);border-radius:50%;}.ds-quote-art img{max-width:100%;height:auto;}@media(max-width:767.98px){.ds-quote{grid-template-columns:minmax(0,1fr)80px;padding:24px;gap:16px;}.ds-quote blockquote{font-size:18px;}.ds-quote-art{width:80px;height:80px;}}"
+    },
+    {
+      "name": "Mobile Dock",
+      "kind": "nav",
+      "refersTo": "mobile-dock",
+      "description": "Five direct mobile routes with aligned two-line labels; add-task hash selects the center action. The avatar beside the bell opens the right sheet.",
+      "html": "<nav class=\"ds-dock\" aria-label=\"Điều hướng nhanh\"><a class=\"ds-item\" href=\"/\" aria-current=\"page\"><span class=\"ds-glyph\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 10 9-7 9 7v11h-6v-7H9v7H3z\"/></svg></span><span class=\"ds-label\">Trang chủ</span></a><a class=\"ds-item\" href=\"/preview/today\"><span class=\"ds-glyph\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 11h18m-11 5 2 2 4-4\"/></svg></span><span class=\"ds-label\">Hôm nay</span></a><a class=\"ds-item ds-capture\" href=\"/preview/today#new-task\"><span class=\"ds-capture-glyph\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></span><span class=\"ds-label\">Thêm việc</span></a><a class=\"ds-item\" href=\"/preview/year\"><span class=\"ds-glyph\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 11h18M8 15h2m4 0h2m-8 3h2\"/></svg></span><span class=\"ds-label\">Năm nay</span></a><a class=\"ds-item\" href=\"/preview/life\"><span class=\"ds-glyph\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 20 7-16 4 9 3-6 4 13H3z\"/></svg></span><span class=\"ds-label\">Cuộc đời</span></a></nav>",
+      "css": ".ds-dock {\n    display: grid;\n    grid-template-columns: repeat(5, minmax(0, 1fr));\n    height: var(--mobile-nav-height);\n    padding: 6px;\n    background: var(--color-surface);\n    border-radius: 22px;\n    box-shadow: 0 8px 32px rgba(36, 61, 40, 0.13);\n  }\n.ds-item {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  min-width: 0;\n  min-height: 44px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: var(--color-text-muted);\n  font-size: 11px;\n  font-weight: 400;\n  text-decoration: none;\n  white-space: nowrap;\n  cursor: pointer;\n  border-radius: 12px;\n}\n.ds-glyph { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 10px; transition: background-color 180ms ease, color 180ms ease, transform 180ms ease; }\n.ds-item svg { width: 20px; height: 20px; stroke-width: 1.8; }\n.ds-item:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }\n.ds-item:hover .ds-glyph { background: var(--color-accent-soft); }\n.ds-item[aria-current=\"page\"] { color: var(--color-accent); font-weight: 600; }\n.ds-item[aria-current=\"page\"] .ds-glyph { background: var(--color-accent); color: var(--color-on-accent); transform: translateY(-1px); }\n.ds-item[aria-current=\"page\"] svg { stroke-width: 2.2; }\n.ds-capture { gap: 4px; color: var(--color-accent); font-weight: 500; }\n.ds-capture-glyph { display: grid; place-items: center; width: 40px; height: 30px; flex: none; background: var(--color-accent-soft); color: var(--color-accent); border-radius: 12px; transition: transform 180ms ease, background-color 180ms ease; }\n.ds-capture-glyph svg { width: 24px; height: 24px; stroke-width: 2; }\n.ds-capture:hover .ds-capture-glyph { background: #dfe8d9; transform: translateY(-1px); }\n.ds-capture:active .ds-capture-glyph, .ds-capture[data-state=\"open\"] .ds-capture-glyph { transform: translateY(1px); }\n.ds-capture[aria-current=\"page\"] .ds-capture-glyph {\n  background: var(--color-accent);\n  color: var(--color-on-accent);\n}\n.ds-label { display: flex; align-items: center; justify-content: center; width: 100%; height: 26px; white-space: normal; text-align: center; line-height: 1.15; }\n.ds-item { font-family: var(--font-sans); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Cùng tiến lên mỗi ngày",
+    "overview": "Grow Up keeps its established forest green, warm light canvas and Be Vietnam Pro typography. It is a compact Vietnamese personal dashboard: clear actions, quiet supporting text and generous separation between practical groups. The existing SVG logo remains the identity asset.\n\nHome is a familiar daily overview: visible greeting, Vietnam-calendar date and pending-task link; a prominent forest-green quote banner; one white current-stage panel with its next action; an open annual-goal list; and daily habits. Approved minimalist section illustrations remain shared by role, never by goal topic. The mobile dock keeps its five visible actions and avatar menu.\n\n**Key Characteristics:**\n- Forest green actions and warm neutral surfaces.\n- Compact Vietnamese typography with clear diacritics.\n- Flat content groups with selective navigation lift.",
+    "keyCharacteristics": [
+      "Forest green actions and warm neutral surfaces.",
+      "Compact Vietnamese typography with clear diacritics.",
+      "Flat content groups with selective navigation lift."
+    ],
+    "rules": [
+      {
+        "name": "The Existing Green Rule",
+        "body": "Use the incumbent accent and its existing hover and soft states for primary actions and selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Compact Type Rule",
+        "body": "Keep the existing compact hierarchy; do not inflate navigation or supporting text into display typography.",
+        "section": "typography"
+      },
+      {
+        "name": "The Selective Lift Rule",
+        "body": "Reserve structural shadows for overlays and the floating mobile dock.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the existing logo, forest green and Be Vietnam Pro typography.",
+      "Do keep active navigation visible with pale desktop selection and a solid forest mobile icon background.",
+      "Do retain visible keyboard focus, accessible labels, reduced motion and mobile safe-area clearance.",
+      "Do use real source links and explicit demo or fallback labels where the current components provide them."
+    ],
+    "donts": [
+      "Don't replace the approved compact type with a new display face or oversized scale.",
+      "Don't use shadows on every content card; retain the flat tonal surfaces.",
+      "Don't present demo goal progress, quick capture or account states as persisted user data."
+    ]
+  }
+}

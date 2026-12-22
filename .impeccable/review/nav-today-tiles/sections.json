@@ -1,0 +1,52 @@
+{
+ "url": "http://127.0.0.1:3100/preview/today",
+ "views": {
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 1412,
+   "screens": 1.67,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "header",
+     "id": "",
+     "cls": "lnUIdW_pageHeader",
+     "top": 73,
+     "h": 50,
+     "hScreens": 0.06,
+     "offGrid": 50,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 73
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "_8_iwoW_layout",
+     "top": 185,
+     "h": 1124,
+     "hScreens": 1.33,
+     "offGrid": 280,
+     "tiles": [
+      {
+       "file": "mobile-sec-02-a.jpg",
+       "scrollY": 185
+      },
+      {
+       "file": "mobile-sec-02-b.jpg",
+       "scrollY": 465
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-11-24T15:34:05.415Z"
+}

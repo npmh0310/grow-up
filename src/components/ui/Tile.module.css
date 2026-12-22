@@ -1,0 +1,15 @@
+/* Shared cards (Home, Today, Year, Life). Same language as the edged buttons: flat fill, 2px rim, thicker bottom edge. No blur, no gradient. */
+.tile { position: relative; border: 2px solid var(--tile-edge, var(--color-edge)); border-bottom-width: var(--tile-edge-width); border-radius: var(--radius-tile); padding: 18px; background: var(--tile, var(--tile-plain)); }
+.mint { --tile: var(--tile-mint); --tile-edge: var(--tile-mint-edge); }
+.butter { --tile: var(--tile-butter); --tile-edge: var(--tile-butter-edge); }
+.sage { --tile: var(--tile-sage); --tile-edge: var(--tile-sage-edge); }
+.plain { --tile: var(--tile-plain); --tile-edge: var(--color-edge); }
+/* The one loud card per screen: the current focus */
+.highlight { --tile: var(--color-highlight); --tile-edge: var(--color-highlight-edge); --color-text-muted: #4d3610; }
+.chip { flex: none; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, .85); display: inline-grid; place-items: center; overflow: hidden; color: var(--color-accent); }
+
+/* Icon badge in the top-right corner of a card */
+.cornerChip { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .7); display: grid; place-items: center; color: var(--color-text); }
+.plain .cornerChip { background: var(--color-surface-muted); }
+.cut > h2, .cut > h4 { margin-right: 40px; }
+@media (max-width: 767.98px) { .tile { padding: 16px; } }

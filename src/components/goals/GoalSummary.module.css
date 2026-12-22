@@ -1,0 +1,23 @@
+.goal {
+  display: grid;
+  gap: var(--space-3);
+}
+.title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.next {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.next span {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

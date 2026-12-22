@@ -1,0 +1,23 @@
+# Ginger — bạn đồng hành của Grow Up
+
+- **Tính cách:** tò mò, kiên nhẫn, ấm áp; vui vì một bước nhỏ, không thúc ép thành tích.
+- **Ý tưởng:** “với tay lên = lớn lên từng bước”; đốm sáng ở gần, có thể chạm tới.
+- Tham chiếu tinh thần mèo cam mướp Ginger của Notchi; tạo hình mới, không đồ lại ảnh.
+- **Dấu riêng:** đầu bè, tai tròn nhọn, ba sọc trán, mắt teal, mõm kem hình đôi má.
+- **Hình khối:** khối phẳng bo mềm, thân quả lê, chân ngắn, đuôi cong; không viền bao đen.
+- Dùng path/shape SVG thuần; không ảnh nhúng, gradient, đổ bóng hay hiệu ứng phát sáng.
+- **Màu lông:** cam `#ffb347`; mảng chân/tay/đuôi `#ff963d`.
+- **Sọc:** cam đất `#ca641f`; tai trong/mũi `#dd744b`.
+- **Má, bụng:** kem `#f8f6f1`; mắt và miệng teal `#0e6466`.
+- **Hệ app:** teal `#0e6466`, cam `#ffb347`, nền kem `#f8f6f1`; chữ `#152224`.
+- **Symbol:** đầu mèo độc lập 80×80; bỏ ria, ngón chân và chi tiết nhỏ để rõ ở 16px.
+- **Logo:** symbol bên trái; “grow up” thường, Be Vietnam Pro 700, dự phòng system-ui/sans-serif.
+- Giữ nguyên chữ, tỉ lệ và màu; vùng an toàn ít nhất 8/80 chiều cao quanh symbol.
+- **Reach:** ngồi vững, một tay vươn lên đốm sáng; dùng cho lời mời bắt đầu/bước tiếp.
+- **Cheer:** hai tay giơ, mắt cười; dùng khi hoàn thành một việc, không gắn áp lực chuỗi ngày.
+- **Rest:** nằm cuộn, mắt nhắm; dùng khi trống hoặc chờ, không hàm ý người dùng lười.
+- Ba mascot dùng viewBox 240×240, nền trong suốt; cỡ khuyến nghị 80–240px.
+- Đốm sáng là chấm cam với ba tia ngắn, chỉ xuất hiện ở dáng reach; không phải huy hiệu thưởng.
+- Mỗi vùng chỉ một mascot; không dùng như nút, không che dữ liệu hay giành chỗ với tác vụ chính.
+- Ảnh có nghĩa cần văn bản thay thế theo ngữ cảnh; ảnh trang trí dùng alt rỗng ở nơi tích hợp.
+- SVG có role="img" và title; không chèn chữ giao diện vào hình mascot.

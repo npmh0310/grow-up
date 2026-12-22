@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="80" viewBox="0 0 360 80" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Grow Up</title>
+  <path d="M11 36 10 13Q10 7 16 10L30 20Q40 17 50 20L64 10Q70 7 70 13L69 36Q76 45 72 57Q67 73 40 73T8 57Q4 45 11 36Z" fill="#ffb347"/>
+  <path d="m16 29-1-13 12 9Zm37-4 12-9-1 13Z" fill="#dd744b"/>
+  <path d="M29 21q-2 8 3 10 5-3 4-12Zm11-2q-3 8 1 12 5-3 5-11Zm12 3q-5 5-3 9 6 0 9-6Z" fill="#ca641f"/>
+  <path d="M17 52q2-12 13-10 10 1 10 8 0-7 10-8 11-2 13 10 3 15-23 15T17 52Z" fill="#f8f6f1"/>
+  <path d="M24 38v5m32-5v5" stroke="#0e6466" stroke-width="5" stroke-linecap="round"/>
+  <path d="M36 49q4-3 8 0l-4 5Z" fill="#dd744b"/>
+  <path d="M40 54q-4 7-8 2m8-2q4 7 8 2" stroke="#0e6466" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <text x="94" y="57" fill="#152224" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5">grow up</text>
+</svg>

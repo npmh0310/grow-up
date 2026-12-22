@@ -1,0 +1,52 @@
+{
+ "url": "http://127.0.0.1:3102/preview/year",
+ "views": {
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 1371,
+   "screens": 1.62,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "header",
+     "id": "",
+     "cls": "lnUIdW_pageHeader",
+     "top": 73,
+     "h": 50,
+     "hScreens": 0.06,
+     "offGrid": 50,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 73
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "cegLpG_annualList",
+     "top": 147,
+     "h": 1060,
+     "hScreens": 1.26,
+     "offGrid": 216,
+     "tiles": [
+      {
+       "file": "mobile-sec-02-a.jpg",
+       "scrollY": 147
+      },
+      {
+       "file": "mobile-sec-02-b.jpg",
+       "scrollY": 363
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-11-25T03:24:25.128Z"
+}

@@ -1,0 +1,104 @@
+{
+ "url": "http://127.0.0.1:3100/preview/life",
+ "views": {
+  "mobile": {
+   "width": 320,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 918,
+   "screens": 1.09,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "header",
+     "id": "",
+     "cls": "lnUIdW_pageHeader",
+     "top": 73,
+     "h": 69,
+     "hScreens": 0.08,
+     "offGrid": 69,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 73
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "tag": "div",
+     "id": "",
+     "cls": "cegLpG_lifeIntro",
+     "top": 166,
+     "h": 143,
+     "hScreens": 0.17,
+     "offGrid": 143,
+     "tiles": [
+      {
+       "file": "mobile-sec-02-a.jpg",
+       "scrollY": 74,
+       "cutTop": 92,
+       "height": 143
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "tag": "form",
+     "id": "",
+     "cls": "cegLpG_form",
+     "top": 341,
+     "h": 128,
+     "hScreens": 0.15,
+     "offGrid": 128,
+     "tiles": [
+      {
+       "file": "mobile-sec-03-a.jpg",
+       "scrollY": 74,
+       "cutTop": 267,
+       "height": 128
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "tag": "section",
+     "id": "",
+     "cls": "cegLpG_section",
+     "top": 484,
+     "h": 252,
+     "hScreens": 0.3,
+     "offGrid": 252,
+     "tiles": [
+      {
+       "file": "mobile-sec-04-a.jpg",
+       "scrollY": 74,
+       "cutTop": 410,
+       "height": 252
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "tag": "p",
+     "id": "",
+     "cls": "cegLpG_note",
+     "top": 760,
+     "h": 54,
+     "hScreens": 0.06,
+     "offGrid": 54,
+     "tiles": [
+      {
+       "file": "mobile-sec-05-a.jpg",
+       "scrollY": 74,
+       "cutTop": 686,
+       "height": 54
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-11-24T16:06:00.121Z"
+}

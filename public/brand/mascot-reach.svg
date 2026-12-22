@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Ginger với tay lên — lớn lên từng bước</title>
+  <ellipse cx="122" cy="220" rx="70" ry="8" fill="#0e6466" opacity=".04"/>
+  <ellipse cx="122" cy="220" rx="57" ry="5" fill="#0e6466" opacity=".06"/>
+  <path d="M78 195C26 210 28 168 44 158" stroke="#ff963d" stroke-width="21" stroke-linecap="round"/>
+  <path d="m37 180 12 3m-8 13 12-5" stroke="#ca641f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M139 142C150 130 162 123 168 109C173 97 171 82 175 66C177 57 174 48 180 43C184 39 189 41 190 45C192 38 199 38 201 44C207 43 211 49 208 55C214 59 211 69 205 75C201 80 199 86 198 98C197 130 181 153 159 168C147 175 132 156 139 142Z" fill="#ff963d"/>
+  <path d="m176 89 18 4m-23 17 19 7" stroke="#ca641f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M79 134Q112 115 144 137C152 150 162 174 165 190C170 211 149 220 115 220C83 220 58 215 64 194Z" fill="#ffb347"/>
+  <path d="M94 150Q112 137 129 151L138 193Q139 208 114 209T89 193Z" fill="#f8f6f1"/>
+  <path d="M78 161q-10 19-5 36 5 12 17 5 6-5 2-15l5-23" fill="#ff963d"/>
+  <ellipse cx="86" cy="208" rx="20" ry="12" fill="#ff963d"/>
+  <ellipse cx="144" cy="208" rx="20" ry="12" fill="#ff963d"/>
+  <ellipse cx="86" cy="212" rx="17" ry="9" fill="#f8f6f1"/>
+  <ellipse cx="144" cy="212" rx="17" ry="9" fill="#f8f6f1"/>
+  <g transform="translate(48 55) scale(1.42) rotate(-8 40 40)">
+  <path d="M11 36 10 13Q10 7 16 10L30 20Q40 17 50 20L64 10Q70 7 70 13L69 36Q76 45 72 57Q67 73 40 73T8 57Q4 45 11 36Z" fill="#ffb347"/>
+  <path d="m16 29-1-13 12 9Zm37-4 12-9-1 13Z" fill="#dd744b"/>
+  <path d="M29 21q-2 8 3 10 5-3 4-12Zm11-2q-3 8 1 12 5-3 5-11Zm12 3q-5 5-3 9 6 0 9-6Z" fill="#ca641f"/>
+  <path d="M17 52q2-12 13-10 10 1 10 8 0-7 10-8 11-2 13 10 3 15-23 15T17 52Z" fill="#f8f6f1"/>
+  <path d="M24 38v5m32-5v5" stroke="#0e6466" stroke-width="5" stroke-linecap="round"/>
+  <path d="M36 49q4-3 8 0l-4 5Z" fill="#dd744b"/>
+  <path d="M40 54q-4 7-8 2m8-2q4 7 8 2" stroke="#0e6466" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  </g>
+  <ellipse cx="193" cy="62" rx="12" ry="14" transform="rotate(14 193 62)" fill="#f8f6f1"/>
+  <path d="M186 64C185 59 190 57 193 59C198 56 202 61 200 65C198 70 188 71 186 64Z" fill="#dd744b"/>
+  <circle cx="183" cy="52" r="3" fill="#dd744b"/>
+  <circle cx="192" cy="48" r="3" fill="#dd744b"/>
+  <circle cx="201" cy="51" r="3" fill="#dd744b"/>
+  <circle cx="194" cy="26" r="8" fill="#ffb347"/>
+  <path d="m176 22-5-2m21-12V3m18 21 6-1" stroke="#ff963d" stroke-width="4" stroke-linecap="round"/>
+</svg>

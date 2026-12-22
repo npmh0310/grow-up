@@ -1,0 +1,64 @@
+{
+ "url": "http://127.0.0.1:3102/",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 1200,
+   "navH": 0,
+   "scrollHeight": 1200,
+   "screens": 1,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "div",
+     "id": "",
+     "cls": "YeEf2G_home",
+     "top": 85,
+     "h": 789,
+     "hScreens": 0.66,
+     "offGrid": 789,
+     "tiles": [
+      {
+       "file": "desktop-sec-01-a.jpg",
+       "scrollY": 0,
+       "cutTop": 85,
+       "height": 789
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  },
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 1435,
+   "screens": 1.7,
+   "sections": [
+    {
+     "n": 1,
+     "tag": "div",
+     "id": "",
+     "cls": "YeEf2G_home",
+     "top": 73,
+     "h": 1258,
+     "hScreens": 1.49,
+     "offGrid": 414,
+     "tiles": [
+      {
+       "file": "mobile-sec-01-a.jpg",
+       "scrollY": 73
+      },
+      {
+       "file": "mobile-sec-01-b.jpg",
+       "scrollY": 487
+      }
+     ]
+    }
+   ],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-11-25T02:34:01.383Z"
+}

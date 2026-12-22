@@ -1,0 +1,12 @@
+PASS  Link nội bộ: mọi href trả 200, crawl từ / tới đủ 8 route  — 8 route, 27 cặp link
+PASS  Không tràn ngang ở 1440/1024/820/768/390, zoom 200% (640px) và 320px
+PASS  Thanh dưới (390px) không che phần cuối nội dung khi cuộn hết
+PASS  Tab đầu tiên vào skip link, Enter chuyển tới main  — Bỏ qua điều hướng → main
+PASS  Tab tới nút menu của việc, có viền focus  — {"tag":"BUTTON","label":"Tùy chọn cho Gọi điện hỏi thăm ba mẹ","region":"tasks-title","outline":true}
+PASS  D1: sau "Đặt làm việc trọng tâm" focus nằm trên nút menu ở danh sách trọng tâm  — menu item: Đặt làm việc trọng tâm; focus sau: {"tag":"BUTTON","label":"Tùy chọn cho Gọi điện hỏi thăm ba mẹ","region":"focus-title","outline":true}
+PASS  D5: dialog mở bằng Enter, Escape đóng, tiêu đề không rỗng khi đang đóng, focus trở lại  — mở: "Gọi điện hỏi thăm ba mẹ", lúc đóng: "(đã gỡ)", focus về: Xem chi tiết: Gọi điện hỏi thăm ba mẹ
+PASS  Đăng nhập: Tab theo thứ tự đọc, Enter khi trống báo lỗi tại trường email, không chuyển trang  — thứ tự Tab: Grow Up — trang đầu |  |  | Hiện mật khẩu | Đăng nhập | Quên mật khẩu? | Đăng ký | Về danh sách bản xem thử
+PASS  Reduced motion: không còn transition/animation > 10ms (dialog đang mở)  — 0 phần tử 
+PASS  Font có subset tiếng Việt (U+1EA0–1EF9) đã tải  — "Be Vietnam Pro", "Be Vietnam Pro Fallback", system-ui, sans-serif
+
+10/10 PASS

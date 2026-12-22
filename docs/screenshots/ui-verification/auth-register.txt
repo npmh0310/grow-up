@@ -1,0 +1,32 @@
+TASTESKILL · INSPECT   http://localhost:3100/preview/auth/register
+
+MEASURED (first viewport listed)
+  hero headline   "Tạo tài khoản"  3 words · 1 line(s) · 24px (1.7vw) · Be Vietnam Pro 500 · tracking 0em · leading 1.25
+  @1024px          1 line(s) · 24px
+  @820px          1 line(s) · 24px
+  @768px          1 line(s) · 24px
+  @390px          1 line(s) · 24px
+  typefaces       Be Vietnam Pro 100%
+  sizes in use    14 / 16 / 24 px   body 14px / 1.5
+  colour          page #f7f9fa · button #0d7480
+  page            1 screens · 59 words · 1 images · hero media none
+  headings        0 · longest 0 line(s) · median - words
+
+WARN — fix, or be able to defend
+  [hero-void] @1440px  33% of the first screen is one empty block (540×780px at 0,120).
+      → Place the void on purpose or fill it: move the picture, the film or one fact into it, grow the headline to meet it, or shrink the screen to its content. A void reads as placed only when something closes it on the far side and it is the screen's one rest.
+
+LOOK AT THE RENDER — open these with your image viewer / Read tool before saying anything about quality:
+  desktop 1440px  docs/screenshots/ui-verification/auth-register/desktop-fold.jpg
+                  docs/screenshots/ui-verification/auth-register/desktop-page-01.jpg
+  tablet 1024px   docs/screenshots/ui-verification/auth-register/tablet-1024-fold.jpg
+                  docs/screenshots/ui-verification/auth-register/tablet-1024-page-01.jpg
+  tablet 820px    docs/screenshots/ui-verification/auth-register/tablet-820-fold.jpg
+                  docs/screenshots/ui-verification/auth-register/tablet-820-page-01.jpg
+  tablet 768px    docs/screenshots/ui-verification/auth-register/tablet-768-fold.jpg
+                  docs/screenshots/ui-verification/auth-register/tablet-768-page-01.jpg
+  mobile 390px    docs/screenshots/ui-verification/auth-register/mobile-fold.jpg
+                  docs/screenshots/ui-verification/auth-register/mobile-page-01.jpg
+
+report: docs/screenshots/ui-verification/auth-register/report.json
+RESULT: 0 FAIL, 1 WARN — measurements pass. Passing the meter is the floor, not the grade: score the screenshots with references/critique.md.
