@@ -29,7 +29,7 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
     const link = Object.assign(document.createElement("a"), { href: url, download: `grow-up-${today}.json` });
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify("Đã lưu một bản sao ra file.");
+    notify(state.life.some((item) => item.photo) ? "Đã lưu ra file, không kèm ảnh." : "Đã lưu một bản sao ra file.");
   };
   const restore = async (picked: File | undefined) => {
     if (!picked) return;

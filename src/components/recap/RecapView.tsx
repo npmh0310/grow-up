@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Share, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Illustration } from "@/components/ui";
+import { Photo } from "@/components/ui/Photo";
 import { formatNumber } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { cardNumbers, drawCard } from "./card";
@@ -16,6 +17,7 @@ interface Slide { tone: "summit" | "teal" | "orange" | "cream" | "mint"; body: R
 function slidesOf(stats: YearStats): Slide[] {
   const { year, goals, life, streak } = stats;
   const done = goals.filter((goal) => goal.done).length;
+  const photos = life.filter((item) => item.photo).slice(-4);
   const most = Math.max(...stats.months);
   return [
     { tone: "summit", body: <><p>Năm {year}, bạn đã tiến bộ trong</p><p className={styles.big}>{stats.activeDays}</p><h2>ngày</h2><p>Mỗi ngày một chút cũng là đi.</p></> },
@@ -33,6 +35,8 @@ function slidesOf(stats: YearStats): Slide[] {
       {goals.length > 5 && <p>và {goals.length - 5} mục tiêu khác</p>}</> } as const] : []),
     ...(life.length ? [{ tone: "orange", body: <><p>Trong 100 điều, năm {year} bạn đã làm</p><h2 className={styles.title}>{life.length} điều</h2>
       <ul role="list" className={styles.life}>{life.slice(-3).map((item) => <li key={item.id}><b>{item.title}</b>{item.memory && <span>“{item.memory}”</span>}</li>)}</ul></> } as const] : []),
+    ...(photos.length ? [{ tone: "cream", body: <><p>Những khoảnh khắc của năm</p>
+      <ul role="list" className={styles.photos} data-count={photos.length}>{photos.map((item) => <li key={item.id}><Photo id={item.photo!} alt="" /><b>{item.title}</b></li>)}</ul></> } as const] : []),
     { tone: "teal", body: <ShareCard stats={stats} /> },
   ];
 }

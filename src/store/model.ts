@@ -37,7 +37,7 @@ export interface Habit {
   /** Paused spans, `to` exclusive; an open span means paused now. */
   pauses?: { from: Day; to?: Day }[];
 }
-export interface LifeItem { id: string; title: string; area?: string; doneAt?: Day; memory?: string }
+export interface LifeItem { id: string; title: string; area?: string; doneAt?: Day; memory?: string; /** Id in photoStore and /api/photo. */ photo?: string }
 /** One per week, keyed by its Monday. */
 export interface Review { id: Day; answers: [string, string, string] }
 

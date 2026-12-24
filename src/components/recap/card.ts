@@ -1,3 +1,4 @@
+import { loadImage } from "@/lib/photo";
 import type { YearStats } from "./yearStats";
 
 export const cardNumbers = (stats: YearStats): [number, string][] => [
@@ -7,19 +8,12 @@ export const cardNumbers = (stats: YearStats): [number, string][] => [
   [stats.life.length, "điều trong 100 điều"],
 ];
 
-const load = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
-  const image = new Image();
-  image.onload = () => resolve(image);
-  image.onerror = () => resolve(null);
-  image.src = src;
-});
-
 /** Draws the 1080×1350 card. Numbers only: titles of goals can be private. */
 export async function drawCard(canvas: HTMLCanvasElement, stats: YearStats): Promise<Blob | null> {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const family = getComputedStyle(document.body).fontFamily;
-  const [cat] = await Promise.all([load("/brand/grow-up-symbol.webp"), document.fonts?.load(`700 100px ${family}`)]);
+  const [cat] = await Promise.all([loadImage("/brand/grow-up-symbol.webp"), document.fonts?.load(`700 100px ${family}`)]);
   const text = (value: string, x: number, y: number, size: number, color: string, weight = 700) => {
     ctx.font = `${weight} ${size}px ${family}`;
     ctx.fillStyle = color;

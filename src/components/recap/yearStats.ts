@@ -37,7 +37,7 @@ export function yearStats(state: AppState, year: number, today: Day) {
     busiest: months.indexOf(Math.max(...months)),
     streak: top?.days ? top : undefined,
     goals: state.goals.filter((goal) => goal.year === year && goal.status !== "paused").map((goal) => ({ id: goal.id, title: goal.title, done: goal.status === "done", ...goalProgress(state, goal) })),
-    life: life.map((item) => ({ id: item.id, title: item.title, memory: item.memory, day: formatDay(item.doneAt!) })),
+    life: life.map((item) => ({ id: item.id, title: item.title, memory: item.memory, photo: item.photo, day: formatDay(item.doneAt!) })),
   };
 }
 export type YearStats = ReturnType<typeof yearStats>;

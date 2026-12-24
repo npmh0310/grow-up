@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, CircleDot, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { HeaderProgress, PageHeader } from "@/components/layout";
 import { IconButton, Illustration, Input } from "@/components/ui";
+import { Photo } from "@/components/ui/Photo";
 import rows from "@/components/ui/Rows.module.css";
 import { formatDay, lifeGoal, lifeStatus, newId, SHOW_LINKS, type LifeItem, type LifeStatus } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
@@ -28,6 +29,9 @@ export function LifeView() {
   const statusOf = (item: LifeItem) => lifeStatus(state, item);
   const count = (status: LifeStatus | "all") => status === "all" ? state.life.length : state.life.filter((item) => statusOf(item) === status).length;
   const shown = state.life.filter((item) => filter === "all" || statusOf(item) === filter);
+  // "Đã làm" doubles as the album: things with a photo come first, as pictures.
+  const album = filter === "done" ? shown.filter((item) => item.photo) : [];
+  const listed = shown.filter((item) => !album.includes(item));
   const add = (title: string, area?: string) => {
     act({ type: "put", list: "life", item: { id: newId(), title, area } }, { message: `Đã thêm “${title}”.` });
     setFilter("all");
@@ -57,8 +61,18 @@ export function LifeView() {
         </div>
       : shown.length === 0
         ? <p className={styles.muted}>Chưa có điều nào ở mục này.</p>
-        : <ul role="list" className={styles.list}>
-            {shown.map((item) => {
+        : <>
+          {album.length > 0 && <ul role="list" className={styles.album}>
+            {album.map((item) => <li key={item.id}>
+              <button type="button" className={styles.picture} onClick={() => openSheet({ kind: "life", id: item.id })}>
+                <Photo id={item.photo!} alt="" />
+                <span className={styles.title}><span className="visually-hidden">Đã làm: </span>{item.title}</span>
+                {item.memory && <span className={styles.meta}>{item.memory}</span>}
+              </button>
+            </li>)}
+          </ul>}
+          <ul role="list" className={styles.list}>
+            {listed.map((item) => {
               const status = statusOf(item);
               const Icon = STATUS[status].icon;
               const linked = !SHOW_LINKS ? [] : state.goals.filter((entry) => entry.lifeId === item.id);
@@ -74,10 +88,12 @@ export function LifeView() {
                       {goal && <span>→ {goal.title}</span>}
                     </span>}
                   </span>
+                  {item.photo && <Photo id={item.photo} alt="" className={styles.thumb} />}
                 </button>
               </li>;
             })}
-          </ul>}
+          </ul>
+        </>}
   </>;
 }
 

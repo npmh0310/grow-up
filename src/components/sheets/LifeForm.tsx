@@ -3,6 +3,7 @@
 import { CheckCircle2, Target, Trash2, Undo2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button, Input, Select, TextLink } from "@/components/ui";
+import { PhotoField } from "./PhotoField";
 import { AREAS, formatDay, SHOW_LINKS, type LifeItem } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { titleError } from "@/store/validate";
@@ -32,6 +33,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
   const [title, setTitle] = useState(item.title);
   const [area, setArea] = useState(item.area ?? "");
   const [memory, setMemory] = useState(item.memory ?? "");
+  const [photo, setPhoto] = useState(item.photo);
   const [error, setError] = useState<string | null>(null);
   const goals = state.goals.filter((goal) => goal.lifeId === item.id);
   const pursuing = goals.some((goal) => goal.status !== "done");
@@ -41,7 +43,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
     const problem = titleError(title);
     setError(problem);
     if (problem) fail(problem);
-    return problem ? null : { ...item, title: title.trim(), area: area || undefined, memory: memory.trim() || undefined };
+    return problem ? null : { ...item, title: title.trim(), area: area || undefined, memory: memory.trim() || undefined, photo };
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -66,6 +68,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
     {item.doneAt && <>
       <p className={styles.muted}>Đã làm ngày {formatDay(item.doneAt, { day: "numeric", month: "numeric", year: "numeric" })}</p>
       <Input label="Kỷ niệm" value={memory} maxLength={160} autoComplete="off" placeholder="Một dòng để nhớ lại" onChange={(event) => setMemory(event.target.value)} />
+      <PhotoField value={photo} onChange={setPhoto} />
     </>}
     <Button type="submit" fullWidth>Lưu</Button>
 
@@ -81,6 +84,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
         <Target size={16} aria-hidden="true" />Đưa vào Năm nay
       </Button>}
       <Input label="Đã làm được rồi? Ghi một kỷ niệm" value={memory} maxLength={160} autoComplete="off" placeholder="Ví dụ: Lạnh run nhưng đáng" onChange={(event) => setMemory(event.target.value)} />
+      <PhotoField value={photo} onChange={setPhoto} />
       <Button variant="secondary" fullWidth onClick={markDone}><CheckCircle2 size={16} aria-hidden="true" />Đã làm</Button>
     </div>}
 

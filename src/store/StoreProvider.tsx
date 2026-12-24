@@ -8,6 +8,7 @@ import type { AppState, Day } from "./model";
 import { reducer, type Action } from "./reducer";
 import { emptyState, sampleState } from "./seed";
 import { BACKUP_KEY, parseState, STORAGE_KEY } from "./storage";
+import { dropUnusedPhotos } from "./photos";
 import { forgetBase, type Device } from "./sync";
 import { useSync, type Sync } from "./useSync";
 
@@ -112,6 +113,7 @@ export function StoreProvider({ initialDay, children }: { initialDay: Day; child
     const stored = raw === null ? null : parseState(raw);
     synced.current = raw;
     if (!stored) forgetBase();
+    else void dropUnusedPhotos(stored);
     if (raw !== null && !stored) {
       try { localStorage.setItem(BACKUP_KEY, raw); } catch { /* the original stays until the first save */ }
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reading an external store once

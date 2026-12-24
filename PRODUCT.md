@@ -73,3 +73,5 @@ Tổng kết năm: số ngày có tiến bộ, chuỗi thói quen dài nhất, t
 Đồng bộ: tạo mã 24 ký tự ở một máy, nhập ở máy kia (Cá nhân → Đồng bộ các máy). Không cần tài khoản; ai có mã thì xem và sửa được dữ liệu. Chưa nối thì dữ liệu chỉ nằm trên máy.
 
 Mất mạng: sau lần mở đầu tiên, các màn chính và trang mục tiêu vẫn mở, tick và thêm được; có mạng lại thì tự đồng bộ nếu đã nối mã.
+
+Ảnh kỷ niệm: mỗi điều đã làm gắn được một ảnh, xem ở mục "Đã làm" và trong Tổng kết năm. Chỉ máy có mã đồng bộ mới mở được; file sao lưu không kèm ảnh.
