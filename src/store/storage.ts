@@ -28,17 +28,22 @@ const valid = obj({
   habits: arr(obj({ id: is.str, title: is.str, icon: is.str, weekdays: opt(arr((v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 6)), goalId: opt(is.str), steps: opt(obj({ min: is.num, from: is.day })), since: is.day, log: arr(is.day), pauses: opt(arr(obj({ from: is.day, to: opt(is.day) }))) })),
   life: arr(obj({ id: is.str, title: is.str, area: opt(is.str), doneAt: opt(is.day), memory: opt(is.str), photo: opt(isPhotoId) })),
   reviews: arr(obj({ id: is.day, answers: (v) => arr(is.str)(v) && (v as unknown[]).length === 3 })),
+  lines: arr(obj({ id: is.day, text: is.str, photo: opt(isPhotoId) })),
+  birth: opt(is.day),
+  lifeYears: opt((v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 150),
   quietSince: opt(is.day),
   healthAt: opt(is.str),
 });
 
-const uniqueIds = (state: AppState) => [state.goals, state.milestones, state.metricLogs, state.tasks, state.habits, state.life, state.reviews]
+const uniqueIds = (state: AppState) => [state.goals, state.milestones, state.metricLogs, state.tasks, state.habits, state.life, state.reviews, state.lines]
   .every((list) => new Set(list.map((item) => item.id)).size === list.length);
 
 /** The stored or imported state, or null when it is not readable as one. */
 export function parseState(raw: string): AppState | null {
   try {
-    const data: unknown = JSON.parse(raw);
+    const read: unknown = JSON.parse(raw);
+    // Data saved before the daily line existed has no `lines`.
+    const data: unknown = typeof read === "object" && read !== null ? { lines: [], ...read } : read;
     return valid(data) && uniqueIds(data as AppState) ? (data as AppState) : null;
   } catch {
     return null;

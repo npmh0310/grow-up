@@ -16,6 +16,11 @@ import { useShare } from "./together";
 export type SheetState =
   | { kind: "add"; tab?: "task" | "habit" | "goal"; goalId?: string; milestoneId?: string; day?: Day; lifeId?: string }
   | { kind: "task" | "habit" | "goal" | "life"; id: string }
+  /** The one line about a day, and all of them. */
+  | { kind: "line"; day: Day }
+  | { kind: "lines" }
+  /** One year of age on the life map. */
+  | { kind: "age"; age: number }
   /** After a goal is finished: was the thing it came from done too? */
   | { kind: "lifeAsk"; id: string }
   /** Record a new measurement of a goal. */

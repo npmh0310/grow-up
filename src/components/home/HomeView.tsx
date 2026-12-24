@@ -6,6 +6,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { GoalPill } from "@/components/goals/GoalPill";
 import { HabitRow, habitsOn } from "@/components/habits/HabitRow";
 import { HeaderProgress, PageHeader, WeekStrip } from "@/components/layout/PageHeader";
+import { DayLine } from "@/components/lines/Lines";
 import { DayTasks } from "@/components/tasks/DayTasks";
 import { Button, ItemIcon, Section } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
@@ -91,6 +92,7 @@ export function HomeView() {
 
   return <div className={styles.columns}>
       <div className={styles.column}>
+        <DayLine day={today} />
         <Habits />
         <DayTasks day={today} max={MAX_ROWS} />
       </div>

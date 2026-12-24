@@ -70,7 +70,8 @@ export function mergeStates(base: AppState, mine: AppState, theirs: AppState): A
 
 /** First exchange: everything the user made here is new to the other side; the sample is not worth carrying over. */
 function joinBase(mine: AppState): AppState {
-  const base = { ...mine, ...lists(emptyState()) };
+  // A birth date set here must survive joining a copy that has none.
+  const base = { ...mine, ...lists(emptyState()), birth: undefined, lifeYears: undefined };
   if (!mine.sample) return base;
   const own = withoutSample(mine);
   for (const key of Object.keys(lists(mine)) as ListKey[]) {

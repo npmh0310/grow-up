@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Toast } from "@/components/layout/Toast";
+import { DayLine } from "@/components/lines/Lines";
 import { SheetHost } from "@/components/sheets/SheetHost";
 import { vietnamDate } from "@/lib/dates";
 import { SHOW_LINKS, type AppState } from "@/store/model";
@@ -106,5 +107,28 @@ describe("LifeForm", () => {
     expect(within(sheet).getByRole("link", { name: "Chạy 10km không nghỉ" })).toHaveAttribute("href", "/preview/year/g-run");
     // Already being pursued, so no second "turn into goal".
     expect(within(sheet).queryByRole("button", { name: "Đưa vào Năm nay" })).not.toBeInTheDocument();
+  });
+});
+
+describe("daily line and life map", () => {
+  it("writes today's line, then opens the current year on the map with it", async () => {
+    const user = setup(emptyState());
+    render(<StoreProvider initialDay={today}><StoreReady><DayLine day={today} /></StoreReady><SheetHost /></StoreProvider>);
+    await user.click(await screen.findByRole("button", { name: /Hôm nay có gì đáng nhớ/ }));
+    await user.type(screen.getByLabelText("Điều đáng nhớ"), "Gọi cho mẹ.");
+    await user.click(screen.getByRole("button", { name: "Lưu" }));
+    expect(saved().lines).toEqual([{ id: today, text: "Gọi cho mẹ." }]);
+  });
+  it("asks for a birth date once, then opens a year from the map", async () => {
+    const user = setup({ ...emptyState(), lines: [{ id: today, text: "Gọi cho mẹ." }] });
+    await user.click(filter(/^Bản đồ/));
+    await user.click(screen.getByRole("button", { name: "Xem bản đồ" }));
+    expect(saved().birth).toBeUndefined();
+    fireEvent.change(screen.getByLabelText("Ngày sinh"), { target: { value: "2002-04-10" } });
+    await user.click(screen.getByRole("button", { name: "Xem bản đồ" }));
+    expect(saved().birth).toBe("2002-04-10");
+    screen.getByRole("button", { name: /^Bản đồ 80 năm/ }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByText("Gọi cho mẹ.")).toBeInTheDocument();
   });
 });

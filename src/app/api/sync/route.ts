@@ -1,4 +1,5 @@
 import { reply, tooManyNew, withRow, type Sql } from "@/lib/syncServer";
+import { photosOf } from "@/store/model";
 import { parseState } from "@/store/storage";
 
 const MAX_LENGTH = 1_000_000;
@@ -30,7 +31,7 @@ export async function PUT(request: Request) {
       : await sql`update sync_state set version = version + 1, state = ${text}, updated_at = now() where id = ${id} and version = ${version} returning version`;
     if (!row) return current(sql, id, 409);
     // Photos no longer in the data stay a week, so undo on any device still finds them.
-    const used = state.life.flatMap((item) => item.photo ?? []);
+    const used = photosOf(state);
     await sql`update sync_photo set gone_at = case when id = any(${used}::text[]) then null else now() end
       where owner = ${id} and (gone_at is null) <> (id = any(${used}::text[]))`;
     await sql`delete from sync_photo where owner = ${id} and gone_at < now() - interval '7 days'`;

@@ -74,6 +74,10 @@ Tổng kết năm: số ngày có tiến bộ, chuỗi thói quen dài nhất, t
 
 Mất mạng: sau lần mở đầu tiên, các màn chính và trang mục tiêu vẫn mở, tick và thêm được; có mạng lại thì tự đồng bộ nếu đã nối mã.
 
+Một dòng mỗi ngày: một câu và một ảnh tuỳ chọn, viết ở Trang chủ, xem lại và sửa được; có dòng cùng ngày các năm trước thì hiện lại. Ngày cũ viết bù ở Hôm nay.
+
+Bản đồ đời mình (100 điều → Bản đồ): mỗi hàng một năm tuổi, mỗi ô một tuần. Điều đã làm và dòng đã viết sáng lên đúng tuần. Số năm chỉ để vẽ lưới, không phải dự đoán.
+
 Ảnh kỷ niệm: mỗi điều đã làm gắn được một ảnh, xem ở mục "Đã làm" và trong Tổng kết năm. Chỉ máy có mã đồng bộ mới mở được; file sao lưu không kèm ảnh.
 
 Số bước từ iPhone: thói quen tự tick khi đủ bước, mục tiêu km có thể cộng dồn hoặc lấy ngày dài nhất (gồm cả đi bộ). Chi tiết thói quen có lịch 5 tuần và cả năm.

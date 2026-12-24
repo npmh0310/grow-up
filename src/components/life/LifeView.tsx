@@ -9,9 +9,10 @@ import rows from "@/components/ui/Rows.module.css";
 import { formatDay, lifeGoal, lifeStatus, newId, SHOW_LINKS, type LifeItem, type LifeStatus } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { titleError } from "@/store/validate";
+import { LifeMap } from "./LifeMap";
 import styles from "./Life.module.css";
 
-const FILTERS = [["all", "Tất cả"], ["want", "Muốn làm"], ["doing", "Đang làm"], ["done", "Đã làm"]] as const;
+const FILTERS = [["all", "Tất cả"], ["want", "Muốn làm"], ["doing", "Đang làm"], ["done", "Đã làm"], ["map", "Bản đồ"]] as const;
 const STATUS: Record<LifeStatus, string> = { want: "Muốn làm", doing: "Đang làm", done: "Đã làm" };
 const SUGGESTIONS: [string, string][] = [
   ["Ngắm bình minh trên đỉnh núi", "Trải nghiệm"], ["Bơi được 1km", "Sức khỏe"], ["Đi du lịch một mình", "Trải nghiệm"],
@@ -21,7 +22,7 @@ const SUGGESTIONS: [string, string][] = [
 /** The "100 things" list, filtered by status; tap one for its sheet. */
 export function LifeView() {
   const { state, act, openSheet } = useStore();
-  const [filter, setFilter] = useState<LifeStatus | "all">("all");
+  const [filter, setFilter] = useState<LifeStatus | "all" | "map">("all");
   const statusOf = (item: LifeItem) => lifeStatus(state, item);
   const count = (status: LifeStatus | "all") => status === "all" ? state.life.length : state.life.filter((item) => statusOf(item) === status).length;
   const shown = state.life.filter((item) => filter === "all" || statusOf(item) === filter);
@@ -37,14 +38,13 @@ export function LifeView() {
     <PageHeader title="100 điều" description={state.life.length ? `Đã viết ${count("all")} điều` : "Những điều muốn làm trước khi chết."}>
       <HeaderProgress percent={count("done") / lifeGoal(state) * 100}><b>{count("done")}</b>/{lifeGoal(state)} đã làm</HeaderProgress>
     </PageHeader>
-    <AddLife onAdd={add} />
-    {state.life.length > 0 && <div className={`${rows.segments} ${styles.filters}`} role="group" aria-label="Lọc theo trạng thái">
+    <div className={`${rows.segments} ${styles.filters}`} role="group" aria-label="Lọc theo trạng thái">
       {FILTERS.filter(([id]) => SHOW_LINKS || id !== "doing").map(([id, label]) => <button key={id} type="button" className={rows.segment} aria-pressed={filter === id} onClick={() => setFilter(id)}>
-        {label} <span className={styles.count}>{count(id)}</span>
+        {label} {id !== "map" && <span className={styles.count}>{count(id)}</span>}
       </button>)}
-    </div>}
+    </div>
 
-    {state.life.length === 0
+    {filter === "map" ? <LifeMap /> : <><AddLife onAdd={add} />{state.life.length === 0
       ? <div className={styles.empty}>
           <Illustration name="life" size={120} />
           <h2 className={styles.emptyTitle}>Một lần trong đời, bạn muốn…</h2>
@@ -89,11 +89,11 @@ export function LifeView() {
               </li>;
             })}
           </ul>
-        </>}
+        </>}</>}
   </>;
 }
 
-/** One round line to write in, first thing under the header. */
+/** One round line to write in, under the filters. */
 function AddLife({ onAdd }: { onAdd: (title: string) => void }) {
   const { fail } = useStore();
   const [title, setTitle] = useState("");

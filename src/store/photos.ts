@@ -1,8 +1,7 @@
-import type { AppState } from "./model";
+import { photosOf, type AppState } from "./model";
 import { getPhoto, photoIds, putPhoto, removePhoto } from "./photoStore";
 import { readLink, type SyncResult } from "./sync";
 
-const used = (state: AppState) => state.life.flatMap((item) => item.photo ?? []);
 const call = (id: string, code: string, body?: ArrayBuffer) => fetch(`/api/photo?id=${id}`, {
   method: body ? "PUT" : "GET", cache: "no-store", headers: { authorization: `Bearer ${code}` }, body,
 });
@@ -11,7 +10,7 @@ const call = (id: string, code: string, body?: ArrayBuffer) => fetch(`/api/photo
 export async function sendPhotos(state: AppState): Promise<SyncResult> {
   const code = readLink()?.code;
   if (!code) return "ok";
-  for (const id of used(state)) {
+  for (const id of photosOf(state)) {
     try {
       const photo = await getPhoto(id);
       if (!photo || photo.sentTo === code) continue;
@@ -40,6 +39,6 @@ export async function openPhoto(id: string): Promise<ArrayBuffer | null> {
 /** At start-up only, when no undo can bring one back. The sample may stand in for unreadable data, so it never clears anything. */
 export async function dropUnusedPhotos(state: AppState) {
   if (state.sample || typeof indexedDB === "undefined") return;
-  const keep = new Set(used(state));
+  const keep = new Set(photosOf(state));
   try { for (const id of await photoIds()) if (!keep.has(id)) await removePhoto(id); } catch { /* tried again next time */ }
 }

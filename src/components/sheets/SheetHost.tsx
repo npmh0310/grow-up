@@ -4,6 +4,9 @@ import { ItemIcon } from "@/components/ui/ItemIcon";
 import { useState } from "react";
 import { Dialog } from "@/components/ui";
 import { useStore } from "@/store/StoreProvider";
+import { formatDay } from "@/store/model";
+import { LineForm, LineList } from "@/components/lines/Lines";
+import { LifeYear } from "@/components/life/LifeMap";
 import { GoalForm } from "./GoalForm";
 import { HabitForm } from "./HabitForm";
 import { LifeAsk, LifeForm } from "./LifeForm";
@@ -13,7 +16,7 @@ import styles from "./Sheets.module.css";
 
 /** The one app-wide sheet, driven by `openSheet`. */
 export function SheetHost() {
-  const { state, sheet: wanted, closeSheet, sheetOpener } = useStore();
+  const { state, today, sheet: wanted, closeSheet, sheetOpener } = useStore();
   // Keeps the last sheet filled while it slides away.
   const [sheet, setSheet] = useState(wanted);
   if (wanted && wanted !== sheet) setSheet(wanted);
@@ -25,6 +28,9 @@ export function SheetHost() {
       case "task": { const task = state.tasks.find((entry) => entry.id === sheet.id); return task && (["Chi tiết việc", <TaskForm key={task.id} task={task} />] as const); }
       case "habit": { const habit = state.habits.find((entry) => entry.id === sheet.id); return habit && ([<span key="title" className={styles.titleIcon}><ItemIcon icon={habit.icon} size={22} />{habit.title}</span>, <HabitForm key={habit.id} habit={habit} />] as const); }
       case "goal": { const goal = state.goals.find((entry) => entry.id === sheet.id); return goal && (["Sửa mục tiêu", <GoalForm key={goal.id} goal={goal} />] as const); }
+      case "line": return [sheet.day === today ? "Một dòng hôm nay" : `Một dòng ngày ${formatDay(sheet.day, { day: "numeric", month: "numeric", year: "numeric" })}`, <LineForm key={sheet.day} day={sheet.day} />] as const;
+      case "lines": return ["Những dòng đã viết", <LineList key="lines" />] as const;
+      case "age": return [`${sheet.age} tuổi`, <LifeYear key="age" age={sheet.age} />] as const;
       case "life": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Điều muốn làm", <LifeForm key={item.id} item={item} />] as const); }
       case "lifeAsk": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Chúc mừng!", <LifeAsk key={item.id} item={item} />] as const); }
       case "metric": { const goal = state.goals.find((entry) => entry.id === sheet.goalId && entry.metric); return goal && (["Ghi số đo", <MetricForm key={goal.id} goal={goal} />] as const); }

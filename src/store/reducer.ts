@@ -1,6 +1,6 @@
 import { focusCount, isHabitDue, MAX_FOCUS, type AppState, type Day } from "./model";
 
-type Lists = Pick<AppState, "goals" | "milestones" | "metricLogs" | "tasks" | "habits" | "life" | "reviews">;
+type Lists = Pick<AppState, "goals" | "milestones" | "metricLogs" | "tasks" | "habits" | "life" | "reviews" | "lines">;
 export type ListName = keyof Lists;
 type Put = { [K in ListName]: { type: "put"; list: K; item: Lists[K][number] } }[ListName];
 
@@ -17,7 +17,8 @@ export type Action =
   | { type: "toggleMilestone"; id: string; today: Day }
   | { type: "moveMilestone"; id: string; by: 1 | -1 }
   | { type: "setPriority"; goalId: string }
-  | { type: "quiet"; today: Day };
+  | { type: "quiet"; today: Day }
+  | { type: "setBirth"; birth: Day; lifeYears: number };
 
 const edit = <T extends { id: string }>(list: T[], id: string, change: (item: T) => T) => list.map((item) => (item.id === id ? change(item) : item));
 
@@ -26,6 +27,8 @@ export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "quiet":
       return { ...state, quietSince: action.today };
+    case "setBirth":
+      return { ...state, birth: action.birth, lifeYears: action.lifeYears };
     case "load":
       return action.state;
     case "put": {

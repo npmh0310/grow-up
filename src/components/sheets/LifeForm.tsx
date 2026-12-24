@@ -4,7 +4,7 @@ import { CheckCircle2, Target, Trash2, Undo2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button, Input, Select, TextLink } from "@/components/ui";
 import { PhotoField } from "./PhotoField";
-import { AREAS, formatDay, SHOW_LINKS, type LifeItem } from "@/store/model";
+import { AREAS, SHOW_LINKS, type LifeItem } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { titleError } from "@/store/validate";
 import lifeStyles from "@/components/life/Life.module.css";
@@ -34,6 +34,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
   const [area, setArea] = useState(item.area ?? "");
   const [memory, setMemory] = useState(item.memory ?? "");
   const [photo, setPhoto] = useState(item.photo);
+  const [doneAt, setDoneAt] = useState(item.doneAt ?? "");
   const [error, setError] = useState<string | null>(null);
   const goals = state.goals.filter((goal) => goal.lifeId === item.id);
   const pursuing = goals.some((goal) => goal.status !== "done");
@@ -43,7 +44,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
     const problem = titleError(title);
     setError(problem);
     if (problem) fail(problem);
-    return problem ? null : { ...item, title: title.trim(), area: area || undefined, memory: memory.trim() || undefined, photo };
+    return problem ? null : { ...item, title: title.trim(), area: area || undefined, memory: memory.trim() || undefined, photo, doneAt: item.doneAt && (doneAt && doneAt <= today ? doneAt : item.doneAt) };
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -66,7 +67,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
       {[...new Set([...AREAS, ...(item.area ? [item.area] : [])])].map((entry) => <option key={entry} value={entry}>{entry}</option>)}
     </Select>
     {item.doneAt && <>
-      <p className={styles.muted}>Đã làm ngày {formatDay(item.doneAt, { day: "numeric", month: "numeric", year: "numeric" })}</p>
+      <Input label="Ngày đã làm" type="date" value={doneAt} max={today} onChange={(event) => setDoneAt(event.target.value)} />
       <Input label="Kỷ niệm" value={memory} maxLength={160} autoComplete="off" placeholder="Một dòng để nhớ lại" onChange={(event) => setMemory(event.target.value)} />
       <PhotoField value={photo} onChange={setPhoto} />
     </>}

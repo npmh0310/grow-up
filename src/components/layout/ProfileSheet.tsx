@@ -7,7 +7,7 @@ import { useRef, type ReactNode, type RefObject } from "react";
 import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
 import { Dialog } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
-import { activeGoals } from "@/store/model";
+import { activeGoals, photosOf } from "@/store/model";
 import { emptyState } from "@/store/seed";
 import { parseState } from "@/store/storage";
 import { recapYear } from "@/components/recap/yearStats";
@@ -30,7 +30,7 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
     const link = Object.assign(document.createElement("a"), { href: url, download: `grow-up-${today}.json` });
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify(state.life.some((item) => item.photo) ? "Đã lưu ra file, không kèm ảnh." : "Đã lưu một bản sao ra file.");
+    notify(photosOf(state).length ? "Đã lưu ra file, không kèm ảnh." : "Đã lưu một bản sao ra file.");
   };
   const restore = async (picked: File | undefined) => {
     if (!picked) return;

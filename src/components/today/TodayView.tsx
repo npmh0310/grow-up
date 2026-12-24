@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HabitRow, habitsOn } from "@/components/habits/HabitRow";
 import { HeaderProgress, PageHeader, WeekStepper, WeekStrip } from "@/components/layout/PageHeader";
+import { DayLine } from "@/components/lines/Lines";
 import { DayTasks } from "@/components/tasks/DayTasks";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { Button, Fold, Section } from "@/components/ui";
@@ -37,6 +38,7 @@ export function TodayView({ initialDay }: { /** Day tapped on Home. */ initialDa
         </Section>}
 
         <DayTasks day={day} />
+        {day < today && <DayLine day={day} />}
       </div>
 
       <div className={styles.column}>
