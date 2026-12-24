@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newSyncCode, parseSyncCode } from "@/lib/syncCode";
 import type { AppState } from "./model";
+import { pullHealth } from "./health";
 import { sendPhotos } from "./photos";
 import { callSync, readLink, syncOnce, writeLink, type Device, type SyncResult } from "./sync";
 
@@ -28,7 +29,13 @@ export function useSync(state: AppState | null, device: Device): Sync {
     // One at a time; a run that was already going may have missed the latest change.
     while (running.current) await running.current;
     setStatus("busy");
-    running.current = syncOnce(device).then((result) => result === "ok" ? sendPhotos(device.state()) : result);
+    running.current = syncOnce(device).then(async (result) => {
+      if (result !== "ok") return result;
+      // What this changes goes out with the next run, which the change itself starts.
+      const pulled = await pullHealth(device);
+      const sent = await sendPhotos(device.state());
+      return pulled === "ok" ? sent : pulled;
+    });
     const result = await running.current;
     running.current = null;
     setStatus(result);

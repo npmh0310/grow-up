@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Download, Eraser, History, LayoutGrid, MessageSquareHeart, RefreshCw, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { ChevronRight, Download, Eraser, Footprints, History, LayoutGrid, MessageSquareHeart, RefreshCw, Sparkles, Upload, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type ReactNode, type RefObject } from "react";
@@ -12,6 +12,7 @@ import { emptyState } from "@/store/seed";
 import { parseState } from "@/store/storage";
 import { recapYear } from "@/components/recap/yearStats";
 import { useStore } from "@/store/StoreProvider";
+import { HealthDialog } from "./HealthDialog";
 import { SyncDialog } from "./SyncDialog";
 import { ThemePicker } from "./ThemePicker";
 import styles from "./ProfileSheet.module.css";
@@ -61,6 +62,7 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
         <h2 id="data-title" className={styles.label}>Dữ liệu</h2>
         <ul role="list" className={styles.group}>
           <li><SyncDialog trigger={<button type="button" className={styles.row}><Inner icon={RefreshCw} tone={0} label="Đồng bộ các máy" /></button>} /></li>
+          <li><HealthDialog trigger={<button type="button" className={styles.row}><Inner icon={Footprints} tone={1} label="Số bước từ iPhone" /></button>} /></li>
           <li><button type="button" className={styles.row} onClick={download}><Inner icon={Download} tone={1} label="Lưu ra file" /></button></li>
           <li><button type="button" className={styles.row} onClick={() => file.current?.click()}><Inner icon={Upload} tone={2} label="Mở từ file" /></button></li>
           {/* No confirm step: the toast can undo it. */}

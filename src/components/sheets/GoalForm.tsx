@@ -24,8 +24,10 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
   const [start, setStart] = useState(String(goal?.metric?.start ?? 0).replace(".", ","));
   const [target, setTarget] = useState(goal?.metric ? String(goal.metric.target).replace(".", ",") : "");
   const [unit, setUnit] = useState(goal?.metric?.unit ?? "");
+  const [take, setTake] = useState<"" | "sum" | "max">(goal?.metric?.health?.take ?? "");
   const [errors, setErrors] = useState<Partial<Record<"title" | "start" | "target" | "unit", string>>>({});
 
+  const inKm = unit.trim().toLowerCase() === "km";
   const from = parseAmount(start);
   const to = parseAmount(target);
 
@@ -45,7 +47,7 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
     const item: Goal = {
       ...(goal ?? { id: newId(), status: "active" as const, lifeId }),
       title: title.trim(), why: why.trim() || undefined, year,
-      metric: byNumber ? { start: from!, target: to!, unit: unit.trim() } : undefined,
+      metric: byNumber ? { start: from!, target: to!, unit: unit.trim(), health: inKm && take ? { take, from: goal?.metric?.health?.from ?? today } : undefined } : undefined,
     };
     act({ type: "put", list: "goals", item }, { message: goal ? "Đã lưu mục tiêu." : `Đã tạo mục tiêu “${item.title}”.` });
     closeSheet();
@@ -76,6 +78,14 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
               <Input label="Đích" value={target} error={errors.target} inputMode="decimal" autoComplete="off" placeholder="10" onChange={(event) => { setTarget(event.target.value); setErrors({}); }} />
               <Input label="Đơn vị" value={unit} error={errors.unit} maxLength={12} autoComplete="off" placeholder="km" onChange={(event) => { setUnit(event.target.value); setErrors({}); }} />
             </div>
+            {inKm && <>
+              <Select label="Tự lấy km từ iPhone" value={take} onChange={(event) => setTake(event.target.value as typeof take)}>
+                <option value="">Không, tôi tự ghi</option>
+                <option value="sum">Cộng dồn mỗi ngày</option>
+                <option value="max">Lấy ngày dài nhất</option>
+              </Select>
+              {take && <p className={styles.muted}>iPhone gộp cả đi bộ lẫn chạy. Cần nối một lần trong Cá nhân → Số bước từ iPhone.</p>}
+            </>}
             {from !== null && to !== null && to < from && <p className={styles.muted}>Giảm dần: tiến độ tăng khi số đo đi xuống.</p>}
           </>
         : <p className={styles.muted}>{SHOW_LINKS ? "Tiến độ là phần việc đã xong của mục tiêu." : "Khi nào làm được thì đánh dấu xong."}</p>}

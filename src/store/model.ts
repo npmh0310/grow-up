@@ -8,12 +8,12 @@ export interface Goal {
   year: number;
   status: "active" | "paused" | "done";
   /** Omitted: the goal is simply done or not. */
-  metric?: { start: number; target: number; unit: string };
+  metric?: { start: number; target: number; unit: string; /** Fills itself from the phone's distance, days from `from` on. */ health?: { take: "sum" | "max"; from: Day } };
   lifeId?: string;
 }
 /** Order inside `AppState.milestones` is the order of the route. */
 export interface Milestone { id: string; goalId: string; title: string; doneAt?: Day }
-export interface MetricLog { id: string; goalId: string; day: Day; value: number; note?: string }
+export interface MetricLog { id: string; goalId: string; day: Day; value: number; note?: string; /** Distance of that day already counted in `value`; only on entries made by health.ts. */ km?: number }
 export interface Task {
   id: string;
   title: string;
@@ -32,6 +32,8 @@ export interface Habit {
   /** Omitted means every day; 0 is Sunday. */
   weekdays?: number[];
   goalId?: string;
+  /** Ticks itself on days from `from` on with at least `min` steps. */
+  steps?: { min: number; from: Day };
   since: Day;
   log: Day[];
   /** Paused spans, `to` exclusive; an open span means paused now. */
@@ -55,6 +57,8 @@ export interface AppState {
   reviews: Review[];
   /** Day the weekly review was last opened from Home; Home does not offer that week again. */
   quietSince?: Day;
+  /** Time of the newest phone numbers already used, so removing a tick they made sticks. */
+  healthAt?: string;
 }
 
 export const MAX_FOCUS = 3;
@@ -104,6 +108,15 @@ export function habitRate(habit: Habit, from: Day, to: Day) {
     if (habit.log.includes(day)) done++;
   }
   return { due, done };
+}
+export type DayMark = "done" | "missed" | "rest" | "paused" | "none";
+/** How one day of a habit looks in the year grid. "none": not started, still open today, or ahead. */
+export function dayMark(habit: Habit, day: Day, today: Day): DayMark {
+  if (habit.log.includes(day)) return "done";
+  if (day < habit.since || day > today) return "none";
+  if (isPaused(habit, day)) return "paused";
+  if (!isHabitDue(habit, day)) return "rest";
+  return day === today ? "none" : "missed";
 }
 const WEEKDAY_NAMES = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 export const weekdayName = (weekday: number) => WEEKDAY_NAMES[weekday];

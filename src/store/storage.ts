@@ -21,14 +21,15 @@ const valid = obj({
   version: (v) => v === 1,
   sample: is.bool,
   priorityGoalId: opt(is.str),
-  goals: arr(obj({ id: is.str, title: is.str, why: opt(is.str), year: is.num, status: (v) => ["active", "paused", "done"].includes(v as string), metric: opt(obj({ start: is.num, target: is.num, unit: is.str })), lifeId: opt(is.str) })),
+  goals: arr(obj({ id: is.str, title: is.str, why: opt(is.str), year: is.num, status: (v) => ["active", "paused", "done"].includes(v as string), metric: opt(obj({ start: is.num, target: is.num, unit: is.str, health: opt(obj({ take: (v) => v === "sum" || v === "max", from: is.day })) })), lifeId: opt(is.str) })),
   milestones: arr(obj({ id: is.str, goalId: is.str, title: is.str, doneAt: opt(is.day) })),
-  metricLogs: arr(obj({ id: is.str, goalId: is.str, day: is.day, value: is.num, note: opt(is.str) })),
+  metricLogs: arr(obj({ id: is.str, goalId: is.str, day: is.day, value: is.num, note: opt(is.str), km: opt(is.num) })),
   tasks: arr(obj({ id: is.str, title: is.str, note: opt(is.str), day: opt(is.day), doneAt: opt(is.day), focus: is.bool, goalId: opt(is.str), milestoneId: opt(is.str) })),
-  habits: arr(obj({ id: is.str, title: is.str, icon: is.str, weekdays: opt(arr((v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 6)), goalId: opt(is.str), since: is.day, log: arr(is.day), pauses: opt(arr(obj({ from: is.day, to: opt(is.day) }))) })),
+  habits: arr(obj({ id: is.str, title: is.str, icon: is.str, weekdays: opt(arr((v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 6)), goalId: opt(is.str), steps: opt(obj({ min: is.num, from: is.day })), since: is.day, log: arr(is.day), pauses: opt(arr(obj({ from: is.day, to: opt(is.day) }))) })),
   life: arr(obj({ id: is.str, title: is.str, area: opt(is.str), doneAt: opt(is.day), memory: opt(is.str), photo: opt(isPhotoId) })),
   reviews: arr(obj({ id: is.day, answers: (v) => arr(is.str)(v) && (v as unknown[]).length === 3 })),
   quietSince: opt(is.day),
+  healthAt: opt(is.str),
 });
 
 const uniqueIds = (state: AppState) => [state.goals, state.milestones, state.metricLogs, state.tasks, state.habits, state.life, state.reviews]
