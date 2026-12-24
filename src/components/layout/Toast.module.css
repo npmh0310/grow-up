@@ -10,4 +10,4 @@
 .toast .later { margin-left: calc(-1 * var(--space-2)); background: none; color: var(--color-text-muted); }
 .toast button:focus-visible { outline: 2px solid var(--color-accent); }
 @keyframes drop { from { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top))); } }
-@media (min-width: 768px) { .wrap { top: 16px; } .bottom { top: auto; bottom: 24px; } }
+@media (min-width: 768px) { .wrap { top: calc(16px + env(safe-area-inset-top)); } .bottom { top: auto; bottom: calc(24px + env(safe-area-inset-bottom)); } }

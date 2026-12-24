@@ -21,7 +21,8 @@ export const metadata: Metadata = {
   description: "Quản lý mục tiêu và phát triển bản thân, làm cùng bạn bè.",
   other: { "page-type": "software", "site-kind": "software" },
   // Older iPhones ignore the manifest and need this to open without the Safari bars.
-  appleWebApp: { capable: true, title: "Grow Up" },
+  // black-translucent: the page runs up behind the Dynamic Island; body::after keeps the white clock readable.
+  appleWebApp: { capable: true, title: "Grow Up", statusBarStyle: "black-translucent" },
   icons: { icon: "/brand/grow-up-icon.png", apple: "/brand/grow-up-apple-icon.png" },
 };
 
@@ -29,7 +30,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#05555c",
+  // Android paints its status bar with this; dark is the header under --header-shade.
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#05555c" }, { media: "(prefers-color-scheme: dark)", color: "#0c4349" }],
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

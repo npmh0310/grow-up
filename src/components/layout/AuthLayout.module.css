@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   min-height: 100dvh;
-  padding: var(--space-7) var(--space-4) var(--space-6);
+  padding: calc(var(--space-7) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 .logo {
   margin-bottom: var(--space-6);

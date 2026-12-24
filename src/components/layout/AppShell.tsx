@@ -106,7 +106,8 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
 
 function Tab({ item, pathname }: { item: NavItem; pathname: string | null }) {
   const Icon = item.icon;
-  return <Link href={item.href!} className={styles.mobileItem} aria-current={isActive(item, pathname) ? "page" : undefined}>
+  // Fetched ahead in full, so changing tab shows no wait.
+  return <Link href={item.href!} prefetch className={styles.mobileItem} aria-current={isActive(item, pathname) ? "page" : undefined}>
     <span className={styles.mobileGlyph}><Icon aria-hidden="true" /></span>
     <span className={styles.mobileLabel}>{item.label}</span>
   </Link>;
@@ -123,7 +124,7 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
               const Icon = item.icon;
               return (
                 <li key={item.label}>
-                  <Link href={item.href!} className={styles.navItem}
+                  <Link href={item.href!} prefetch className={styles.navItem}
                     aria-current={isActive(item, pathname) ? "page" : undefined} onClick={onNavigate}>
                     <Icon aria-hidden="true" />{item.label}
                   </Link>

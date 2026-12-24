@@ -181,6 +181,16 @@ body::before {
   z-index: -1;
   background: var(--wash-page);
 }
+/* Behind the clock and the Dynamic Island: the header's teal stays when the header scrolls away. No height where the system draws its own bar. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: env(safe-area-inset-top);
+  background: linear-gradient(var(--header-shade) 0 0), #05555c;
+  pointer-events: none;
+}
 
 h1,
 h2,
