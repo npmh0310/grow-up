@@ -19,7 +19,7 @@ import { useStore } from "@/store/StoreProvider";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { Logo } from "./Logo";
 import { ProfileSheet } from "./ProfileSheet";
-import { isActive, navGroups, tabs, type NavItem } from "./nav";
+import { isActive, navGroups, tabs, type NavItem, SHOW_PREVIEW } from "./nav";
 import styles from "./AppShell.module.css";
 
 export interface AppShellProps {
@@ -133,10 +133,10 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
           </ul>
         </div>
       ))}
-      <details className={styles.upcoming}>
+      {SHOW_PREVIEW && <details className={styles.upcoming}>
         <summary>Tiện ích xem thử</summary>
         <ul className={styles.navList}>{navGroups.find((group) => group.label === "Bản xem thử")?.items.map((item) => <li key={item.label}><Link href={item.href!} className={styles.navItem} aria-current={isActive(item, pathname) ? "page" : undefined} onClick={onNavigate}>{item.label}</Link></li>)}</ul>
-      </details>
+      </details>}
       {SHOW_UPCOMING && <details className={styles.upcoming}>
         <summary>Sắp có</summary>
         <p>Các module này chưa khả dụng trong bản xem thử.</p>
@@ -153,7 +153,7 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
   );
 }
 
-// Hidden until sign-in exists; the auth screens stay reachable from "Tiện ích xem thử".
+// Hidden until sign-in exists; the auth screens stay reachable at /preview.
 const SHOW_ACCOUNT = false;
 // Modules without a screen yet.
 const SHOW_UPCOMING = false;

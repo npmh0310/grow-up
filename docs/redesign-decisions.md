@@ -73,3 +73,4 @@ Bản đầy đủ của từng bên: `.ai-tmp/debate/` (không track).
 - 2026-12-24: làm mục tiêu cùng bạn bè, người dùng chọn mẫu A (danh sách thanh tiến độ). Mời bằng liên kết `#moi=<mã>` hoặc mã, không tài khoản, tối đa 12 người. Bạn bè chỉ thấy tên và tiến độ. Mỗi người chỉ sửa được dòng của mình. API: 300 lượt mỗi phút, 30 lượt tạo mới mỗi giờ cho một địa chỉ mạng.
 - 2026-12-24: người dùng chọn layout A cho Hôm nay, áp cho mọi màn: một danh sách Việc (`DayTasks`, quan trọng trước, đã xong gạch ngang ở cuối), dấu tick luôn ở bên phải, "Thêm" cạnh tiêu đề. Bỏ mèo chúc mừng và mục "Đã xong" riêng.
 - 2026-12-24: thêm "Một dòng mỗi ngày" và "Bản đồ đời mình". Bản đồ chọn kiểu A (mỗi ô một tuần, cả đời trên một màn), chạm một hàng thì mở năm đó. Ngày đã làm của 100 điều sửa được để đặt đúng chỗ trên bản đồ.
+- 2026-12-24: thêm Thư gửi tương lai, nhắc bật đồng bộ một lần, toast báo bản mới. Ẩn "Các màn hình xem thử" khỏi menu (cờ `SHOW_PREVIEW`).

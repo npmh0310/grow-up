@@ -1,6 +1,6 @@
 import { focusCount, isHabitDue, MAX_FOCUS, type AppState, type Day } from "./model";
 
-type Lists = Pick<AppState, "goals" | "milestones" | "metricLogs" | "tasks" | "habits" | "life" | "reviews" | "lines">;
+type Lists = Pick<AppState, "goals" | "milestones" | "metricLogs" | "tasks" | "habits" | "life" | "reviews" | "lines" | "letters">;
 export type ListName = keyof Lists;
 type Put = { [K in ListName]: { type: "put"; list: K; item: Lists[K][number] } }[ListName];
 

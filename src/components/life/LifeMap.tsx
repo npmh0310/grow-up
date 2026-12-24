@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Mail } from "lucide-react";
 import { useState, type FormEvent, type MouseEvent } from "react";
 import { Button, IconButton, Input, Select } from "@/components/ui";
 import { Photo } from "@/components/ui/Photo";
 import rows from "@/components/ui/Rows.module.css";
 import { birthdayAt, formatDay, formatNumber, LIFE_YEARS, lifeWeek, weeksLived, type AppState, type Day } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
+import { letterTitle, useOpenLetter } from "./Letters";
 import styles from "./Life.module.css";
 
 type Tone = "ahead" | "lived" | "line" | "done" | "now";
@@ -50,9 +51,13 @@ export function LifeMap() {
       <svg viewBox={`0 0 ${LEFT + 52 * STEP - 1.5} ${years * STEP}`} aria-hidden="true">
         {Array.from({ length: Math.ceil(years / 10) }, (_, i) => <text key={i} x={0} y={i * 10 * STEP + 6}>{i * 10}</text>)}
         {(Object.keys(paths) as Tone[]).map((key) => <path key={key} data-tone={key} d={paths[key]} />)}
+        {state.letters.map((letter) => {
+          const { age: y, week } = lifeWeek(birth, letter.opensOn);
+          return y >= 0 && y < years && <path key={letter.id} className={styles.envelope} d={`M${Math.min(LEFT + week * STEP - 3.5, LEFT + 52 * STEP - 13.5)} ${y * STEP - 1.5}h12v8h-12zl6 4.5l6-4.5`} />;
+        })}
       </svg>
     </button>
-    <p className={styles.legend}><span><i data-tone="lived" />Đã sống</span><span><i data-tone="line" />Có viết một dòng</span><span><i data-tone="done" />Điều đã làm</span></p>
+    <p className={styles.legend}><span><i data-tone="lived" />Đã sống</span><span><i data-tone="line" />Có viết một dòng</span><span><i data-tone="done" />Điều đã làm</span>{state.letters.length > 0 && <span><Mail size={12} aria-hidden="true" />Thư hẹn mở</span>}</p>
   </section>;
 }
 
@@ -80,6 +85,7 @@ function BirthForm({ onDone }: { onDone: () => void }) {
 /** One year of age: its weeks as a band, then what was done and written in it. */
 export function LifeYear({ age }: { age: number }) {
   const { state, today, openSheet } = useStore();
+  const openLetter = useOpenLetter();
   const birth = state.birth;
   if (!birth) return null;
   const from = birthdayAt(birth, age), to = birthdayAt(birth, age + 1);
@@ -89,6 +95,7 @@ export function LifeYear({ age }: { age: number }) {
   const entries = [
     ...state.life.filter((item) => inYear(item.doneAt)).map((item) => ({ day: item.doneAt!, text: item.title, photo: item.photo, done: true, open: () => openSheet({ kind: "life", id: item.id }) })),
     ...state.lines.filter((line) => inYear(line.id)).map((line) => ({ day: line.id, text: line.text, photo: line.photo, done: false, open: () => openSheet({ kind: "line", day: line.id }) })),
+    ...state.letters.filter((letter) => inYear(letter.opensOn)).map((letter) => ({ day: letter.opensOn, text: letter.opensOn > today ? "Thư hẹn mở" : letterTitle(letter), photo: undefined, done: false, open: () => openLetter(letter) })),
   ].sort((a, b) => b.day.localeCompare(a.day));
   const full = (day: Day) => formatDay(day, { day: "numeric", month: "numeric", year: "numeric" });
   return <div className={styles.year}>
@@ -99,7 +106,7 @@ export function LifeYear({ age }: { age: number }) {
     </div>
     <div className={styles.band} aria-hidden="true">{Array.from({ length: 52 }, (_, week) => <i key={week} data-tone={tone(age, week)} />)}</div>
     {entries.length
-      ? <ul role="list" className={styles.list}>{entries.map((entry) => <li key={`${entry.done}${entry.day}${entry.text}`}>
+      ? <ul role="list" className={styles.list}>{entries.map((entry, i) => <li key={`${entry.done}${entry.day}${i}`}>
           <button type="button" className={styles.item} onClick={entry.open}>
             <i className={styles.dot} data-tone={entry.done ? "done" : "line"} aria-hidden="true" />
             <span className={styles.text}><span className={styles.title}>{entry.done && <span className="visually-hidden">Đã làm: </span>}{entry.text}</span><span className={styles.meta}>{formatDay(entry.day)}</span></span>

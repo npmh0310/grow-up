@@ -26,12 +26,13 @@ function renderShell() {
 
 describe("AppShell", () => {
   it("has a skip link to main and marks the active route", () => {
+    vi.mocked(usePathname).mockReturnValue("/preview/today");
     renderShell();
     expect(screen.getByRole("link", { name: "Bỏ qua điều hướng" })).toHaveAttribute("href", "#main");
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
     const nav = screen.getByRole("navigation", { name: "Điều hướng chính" });
-    screen.getByText("Tiện ích xem thử").closest("details")!.open = true;
-    expect(within(nav).getByRole("link", { name: "Thành phần giao diện" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).queryByText("Tiện ích xem thử")).not.toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Hôm nay" })).toHaveAttribute("aria-current", "page");
     // Modules not built yet are not links.
     expect(within(nav).queryByRole("link", { name: /Công việc/ })).not.toBeInTheDocument();
     expect(within(nav).queryByText("Sắp có")).not.toBeInTheDocument();

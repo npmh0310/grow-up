@@ -5,10 +5,11 @@ import { Toast } from "@/components/layout/Toast";
 import { DayLine } from "@/components/lines/Lines";
 import { SheetHost } from "@/components/sheets/SheetHost";
 import { vietnamDate } from "@/lib/dates";
-import { SHOW_LINKS, type AppState } from "@/store/model";
+import { birthdayAt, SHOW_LINKS, type AppState } from "@/store/model";
 import { emptyState, sampleState } from "@/store/seed";
 import { STORAGE_KEY } from "@/store/storage";
 import { StoreProvider, StoreReady } from "@/store/StoreProvider";
+import { LetterDue } from "./Letters";
 import { LifeView } from "./LifeView";
 
 const push = vi.fn();
@@ -130,5 +131,26 @@ describe("daily line and life map", () => {
     screen.getByRole("button", { name: /^Bản đồ 80 năm/ }).focus();
     await user.keyboard("{Enter}");
     expect(await screen.findByText("Gọi cho mẹ.")).toBeInTheDocument();
+  });
+  it("locks a letter until its day", async () => {
+    const user = setup(emptyState());
+    await user.click(filter(/^Bản đồ/));
+    await user.click(screen.getByRole("button", { name: "Viết thư" }));
+    await user.type(screen.getByLabelText("Gửi mình của sau này"), "Bí mật nhỏ");
+    await user.click(screen.getByRole("button", { name: /^Khóa tới/ }));
+    const [letter] = saved().letters;
+    expect(letter.opensOn).toBe(birthdayAt(today, 1));
+    await user.click(screen.getByRole("button", { name: /^Mở ngày/ }));
+    expect(screen.getByRole("dialog", { name: "Thư đang khóa" })).toBeInTheDocument();
+    expect(screen.queryByText("Bí mật nhỏ")).not.toBeInTheDocument();
+    expect(saved().letters[0].openedAt).toBeUndefined();
+  });
+  it("offers a due letter on Home until it is opened", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...emptyState(), letters: [{ id: "a", text: "Bí mật nhỏ", writtenOn: "2025-01-01", opensOn: today }] }));
+    render(<StoreProvider initialDay={today}><StoreReady><LetterDue /></StoreReady><SheetHost /></StoreProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: /gửi thư/ }));
+    expect(screen.getByText("Bí mật nhỏ")).toBeInTheDocument();
+    expect(saved().letters[0].openedAt).toBe(today);
+    expect(screen.queryByRole("button", { name: /gửi thư/, hidden: true })).not.toBeInTheDocument();
   });
 });

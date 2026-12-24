@@ -78,6 +78,10 @@ Một dòng mỗi ngày: một câu và một ảnh tuỳ chọn, viết ở Tra
 
 Bản đồ đời mình (100 điều → Bản đồ): mỗi hàng một năm tuổi, mỗi ô một tuần. Điều đã làm và dòng đã viết sáng lên đúng tuần. Số năm chỉ để vẽ lưới, không phải dự đoán.
 
+Thư gửi tương lai (dưới bản đồ): khóa tới ngày mở, trước đó chỉ xem được ngày hoặc xóa. Tới ngày thì Trang chủ có một dòng mời mở. Khóa ở giao diện, không mã hóa: file sao lưu vẫn đọc được.
+
+Nhắc bật đồng bộ: một dòng ở Trang chủ khi đã có kỷ niệm mà chưa có mã, tắt là thôi. Có bản mới thì hiện toast "Tải lại" (so `/api/version`).
+
 Ảnh kỷ niệm: mỗi điều đã làm gắn được một ảnh, xem ở mục "Đã làm" và trong Tổng kết năm. Chỉ máy có mã đồng bộ mới mở được; file sao lưu không kèm ảnh.
 
 Số bước từ iPhone: thói quen tự tick khi đủ bước, mục tiêu km có thể cộng dồn hoặc lấy ngày dài nhất (gồm cả đi bộ). Chi tiết thói quen có lịch 5 tuần và cả năm.

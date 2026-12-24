@@ -1,6 +1,6 @@
 "use client";
 
-import { UserPlus } from "lucide-react";
+import { ClipboardPaste, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Dialog, Input } from "@/components/ui";
@@ -40,7 +40,13 @@ export function JoinDialog() {
   const stop = (problem: string) => { setError(problem); fail(problem); };
   const look = async (event: FormEvent) => {
     event.preventDefault();
-    const code = parseInvite(typed);
+    let text = typed;
+    if (!text.trim()) {
+      try { text = (await navigator.clipboard.readText()).slice(0, 300); } catch { /* not allowed: asked to paste by hand below */ }
+      if (!text.trim()) return stop("Chưa có gì để dán. Bạn sao chép lời mời trước, hoặc dán tay vào ô nhé.");
+      setTyped(text);
+    }
+    const code = parseInvite(text);
     if (!code) return stop("Lời mời chưa đúng, bạn dán lại cả liên kết nhé.");
     const mine = state.goals.find((goal) => goal.together?.code === code);
     if (mine) { setOpen(false); return router.push(`/preview/year/${mine.id}`); }
@@ -48,6 +54,7 @@ export function JoinDialog() {
     const result = await readShared(code);
     setBusy(false);
     if (typeof result === "string") return stop(result);
+    setError(null);
     setFound({ ...result, code });
   };
   const join = async (event: FormEvent) => {
@@ -67,16 +74,17 @@ export function JoinDialog() {
 
   return <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) { setFound(null); setTyped(""); setError(null); } }}
     title={found ? found.goal.title : "Vào mục tiêu của bạn bè"}
-    description={found ? `Đang có ${found.mates.map((mate) => mate.name).join(", ")}. Mọi người chỉ thấy tên bạn và tiến độ mục tiêu này.` : "Dán liên kết hoặc mã mà bạn bè gửi cho bạn."}
-    trigger={<Button variant="ghost" className={styles.addGoal}><UserPlus size={18} aria-hidden="true" />Có lời mời</Button>}>
+    description={found ? "Mọi người chỉ thấy tên bạn và tiến độ mục tiêu này." : "Sao chép liên kết bạn bè gửi, rồi dán vào đây."}
+    trigger={<Button variant="ghost" className={styles.entry} data-invite=""><UserPlus size={18} aria-hidden="true" />Nhập lời mời</Button>}>
     {found
       ? <form key="name" noValidate className={dialog.sync} onSubmit={(event) => void join(event)}>
+          <ul role="list" className={styles.inside} aria-label="Đang có">{found.mates.map((mate, i) => <li key={i}><span className={styles.face} data-tone={i % 3} aria-hidden="true">{[...mate.name][0]?.toUpperCase()}</span>{mate.name}</li>)}</ul>
           <Input label="Tên bạn bè sẽ thấy" value={name} error={error} maxLength={30} autoComplete="nickname" onChange={(event) => { setName(event.target.value); setError(null); }} />
           <Button type="submit" loading={busy}>Tham gia</Button>
         </form>
       : <form key="code" noValidate className={dialog.sync} onSubmit={(event) => void look(event)}>
-          <Input label="Lời mời" value={typed} error={error} maxLength={300} autoComplete="off" spellCheck={false} onChange={(event) => { setTyped(event.target.value); setError(null); }} />
-          <Button type="submit" loading={busy} disabled={!typed.trim()}>Xem lời mời</Button>
+          <Input label="Lời mời" value={typed} error={error} maxLength={300} autoComplete="off" spellCheck={false} placeholder="Liên kết hoặc mã" onChange={(event) => { setTyped(event.target.value); setError(null); }} />
+          <Button type="submit" loading={busy}>{typed.trim() ? "Xem lời mời" : <><ClipboardPaste size={18} aria-hidden="true" />Dán lời mời</>}</Button>
         </form>}
   </Dialog>;
 }

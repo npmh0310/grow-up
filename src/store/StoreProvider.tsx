@@ -19,6 +19,8 @@ export type SheetState =
   /** The one line about a day, and all of them. */
   | { kind: "line"; day: Day }
   | { kind: "lines" }
+  /** Writes a letter, or shows the one with this id. */
+  | { kind: "letter"; id?: string }
   /** One year of age on the life map. */
   | { kind: "age"; age: number }
   /** After a goal is finished: was the thing it came from done too? */

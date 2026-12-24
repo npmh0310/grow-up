@@ -44,6 +44,8 @@ export interface Habit {
 export interface LifeItem { id: string; title: string; area?: string; doneAt?: Day; memory?: string; /** Id in photoStore and /api/photo. */ photo?: string }
 /** One sentence about a day, keyed by that day. */
 export interface Line { id: Day; text: string; photo?: string }
+/** To oneself, unreadable in the app before `opensOn`. */
+export interface Letter { id: string; text: string; photo?: string; writtenOn: Day; opensOn: Day; openedAt?: Day }
 /** One per week, keyed by its Monday. */
 export interface Review { id: Day; answers: [string, string, string] }
 
@@ -60,6 +62,7 @@ export interface AppState {
   life: LifeItem[];
   reviews: Review[];
   lines: Line[];
+  letters: Letter[];
   /** For the life map; `lifeYears` is only how many rows it draws. */
   birth?: Day;
   lifeYears?: number;
@@ -90,11 +93,11 @@ export function relativeDay(day: Day, today: Day) {
   return formatDay(day);
 }
 
-const daysBetween = (from: Day, to: Day) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+export const daysBetween = (from: Day, to: Day) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 
 /* Life map: one row per year of age, 52 weeks counted from the birthday. */
 export const LIFE_YEARS = 80;
-/** 29 February falls on 1 March in other years. */
+/** The same date `age` years later; 29 February falls on 1 March in other years. */
 export function birthdayAt(birth: Day, age: number): Day {
   const [year, month, date] = birth.split("-").map(Number);
   return new Date(Date.UTC(year + age, month - 1, date, 12)).toISOString().slice(0, 10);
@@ -111,7 +114,7 @@ export const weeksLived = (birth: Day, today: Day) => Math.floor(daysBetween(bir
 export const linesOnThisDay = (state: AppState, day: Day) =>
   state.lines.filter((line) => line.id < day && line.id.slice(5) === day.slice(5)).sort((a, b) => b.id.localeCompare(a.id));
 /** Every photo the data still points at. */
-export const photosOf = (state: AppState) => [...state.life, ...state.lines].flatMap((item) => item.photo ?? []);
+export const photosOf = (state: AppState) => [...state.life, ...state.lines, ...state.letters].flatMap((item) => item.photo ?? []);
 
 /* Habits */
 export const isPaused = (habit: Habit, day: Day) => !!habit.pauses?.some((span) => span.from <= day && (!span.to || day < span.to));

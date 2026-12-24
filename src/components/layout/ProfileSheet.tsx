@@ -13,6 +13,7 @@ import { parseState } from "@/store/storage";
 import { recapYear } from "@/components/recap/yearStats";
 import { useStore } from "@/store/StoreProvider";
 import { HealthDialog } from "./HealthDialog";
+import { SHOW_PREVIEW } from "./nav";
 import { SyncDialog } from "./SyncDialog";
 import { ThemePicker } from "./ThemePicker";
 import styles from "./ProfileSheet.module.css";
@@ -74,9 +75,9 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Chọn file dữ liệu" onChange={(event) => { void restore(event.target.files?.[0]); event.target.value = ""; }} />
       </section>
 
-      <ul role="list" className={styles.group}>
+      {SHOW_PREVIEW && <ul role="list" className={styles.group}>
         <li><Link href="/preview" className={styles.row} onClick={close}><Inner icon={LayoutGrid} tone={2} label="Các màn hình xem thử" /></Link></li>
-      </ul>
+      </ul>}
     </div>
   </Dialog>;
 }

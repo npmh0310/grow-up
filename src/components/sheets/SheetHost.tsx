@@ -7,6 +7,7 @@ import { useStore } from "@/store/StoreProvider";
 import { formatDay } from "@/store/model";
 import { LineForm, LineList } from "@/components/lines/Lines";
 import { LifeYear } from "@/components/life/LifeMap";
+import { LetterForm, letterTitle, LetterView } from "@/components/life/Letters";
 import { GoalForm } from "./GoalForm";
 import { HabitForm } from "./HabitForm";
 import { LifeAsk, LifeForm } from "./LifeForm";
@@ -30,6 +31,11 @@ export function SheetHost() {
       case "goal": { const goal = state.goals.find((entry) => entry.id === sheet.id); return goal && (["Sửa mục tiêu", <GoalForm key={goal.id} goal={goal} />] as const); }
       case "line": return [sheet.day === today ? "Một dòng hôm nay" : `Một dòng ngày ${formatDay(sheet.day, { day: "numeric", month: "numeric", year: "numeric" })}`, <LineForm key={sheet.day} day={sheet.day} />] as const;
       case "lines": return ["Những dòng đã viết", <LineList key="lines" />] as const;
+      case "letter": {
+        if (!sheet.id) return ["Thư gửi tương lai", <LetterForm key="letter" />] as const;
+        const letter = state.letters.find((entry) => entry.id === sheet.id);
+        return letter && ([letter.opensOn > today ? "Thư đang khóa" : letterTitle(letter), <LetterView key={letter.id} letter={letter} />] as const);
+      }
       case "age": return [`${sheet.age} tuổi`, <LifeYear key="age" age={sheet.age} />] as const;
       case "life": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Điều muốn làm", <LifeForm key={item.id} item={item} />] as const); }
       case "lifeAsk": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Chúc mừng!", <LifeAsk key={item.id} item={item} />] as const); }

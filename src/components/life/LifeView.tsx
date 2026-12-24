@@ -9,6 +9,7 @@ import rows from "@/components/ui/Rows.module.css";
 import { formatDay, lifeGoal, lifeStatus, newId, SHOW_LINKS, type LifeItem, type LifeStatus } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { titleError } from "@/store/validate";
+import { Letters } from "./Letters";
 import { LifeMap } from "./LifeMap";
 import styles from "./Life.module.css";
 
@@ -44,7 +45,7 @@ export function LifeView() {
       </button>)}
     </div>
 
-    {filter === "map" ? <LifeMap /> : <><AddLife onAdd={add} />{state.life.length === 0
+    {filter === "map" ? <><LifeMap /><Letters /></> : <><AddLife onAdd={add} />{state.life.length === 0
       ? <div className={styles.empty}>
           <Illustration name="life" size={120} />
           <h2 className={styles.emptyTitle}>Một lần trong đời, bạn muốn…</h2>

@@ -7,6 +7,8 @@ import { GoalPill } from "@/components/goals/GoalPill";
 import { HabitRow, habitsOn } from "@/components/habits/HabitRow";
 import { HeaderProgress, PageHeader, WeekStrip } from "@/components/layout/PageHeader";
 import { DayLine } from "@/components/lines/Lines";
+import { LetterDue } from "@/components/life/Letters";
+import { SyncInvite } from "./SyncInvite";
 import { DayTasks } from "@/components/tasks/DayTasks";
 import { Button, ItemIcon, Section } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
@@ -92,6 +94,8 @@ export function HomeView() {
 
   return <div className={styles.columns}>
       <div className={styles.column}>
+        <LetterDue />
+        <SyncInvite />
         <DayLine day={today} />
         <Habits />
         <DayTasks day={today} max={MAX_ROWS} />

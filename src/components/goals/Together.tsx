@@ -81,7 +81,7 @@ function InviteDialog({ goal }: { goal: Goal }) {
       ? <div className={dialog.sync}>
           <Button onClick={() => void send()}><Send size={18} aria-hidden="true" />Gửi lời mời</Button>
           <p className={dialog.code}>{showSyncCode(together.code)}</p>
-          <p className={dialog.note}>Bạn bè mở liên kết, hoặc vào Năm nay → Có lời mời rồi dán vào. Ai có mã đều vào được, tối đa 12 người.</p>
+          <p className={dialog.note}>Bạn bè mở liên kết, hoặc vào Năm nay → Nhập lời mời rồi dán vào. Ai có mã đều vào được, tối đa 12 người.</p>
           <Button variant="ghost" onClick={() => act({ type: "put", list: "goals", item: { ...goal, together: undefined } }, { message: "Đã rời nhóm. Mục tiêu vẫn còn.", undo: true })}>Rời nhóm</Button>
         </div>
       : <form noValidate className={dialog.sync} onSubmit={(event) => void start(event)}>

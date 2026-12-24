@@ -8,7 +8,7 @@ import { useStore } from "@/store/StoreProvider";
 import styles from "./ProfileSheet.module.css";
 
 /** Links devices with one shared code instead of an account. */
-export function SyncDialog({ trigger }: { trigger: ReactElement }) {
+export function SyncDialog({ trigger, onOpenChange }: { trigger: ReactElement; onOpenChange?: (open: boolean) => void }) {
   const { state, sync, notify, fail } = useStore();
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function SyncDialog({ trigger }: { trigger: ReactElement }) {
     catch { fail("Máy không cho chép, bạn chọn mã rồi chép tay nhé."); }
   };
 
-  return <Dialog title="Đồng bộ các máy" trigger={trigger}
+  return <Dialog title="Đồng bộ các máy" trigger={trigger} onOpenChange={onOpenChange}
     description={sync.code ? "Mở Grow Up ở máy kia, vào Cá nhân → Đồng bộ các máy, rồi nhập mã này." : "Dùng chung dữ liệu giữa điện thoại và máy tính, không cần tài khoản."}>
     {sync.code
       ? <div className={styles.sync}>

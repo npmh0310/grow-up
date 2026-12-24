@@ -1,8 +1,9 @@
 "use client";
 
-import { CircleAlert, Undo2 } from "lucide-react";
+import { CircleAlert, RotateCw, Undo2, X } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
+import { useNewBuild } from "./useNewBuild";
 import { useStore } from "@/store/StoreProvider";
 import styles from "./Toast.module.css";
 
@@ -10,7 +11,8 @@ const icon = <Image src="/brand/grow-up-apple-icon.png" alt="" width={38} height
 
 /** App-wide feedback, like a phone notification: drops in at the top, swipe up to close. The live region stays mounted so screen readers announce changes; `aria-live` also keeps it audible while a dialog hides the page. */
 export function Toast() {
-  const { toast, undo, closeToast, saveFailed } = useStore();
+  const { toast, undo, closeToast, saveFailed, sheet } = useStore();
+  const [newBuild, later] = useNewBuild();
   const from = useRef<number | null>(null);
   return <>
     <div role="status" aria-live="polite" data-toast className={styles.wrap}>
@@ -21,6 +23,13 @@ export function Toast() {
         {toast.error ? <span className={styles.error}><CircleAlert size={22} aria-hidden="true" /></span> : icon}
         <p>{toast.message}</p>
         {toast.undo && <button type="button" onClick={undo} aria-label="Hoàn tác" title="Hoàn tác"><Undo2 size={19} strokeWidth={2} aria-hidden="true" /></button>}
+      </div>}
+      {/* Waits its turn, and never covers a form being filled in. */}
+      {newBuild && !toast && !sheet && <div className={styles.toast}>
+        {icon}
+        <p>Có bản mới</p>
+        <button type="button" className={styles.reload} onClick={() => location.reload()}><RotateCw size={16} strokeWidth={2.2} aria-hidden="true" />Tải lại</button>
+        <button type="button" className={styles.later} aria-label="Để sau" onClick={later}><X size={18} aria-hidden="true" /></button>
       </div>}
     </div>
     {/* Stays until saving works, so it sits at the bottom where it covers no header. */}

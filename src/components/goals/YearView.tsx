@@ -36,8 +36,10 @@ export function YearView() {
           <section aria-labelledby="year-active" className={styles.section}>
             <h2 id="year-active" className="visually-hidden">Đang làm</h2>
             {active.length ? <GoalList goals={active} /> : <p className={styles.muted}>Chưa có mục tiêu nào đang làm.</p>}
-            <Button variant="ghost" className={styles.addGoal} onClick={openAdd}><Plus size={18} aria-hidden="true" />Mục tiêu mới</Button>
-            <JoinDialog />
+            <div className={styles.entries}>
+              <Button variant="ghost" className={styles.entry} onClick={openAdd}><Plus size={18} aria-hidden="true" />Mục tiêu mới</Button>
+              <JoinDialog />
+            </div>
           </section>
           <div className={styles.side}>
             {(["paused", "done"] as const).map((status) => {

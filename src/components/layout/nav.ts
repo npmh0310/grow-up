@@ -83,3 +83,6 @@ export function isActive(item: NavItem, pathname: string | null) {
   if (base === "/" || base === "/preview") return pathname === base;
   return pathname === base || pathname.startsWith(`${base}/`);
 }
+
+/** Hidden from the menus; /preview still opens by address. */
+export const SHOW_PREVIEW: boolean = false;
