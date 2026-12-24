@@ -1,8 +1,9 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AuthLayout } from "@/components/layout";
+import { useStore } from "@/store/StoreProvider";
 import { Button, IconButton, InlineAlert, Input, TextLink } from "@/components/ui";
 
 export type AuthMode = "login" | "register" | "forgot-password" | "reset-password" | "verify-email";
@@ -128,7 +129,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
+  const { fail } = useStore();
   const c = copy[mode];
   // Any edit makes the earlier "valid" notice stale.
   const edit = (set: (value: string) => void) => (value: string) => {
@@ -140,11 +141,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     event.preventDefault();
     const found = validate(mode, { email, password, confirm });
     setErrors(found);
-    if (Object.keys(found).length > 0) {
-      // Keep what was typed; move focus to the first invalid field.
-      queueMicrotask(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
-      return;
-    }
+    const problem = found.email ?? found.password ?? found.confirm;
+    if (problem) return fail(problem);
     // Valid: drop secrets at once, keep the email so they can see what they typed.
     setPassword("");
     setConfirm("");
@@ -170,7 +168,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       {mode === "verify-email" ? (
         <p>Bản xem thử không gửi email nào. Khi dịch vụ xác thực được nối, bạn sẽ nhận liên kết xác minh tại đây.</p>
       ) : (
-        <form ref={formRef} noValidate onSubmit={onSubmit} style={{ display: "grid", gap: "var(--space-4, 1rem)" }}>
+        <form noValidate onSubmit={onSubmit} style={{ display: "grid", gap: "var(--space-4, 1rem)" }}>
           {mode !== "reset-password" && (
             <Input
               label="Email"

@@ -1,8 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
-
-afterEach(() => cleanup());
+import { afterEach, beforeEach, vi } from "vitest";
 
 // jsdom lacks these browser APIs that Radix popper/menus call.
 class ResizeObserverStub {
@@ -25,3 +23,12 @@ window.matchMedia ??= (query: string) =>
     removeEventListener: () => {},
     dispatchEvent: () => false,
   }) as MediaQueryList;
+
+// Radix returns focus one timer after a dialog unmounts; let it run before jsdom is torn down.
+afterEach(async () => {
+  cleanup();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
+
+// The app follows the real calendar, so tests that start on this Wednesday would change day under their feet.
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-23T10:00:00+07:00") }); });

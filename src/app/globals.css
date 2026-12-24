@@ -4,7 +4,7 @@
   --color-surface: #ffffff;
   --color-surface-muted: #f0ede5;
   --color-text: #152224;
-  --color-text-muted: #5f6a6b;
+  --color-text-muted: #545d5e;
   --color-accent: #0e6466;
   --color-accent-hover: #0b5557;
   --color-accent-soft: #dcf0ee;
@@ -25,7 +25,7 @@
   --color-highlight-edge: #d98a1f;
   --color-danger-edge: #9c2015;
   --color-edge: #e5e1d7;
-  --color-streak: #b8610e;
+  --color-streak: #9b510c;
   --color-on-accent: #ffffff;
   --color-border: #e5e1d7;
   --color-border-strong: #a7aca9;
@@ -72,11 +72,83 @@
   --sidebar-width: 208px;
   --topbar-height: 56px;
   --mobile-nav-height: 64px;
-  --content-max: 1120px;
+  --content-max: 960px;
 
   --duration: 120ms;
   --edge: 2px;
+  --color-on-highlight: #3d2204;
+  --tone-orange: #ffd2a1;
+  --on-tone-orange: #8f4508;
+  --tone-green: #b9e2d7;
+  --on-tone-green: #0e6466;
+  --tone-olive: #dce5a8;
+  --on-tone-olive: #56621a;
+  --tick-line: #8f9a99;
+  --tick-important: #fff1dc;
+  --tick-important-line: #e08a1e;
+  --dot-off: #d3d0c5;
+  --goal-fill: #bfe0d8;
+  --hatch: repeating-linear-gradient(135deg, #e6e3d9 0 5px, #efece4 5px 10px);
+  --segment-on: #ffffff;
+  /* Surfaces that float over the page: tab bar, toast, sticky add box. */
+  --panel: rgba(255, 255, 255, .97);
+  /* Laid over the header picture, whose teals are already dark enough for small white text (4.5:1). */
+  --header-shade: transparent;
+  --wash-page:
+    radial-gradient(75% 38% at 105% 38%, rgba(255, 205, 150, .5) 0%, rgba(255, 205, 150, 0) 100%),
+    radial-gradient(80% 40% at -10% 62%, rgba(140, 214, 196, .5) 0%, rgba(140, 214, 196, 0) 100%),
+    radial-gradient(80% 36% at 90% 100%, rgba(255, 176, 158, .42) 0%, rgba(255, 176, 158, 0) 100%);
   --shadow-card: 0 1px 2px rgba(14, 40, 42, 0.05);
+}
+
+/* Soft dark: teal-grey instead of black, muted pastels instead of saturated fills. The script in layout.tsx sets data-theme before the first paint. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #1f2a2c;
+  --color-surface: #293638;
+  --color-surface-muted: #334143;
+  --color-text: #e8eeec;
+  --color-text-muted: #a9b7b5;
+  --color-accent: #7fcabb;
+  --color-accent-hover: #98d8cb;
+  --color-accent-soft: #2b4a48;
+  --color-accent-edge: #4c9486;
+  --color-on-accent: #12302f;
+  --color-highlight: #f3b964;
+  --color-highlight-edge: #b98235;
+  --color-streak: #f0bc82;
+  --color-edge: #3f5052;
+  --color-border: #3a4a4c;
+  --color-border-strong: #728586;
+  --color-hover: rgba(255, 255, 255, .06);
+  --color-danger: #f08a7e;
+  --color-danger-hover: #f5a197;
+  --color-danger-soft: #4a2f2e;
+  --color-danger-edge: #b05a50;
+  --color-warning: #ecc274;
+  --color-warning-soft: #463a23;
+  --color-success: #86d1a3;
+  --color-success-soft: #274234;
+  --shadow-overlay: 0 8px 28px rgba(0, 0, 0, .35);
+  --tone-orange: #55402a;
+  --on-tone-orange: #f5c48d;
+  --tone-green: #2d514c;
+  --on-tone-green: #98d8cb;
+  --tone-olive: #454b2a;
+  --on-tone-olive: #d3dc93;
+  --tick-line: #8a9a99;
+  --tick-important: #4a3a24;
+  --tick-important-line: #f0b35c;
+  --dot-off: #4d5e5f;
+  --goal-fill: #35625b;
+  --hatch: repeating-linear-gradient(135deg, #324244 0 5px, #2b393b 5px 10px);
+  --segment-on: #4a5f61;
+  --panel: rgba(45, 59, 61, .98);
+  --header-shade: rgba(24, 38, 41, .38);
+  --wash-page:
+    radial-gradient(75% 38% at 105% 38%, rgba(214, 150, 92, .13) 0%, rgba(214, 150, 92, 0) 100%),
+    radial-gradient(80% 40% at -10% 62%, rgba(92, 176, 158, .15) 0%, rgba(92, 176, 158, 0) 100%),
+    radial-gradient(80% 36% at 90% 100%, rgba(206, 120, 108, .12) 0%, rgba(206, 120, 108, 0) 100%);
 }
 
 *,
@@ -100,6 +172,14 @@ body {
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+/* The page colour is a wash too; fixed, so it does not stretch with long pages. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--wash-page);
 }
 
 h1,

@@ -88,7 +88,7 @@
 .highlight {
   --btn-edge: var(--color-highlight-edge);
   background: var(--color-highlight);
-  color: var(--color-accent-edge);
+  color: var(--color-on-highlight);
   box-shadow: 0 var(--edge) 0 var(--btn-edge);
 }
 .highlight:hover:not(:disabled, [aria-disabled="true"]) {

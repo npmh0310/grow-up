@@ -55,3 +55,13 @@ export function ProgressBar({ label, value, max = 100, valueText, hideLabel, cla
     </div>
   );
 }
+
+/** Small percent ring; decorative unless `label` is given. */
+export function ProgressRing({ percent, size = 44, label, children }: { percent: number; size?: number; label?: string; children?: ReactNode }) {
+  return (
+    <span className={styles.ring} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+      style={{ width: size, height: size, ["--percent" as string]: `${Math.min(Math.max(percent, 0), 100)}%` }}>
+      <span className={styles.ringInner}>{children}</span>
+    </span>
+  );
+}

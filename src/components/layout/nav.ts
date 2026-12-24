@@ -1,6 +1,6 @@
 import {
-  BookOpen,
   CalendarCheck,
+  BookOpen,
   CheckSquare,
   History,
   House,
@@ -43,7 +43,7 @@ export const navGroups: NavGroup[] = [
     label: "Hướng đi",
     items: [
       { label: "Năm nay", icon: CalendarRange, href: "/preview/year" },
-      { label: "Cuộc đời", icon: Mountain, href: "/preview/life" },
+      { label: "100 điều", icon: Mountain, href: "/preview/life" },
     ],
   },
   {
@@ -51,7 +51,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: "Kho ý tưởng", icon: Lightbulb },
       { label: "Nhật ký", icon: BookOpen },
-      { label: "Nhìn lại", icon: History },
+      { label: "Nhìn lại tuần", icon: History, href: "/preview/review" },
     ],
   },
   {
@@ -67,6 +67,9 @@ export const navGroups: NavGroup[] = [
     ],
   },
 ];
+
+/** Phone tab bar, two on each side of the add button. */
+export const tabs = ["Trang chủ", "Hôm nay", "Năm nay", "100 điều"].map((label) => navGroups.flatMap((group) => group.items).find((item) => item.label === label)!);
 
 export const quickCaptureOptions = [
   { label: "Công việc", icon: ListChecks },

@@ -12,11 +12,11 @@ Người dùng cá nhân theo đuổi mục tiêu, công việc và thói quen h
 
 ## Product Purpose
 
-Giúp người dùng nhìn thấy điều đang hướng tới, có động lực và biết bước nhỏ nên làm tiếp. Trang chủ ưu tiên mục tiêu; Hôm nay dành cho xử lý công việc.
+Giúp người dùng nhìn thấy điều đang hướng tới, có động lực và biết việc nên làm tiếp. Trang chủ nhắc thói quen, việc hôm nay và mục tiêu năm; màn Hôm nay để sắp xếp cả ngày.
 
 ## Capabilities and Constraints
 
-Next.js App Router, TypeScript, CSS Modules, Radix và Lucide. Hiện là ứng dụng xem thử bằng dữ liệu mẫu, chưa có tài khoản/backend hoặc lưu dữ liệu thật. Giữ các tương tác công việc và thói quen đã có. Câu tiếp năng lượng bằng tiếng Việt được lấy từ nguồn công khai và thay đổi theo ngày, có dự phòng khi nguồn lỗi.
+Next.js App Router, TypeScript, CSS Modules, Radix và Lucide. Chưa có tài khoản/backend: dữ liệu lưu trong trình duyệt của máy đang dùng (localStorage `growup:v1`), xuất/mở lại bằng file JSON, chưa đồng bộ thiết bị. Lần đầu mở có dữ liệu mẫu và nút xóa mẫu. Câu nói mỗi ngày lấy từ bộ tuyển chọn trong `src/lib/dailyQuote.ts` (2 câu nước ngoài rồi 1 câu Việt, có xuất xứ), không gọi mạng.
 
 ## Brand Commitments
 
@@ -28,23 +28,46 @@ Tên Grow Up, giữ logo SVG và màu xanh hiện tại. Người dùng yêu c�
 
 ## Product Principles
 
-- Mở vào thấy mục tiêu trước, sau đó là bước thực hiện.
+- Mở vào thấy mục tiêu trước, sau đó là việc cần làm.
 - Tách tổng quan lấy động lực khỏi danh sách xử lý công việc.
 - Hành động chính luôn dễ nhận biết và có kết quả thật trong phạm vi demo.
-- Không báo đã lưu hoặc đã đăng nhập khi chưa có dịch vụ thật.
+- Không báo đã đồng bộ hoặc đã đăng nhập khi chưa có dịch vụ thật; nói rõ dữ liệu nằm trên máy này.
 
 ## Core Navigation
 
-Năm lối vào theo yêu cầu mới: Trang chủ, Hôm nay, Thêm việc, mục tiêu trong năm và 100 điều muốn trải nghiệm trong đời. Tên triển khai cho hai mục cuối: “Năm nay” và “Cuộc đời”. Thói quen nằm trong Hôm nay; menu điều hướng/tài khoản nằm ở avatar cạnh chuông. Trang năm trình bày kết quả đã ghi nhận, chặng hiện tại và bước tiếp theo; cho chọn chặng ưu tiên trên Trang chủ và cập nhật kết quả. Danh sách cuộc đời cho thêm/đánh dấu/xóa và hoàn tác lần xóa gần nhất; dữ liệu chỉ nằm trên trang đang mở, mất khi rời trang hoặc tải lại. Liên kết Thêm việc trên desktop và thanh dưới mở thẳng form; các tiện ích xem thử nằm trong vùng thu gọn.
+Thanh dưới dạng viên nổi, chỉ có icon: Trang chủ, Hôm nay, Thêm, Năm nay, 100 điều. Nút Thêm mở một form duy nhất cho việc: không lặp thì là Việc, có lặp thì là Thói quen. Mục tiêu tạo ở Năm nay. Chi tiết mục tiêu (`/preview/year/[id]`) mở từ Năm nay và Trang chủ; Nhìn lại tuần (`/preview/review`) mở từ Trang chủ và menu ở avatar. Menu avatar còn có góp ý và phần Dữ liệu (lưu ra file, mở từ file, bắt đầu trống).
 
-## Home hierarchy and activity
+## Ba danh sách và thuật ngữ (chỉ dùng đúng các từ này trên giao diện)
 
-Home ưu tiên: câu tiếp năng lượng ở đầu, một chặng ưu tiên nổi bật gồm đích năm, chặng hiện tại, số đo và bước hôm nay. Các đích đang theo đuổi và checkbox thói quen đến lịch là phần phụ; không lặp lại toàn bộ danh sách Hôm nay. Người dùng chủ động đổi chặng ưu tiên từ Home hoặc Năm nay; lựa chọn ổn định khi chuyển trang trong phiên.
+| Màn | Câu hỏi | Mỗi dòng |
+|---|---|---|
+| **100 điều** | Trước khi chết tôi muốn làm gì? | **Điều** |
+| **Năm nay** | Năm nay tôi làm được gì? | **Mục tiêu** |
+| **Hôm nay** | Hôm nay tôi cần làm gì? | **Việc** |
 
-Hoàn thành việc chạy/đọc mẫu mở form ghi kết quả tùy chọn; có thể chọn “Để sau” mà không đổi số đo. Home và Năm nay cũng mở được form trực tiếp. Quãng đường và pace ghi buổi chạy gần nhất; chặng chạy dùng quãng chạy liên tục tốt nhất, không cộng các buổi hoặc dấu tích. Trang đọc là số nguyên 0–240 của một cuốn mẫu; chỉ khi ở trang 240 và xác nhận đọc xong mới đổi kết quả năm từ 3 lên 4/12 cuốn. Đây chưa phải hệ thống quản lý nhiều cuốn sách.
+- Ba danh sách **tách riêng, không liên kết**: xong một việc không đổi mục tiêu, xong mục tiêu không đổi 100 điều. Trang chủ nhắc thói quen, việc hôm nay và mục tiêu năm.
+- **Thói quen**: việc lặp lại theo lịch, nằm trong Hôm nay.
+- **Số đo**: con số bạn ghi để tính tiến độ mục tiêu đo bằng số (tùy chọn).
+- **Quan trọng** (sao): tối đa 3 việc mỗi ngày, và một mục tiêu để Trang chủ nhắc đầu tiên.
+- Trạng thái: Đang làm, Tạm dừng, Xong. Không dùng: bước, việc nhỏ, chặng, cột mốc, hoàn thành, theo đuổi, trọng tâm, ưu tiên.
 
-Hôm nay sắp việc trọng tâm, thói quen đến lịch, việc khác, việc đã xong trong vùng thu gọn rồi form thêm việc; mỗi việc liên quan có ngữ cảnh mục tiêu năm. Thói quen đi bộ và đọc sách 30 phút xuất hiện hằng ngày; nhật ký theo thứ Hai/Tư/Sáu. Bộ nhớ ở gốc chia sẻ dấu tích, lựa chọn ưu tiên và số đo giữa Home, Hôm nay và Năm nay. Sang ngày Việt Nam mới chỉ đặt lại dấu tích và lịch thói quen; số đo và ưu tiên vẫn giữ trong phiên. Tải lại đặt lại toàn bộ dữ liệu mẫu. Không có lịch sử, backend, tài khoản thật hoặc AI tạo kế hoạch.
+## Core loop and rules
+
+Lý do từng lựa chọn: docs/redesign-decisions.md.
+
+- **Trang chủ** chỉ để nhắc: header có lời chào, dải ngày, số việc và thói quen đã xong; dưới đó là câu nói (chạm một ngày thì mở Hôm nay ở ngày đó); Chủ nhật và Thứ hai có thêm lối vào Nhìn lại tuần, mở một lần thì ẩn; Thói quen cần làm hôm nay; Việc hôm nay; rồi Năm nay (mục tiêu quá 7 ngày chưa ghi số đo có nút thước dây; chưa có mục tiêu thì có nút thêm). Mỗi danh sách tối đa 8 dòng, tick tại chỗ. Không có 100 điều (cờ `SHOW_LIFE`). Biểu đồ tuần nằm ở Nhìn lại tuần.
+- **Giao diện** Sáng, Tối hoặc Theo máy, chọn trong menu cá nhân.
+- **Việc** có ngày dự định; chưa xong thì tự ở lại Hôm nay với nhãn ngày cũ, không tự đổi ngày. Tối đa 3 việc quan trọng mỗi ngày.
+- **Thói quen** ghi theo ngày, sửa được ngày đã qua; ngày ngoài lịch và thời gian tạm dừng không làm đứt chuỗi, không tính vào tỷ lệ.
+- **Mục tiêu** đo bằng số (giá trị hiện tại là bản ghi mới nhất), hoặc chỉ cần đánh dấu xong. App không tự kết luận là đã xong.
+- **Xóa** mục tiêu thì xóa số đo. Mọi thao tác xóa có Hoàn tác.
+- **Liên kết** và **Chặng** đang ẩn (cờ `SHOW_LINKS`, `SHOW_MILESTONES` trong `src/store/model.ts`), dữ liệu cũ giữ nguyên.
+- Chưa có: nhóm, AI lập kế hoạch, đăng nhập, ma trận Eisenhower, việc lặp, kho ý tưởng.
 
 ## Shared illustration system
 
 Minh họa tối giản theo vai trò dùng chung trong dự án: câu tiếp năng lượng, kế hoạch ngày, chặng ngắn, kế hoạch năm, cuộc đời và trạng thái trống. Chỉ xanh rừng, sắc xanh nhạt và trắng ngà; không gán hình theo từng nội dung mục tiêu như chạy bộ hay đọc sách. Bộ cũ theo chủ đề đã được thay thế.
+
+Tổng kết năm: số ngày có tiến bộ, chuỗi thói quen dài nhất, tháng sôi nổi nhất, mục tiêu và những điều đã làm; tự tính từ dữ liệu, tháng 1 vẫn xem năm vừa qua.
+
+Đồng bộ: tạo mã 24 ký tự ở một máy, nhập ở máy kia (Cá nhân → Đồng bộ các máy). Không cần tài khoản; ai có mã thì xem và sửa được dữ liệu. Chưa nối thì dữ liệu chỉ nằm trên máy.

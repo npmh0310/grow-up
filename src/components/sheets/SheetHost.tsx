@@ -1,0 +1,35 @@
+"use client";
+
+import { ItemIcon } from "@/components/ui/ItemIcon";
+import { useState } from "react";
+import { Dialog } from "@/components/ui";
+import { useStore } from "@/store/StoreProvider";
+import { GoalForm } from "./GoalForm";
+import { HabitForm } from "./HabitForm";
+import { LifeAsk, LifeForm } from "./LifeForm";
+import { MetricForm } from "./MetricForm";
+import { TaskForm } from "./TaskForm";
+import styles from "./Sheets.module.css";
+
+/** The one app-wide sheet, driven by `openSheet`. */
+export function SheetHost() {
+  const { state, sheet: wanted, closeSheet, sheetOpener } = useStore();
+  // Keeps the last sheet filled while it slides away.
+  const [sheet, setSheet] = useState(wanted);
+  if (wanted && wanted !== sheet) setSheet(wanted);
+  const content = () => {
+    switch (sheet?.kind) {
+      case "add": return sheet.tab === "goal"
+        ? ["Mục tiêu mới", <GoalForm key="goal" lifeId={sheet.lifeId} />] as const
+        : [sheet.tab === "habit" ? "Thêm thói quen" : "Thêm việc", <TaskForm key="add" repeats={sheet.tab === "habit"} goalId={sheet.goalId} milestoneId={sheet.milestoneId} day={sheet.day} />] as const;
+      case "task": { const task = state.tasks.find((entry) => entry.id === sheet.id); return task && (["Chi tiết việc", <TaskForm key={task.id} task={task} />] as const); }
+      case "habit": { const habit = state.habits.find((entry) => entry.id === sheet.id); return habit && ([<span key="title" className={styles.titleIcon}><ItemIcon icon={habit.icon} size={22} />{habit.title}</span>, <HabitForm key={habit.id} habit={habit} />] as const); }
+      case "goal": { const goal = state.goals.find((entry) => entry.id === sheet.id); return goal && (["Sửa mục tiêu", <GoalForm key={goal.id} goal={goal} />] as const); }
+      case "life": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Điều muốn làm", <LifeForm key={item.id} item={item} />] as const); }
+      case "lifeAsk": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Chúc mừng!", <LifeAsk key={item.id} item={item} />] as const); }
+      case "metric": { const goal = state.goals.find((entry) => entry.id === sheet.goalId && entry.metric); return goal && (["Ghi số đo", <MetricForm key={goal.id} goal={goal} />] as const); }
+    }
+  };
+  const [title, body] = content() ?? [];
+  return <Dialog open={!!wanted && !!body} onOpenChange={(open) => { if (!open) closeSheet(); }} title={title ?? ""} finalFocusRef={sheetOpener}>{body}</Dialog>;
+}

@@ -1,11 +1,10 @@
 "use client";
 
-import { Bell, CalendarCheck, House, LogIn, LogOut, Plus, Settings, CalendarRange, Mountain, UserRound } from "lucide-react";
+import { Bell, ChevronLeft, LogIn, LogOut, Plus, Settings, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { useDailyActivity } from "@/components/activity/DailyActivity";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,16 +14,16 @@ import {
   DropdownMenuTrigger,
   IconButton,
   buttonClassName,
-  Sheet,
 } from "@/components/ui";
-import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
+import { useStore } from "@/store/StoreProvider";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { Logo } from "./Logo";
-import { isActive, navGroups } from "./nav";
+import { ProfileSheet } from "./ProfileSheet";
+import { isActive, navGroups, tabs, type NavItem } from "./nav";
 import styles from "./AppShell.module.css";
 
 export interface AppShellProps {
-  /** Shown in the top bar (hidden on phones; the page's PageHeader carries the title there). */
+  /** With three or more, phones get a back link to the one before it. */
   breadcrumb?: BreadcrumbItem[];
   children: ReactNode;
 }
@@ -32,14 +31,17 @@ export interface AppShellProps {
 
 /**
  * App frame: skip link, sidebar (≥1024px), top bar with avatar menu,
- * five direct actions (<768px), demo account menu, notifications and "Ghi nhanh".
+ * five labelled tabs (<768px), settings behind the avatar.
  * Render the page's PageHeader + content as children.
  */
 export function AppShell({ breadcrumb = [], children }: AppShellProps) {
   const pathname = usePathname();
-  const { setAddTaskOpen } = useDailyActivity();
+  const { openSheet } = useStore();
   const [navOpen, setNavOpen] = useState(false);
   const avatarButton = useRef<HTMLButtonElement>(null);
+
+  // On phones a main screen puts its title in the bar, beside the avatar; a child screen has a back button there.
+  const parent = breadcrumb.length > 2 ? breadcrumb.at(-2) : undefined;
 
   const closeNav = () => setNavOpen(false);
   const openNav = () => setNavOpen(true);
@@ -58,16 +60,16 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
         <div className={styles.sidebarScroll}>
           <NavLinks pathname={pathname} label="Điều hướng chính" />
         </div>
-        <div className={styles.sidebarFoot}>
+        {SHOW_ACCOUNT && <div className={styles.sidebarFoot}>
           <AccountMenu side="top" align="start" />
-        </div>
+        </div>}
       </aside>
 
-      <div className={styles.frame}>
+      <div className={styles.frame} data-child={!!parent || undefined}>
         <header className={`${styles.topbar} ${styles.onAccent}`}>
-          <Logo variant="symbol" height={40} className={`${styles.topbarLogo} ${breadcrumb.length > 1 ? styles.hideOnMobile : ""}`} />
-          {/* Phones: app-bar title; the page's own h1 stays for screen readers. */}
-          {breadcrumb.length > 1 && <span className={styles.topbarTitle} aria-hidden="true">{breadcrumb.at(-1)!.label}</span>}
+          {parent
+            ? <Link href={parent.href!} className={styles.back} aria-label={`Về ${parent.label}`}><ChevronLeft size={24} aria-hidden="true" /></Link>
+            : <Logo variant="symbol" height={40} className={styles.topbarLogo} />}
           <div className={styles.topbarCrumbs}>
             <Breadcrumb items={breadcrumb} />
           </div>
@@ -77,7 +79,7 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
             <button ref={avatarButton} type="button" className={styles.avatarMenu}
               aria-label="Mở menu cá nhân" aria-haspopup="dialog"
               aria-expanded={navOpen} onClick={openNav}>
-              <span className={styles.avatar}><UserRound size={18} aria-hidden="true" /></span>
+              <span className={styles.avatar}><Image src="/brand/grow-up-symbol.webp" alt="" width={44} height={44} /></span>
             </button>
           </div>
         </header>
@@ -88,52 +90,26 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
       </div>
 
       <nav className={styles.mobileNav} aria-label="Điều hướng nhanh">
-        <Link href="/" className={styles.mobileItem} aria-current={pathname === "/" ? "page" : undefined}>
-          <span className={styles.mobileGlyph}><House aria-hidden="true" /></span>
-          <span className={styles.mobileLabel}>Trang chủ</span>
-        </Link>
-        <Link href="/preview/today" className={styles.mobileItem}
-          aria-current={pathname === "/preview/today" ? "page" : undefined}>
-          <span className={styles.mobileGlyph}><CalendarCheck aria-hidden="true" /></span>
-          <span className={styles.mobileLabel}>Hôm nay</span>
-        </Link>
-        <button type="button" className={`${styles.mobileItem} ${styles.mobileCapture}`} onClick={() => setAddTaskOpen(true)}>
+        {tabs.slice(0, 2).map((item) => <Tab key={item.label} item={item} pathname={pathname} />)}
+        <button type="button" className={`${styles.mobileItem} ${styles.mobileCapture}`} onClick={() => openSheet({ kind: "add" })}>
           <Image src="/brand/nav-plus.webp" alt="" width={56} height={84} className={styles.captureGlyph} priority />
-          <span className={styles.mobileLabel}>Thêm việc</span>
+          <span className={styles.mobileLabel}>Thêm</span>
         </button>
-        <Link href="/preview/year" className={styles.mobileItem}
-          aria-current={pathname === "/preview/year" ? "page" : undefined}>
-          <span className={styles.mobileGlyph}><CalendarRange aria-hidden="true" /></span>
-          <span className={styles.mobileLabel}>Năm nay</span>
-        </Link>
-        <Link href="/preview/life" className={styles.mobileItem}
-          aria-current={pathname === "/preview/life" ? "page" : undefined}>
-          <span className={styles.mobileGlyph}><Mountain aria-hidden="true" /></span>
-          <span className={styles.mobileLabel}>Cuộc đời</span>
-        </Link>
+        {tabs.slice(2).map((item) => <Tab key={item.label} item={item} pathname={pathname} />)}
       </nav>
 
-      <Sheet
-        side="right"
-        open={navOpen}
-        onOpenChange={setNavOpen}
-        title="Điều hướng"
-        finalFocusRef={avatarButton}
-      >
-        <div className={styles.drawerNav}>
-          <NavLinks pathname={pathname} label="Điều hướng chính" onNavigate={closeNav} />
-        </div>
-        <div className={styles.drawerSection}>
-          <FeedbackDialog />
-        </div>
-        <div className={styles.drawerSection}>
-          <AccountMenu side="top" align="start" />
-        </div>
-      </Sheet>
-
-
+      <ProfileSheet open={navOpen} onOpenChange={setNavOpen} opener={avatarButton}
+        nav={<NavLinks pathname={pathname} label="Điều hướng chính" onNavigate={closeNav} />} />
     </>
   );
+}
+
+function Tab({ item, pathname }: { item: NavItem; pathname: string | null }) {
+  const Icon = item.icon;
+  return <Link href={item.href!} className={styles.mobileItem} aria-current={isActive(item, pathname) ? "page" : undefined}>
+    <span className={styles.mobileGlyph}><Icon aria-hidden="true" /></span>
+    <span className={styles.mobileLabel}>{item.label}</span>
+  </Link>;
 }
 
 function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; label: string; onNavigate?: () => void }) {
@@ -161,7 +137,7 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
         <summary>Tiện ích xem thử</summary>
         <ul className={styles.navList}>{navGroups.find((group) => group.label === "Bản xem thử")?.items.map((item) => <li key={item.label}><Link href={item.href!} className={styles.navItem} aria-current={isActive(item, pathname) ? "page" : undefined} onClick={onNavigate}>{item.label}</Link></li>)}</ul>
       </details>
-      <details className={styles.upcoming}>
+      {SHOW_UPCOMING && <details className={styles.upcoming}>
         <summary>Sắp có</summary>
         <p>Các module này chưa khả dụng trong bản xem thử.</p>
         <ul className={styles.navList}>
@@ -172,10 +148,15 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
             </span></li>;
           })}
         </ul>
-      </details>
+      </details>}
     </nav>
   );
 }
+
+// Hidden until sign-in exists; the auth screens stay reachable from "Tiện ích xem thử".
+const SHOW_ACCOUNT = false;
+// Modules without a screen yet.
+const SHOW_UPCOMING = false;
 
 function AccountMenu({
   side,
@@ -241,8 +222,8 @@ function NotificationsMenu() {
 }
 
 function QuickCapture() {
-  const { setAddTaskOpen } = useDailyActivity();
-  return <button type="button" className={buttonClassName({ variant: "secondary", className: styles.hideOnMobile })} onClick={() => setAddTaskOpen(true)}>
-    <Plus aria-hidden="true" size={18} />Thêm việc
+  const { openSheet } = useStore();
+  return <button type="button" className={buttonClassName({ variant: "secondary", className: styles.hideOnMobile })} onClick={() => openSheet({ kind: "add" })}>
+    <Plus aria-hidden="true" size={18} />Thêm
   </button>;
 }

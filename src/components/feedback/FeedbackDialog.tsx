@@ -1,15 +1,17 @@
 "use client";
 
-import { MessageSquareHeart, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
 import { Button, Dialog, InlineAlert, Textarea } from "@/components/ui";
+import { useStore } from "@/store/StoreProvider";
 import { FEEDBACK_MAX, parseFeedback } from "@/lib/feedback";
 import styles from "@/components/tasks/NewTaskSheet.module.css";
 
-/** "Góp ý" button + bottom sheet: friends send a short note, stored via /api/feedback. */
-export function FeedbackDialog() {
+/** `trigger` + bottom sheet: friends send a short note, stored via /api/feedback. */
+export function FeedbackDialog({ trigger }: { trigger: ReactElement }) {
   const pathname = usePathname();
+  const { fail } = useStore();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export function FeedbackDialog() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const parsed = parseFeedback({ message, page: pathname });
-    if ("error" in parsed) return setError(parsed.error);
+    if ("error" in parsed) { setError(parsed.error); return fail(parsed.error); }
     setError(null);
     setState("sending");
     try {
@@ -32,14 +34,14 @@ export function FeedbackDialog() {
       setState("sent");
     } catch (e) {
       setState("idle");
-      setError(e instanceof Error ? e.message : "Chưa gửi được, thử lại sau nhé.");
+      fail(e instanceof Error ? e.message : "Chưa gửi được, thử lại sau nhé.");
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={change} title="Góp ý cho Grow Up"
       description="Thấy chỗ nào khó dùng, xấu hay thiếu, cứ viết thẳng."
-      trigger={<Button variant="secondary" fullWidth><MessageSquareHeart aria-hidden="true" size={18} />Góp ý</Button>}>
+      trigger={trigger}>
       {state === "sent" ? (
         <InlineAlert tone="success" title="Đã nhận góp ý, cảm ơn bạn!" />
       ) : (

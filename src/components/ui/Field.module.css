@@ -21,22 +21,6 @@
   margin-top: calc(var(--space-1) * -1);
 }
 
-.error {
-  display: flex;
-  gap: var(--space-1);
-  align-items: flex-start;
-  color: var(--color-danger);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-.error svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-}
-
 .control {
   position: relative;
   display: flex;

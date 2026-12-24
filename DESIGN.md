@@ -23,78 +23,78 @@ colors:
   success-soft: "#e7f4ec"
 typography:
   headline:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "24px"
     fontWeight: 500
     lineHeight: 1.25
     letterSpacing: "-0.01em"
   headline-mobile:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "21px"
     fontWeight: 500
     lineHeight: 1.25
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 500
     lineHeight: 1.25
   body:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 500
     lineHeight: 1.2
   caption:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.5
   navigation-label:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "11px"
     fontWeight: 400
     lineHeight: 1.15
   home-quote:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "21px"
     fontWeight: 500
     lineHeight: 1.55
   home-stage:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 500
     lineHeight: 1.5
   home-quote-mobile:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 500
     lineHeight: 1.55
   home-next-heading:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 500
     lineHeight: 1.4
   home-support-heading:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 600
   annual-title:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "21px"
     fontWeight: 500
     lineHeight: 1.5
   life-invitation:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "21px"
     fontWeight: 500
     lineHeight: 1.6
   planning-title-mobile:
-    fontFamily: "Be Vietnam Pro, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 500
 rounded:
@@ -181,7 +181,7 @@ components:
 
 **Creative North Star: "Cùng tiến lên mỗi ngày"**
 
-Grow Up keeps its established forest green, warm light canvas and Be Vietnam Pro typography. It is a compact Vietnamese personal dashboard: clear actions, quiet supporting text and generous separation between practical groups. The existing SVG logo remains the identity asset.
+Grow Up keeps its established forest green, warm light canvas and Nunito typography. It is a compact Vietnamese personal dashboard: clear actions, quiet supporting text and generous separation between practical groups. The existing SVG logo remains the identity asset.
 
 Home is a familiar daily overview: visible greeting, Vietnam-calendar date and pending-task link; a prominent forest-green quote banner; one white current-stage panel with its next action; an open annual-goal list; and daily habits. Approved minimalist section illustrations remain shared by role, never by goal topic. The mobile dock keeps its five visible actions and avatar menu.
 
@@ -213,7 +213,7 @@ Forest green anchors the actions; warm white and quiet gray-green layers keep de
 
 ## Typography
 
-**Display / Body Font:** Be Vietnam Pro, followed by system-ui and sans-serif; loaded by `next/font` with Vietnamese and Latin subsets and weights 400, 500 and 600.
+**Display / Body Font:** Nunito, followed by system-ui and sans-serif; loaded by `next/font` with Vietnamese and Latin subsets and a variable weight. Rounded to match the mascot. Small sizes are 12, 13 and 14px.
 
 **Label/Mono Font:** ordinary labels use the same sans family. The existing mono stack is ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace; it is not the dashboard heading face.
 
@@ -233,11 +233,7 @@ Forest green anchors the actions; warm white and quiet gray-green layers keep de
 
 ## Layout
 
-Desktop uses a fixed sidebar (208px), sticky topbar (52px) and content maximum (1120px) with 32px horizontal gutters. Below 1024px the sidebar gives way to the avatar menu and 24px gutters. Below 768px the topbar is 48px high, gutters are 16px and the fixed bottom dock takes over. Content padding includes the dock height, an additional 32px and the bottom safe area.
-
-Home is centered within1040px. A greeting/date/pending-task header precedes a full-width quote banner. Below, the dashboard is a1.25:0.9 grid with32px gaps and a260px minimum annual-goal column. The current-stage section contains one white bordered panel; the annual-goal list remains open beside it. Habits span the full width below and use auto-fit columns of at least220px, with12px/32px row/column gaps. Below768px, sections stack as journey, year goals and habits, with24px gaps and single-column habits. The visible date derives from the shared Vietnam day; pending count derives from unfinished tasks, not habits or invented activity.
-
-Annual goals use a flat 1040px maximum region. Each goal separates recorded outcome from current stage/next action in a 1:1.2 grid with a 48px gap; mobile stacks it with 24px. The Life form uses two columns within 800px and stacks on mobile. These are surface compositions inside the shared shell; reuse the existing spacing scale.
+Phone first (390px). Every screen opens with the same `PageHeader` band: title 25px/600, one muted line, then an optional week strip (`WeekStrip`, with arrows through `WeekStepper`) and hatched bar with its count in a small pill (`HeaderProgress`; up to ten items show one piece each). On phones the band fills the top behind the avatar and the page rises over it with 28px round shoulders; from 768px it is a rounded block. A child screen has a back button above the title. Lists use the shared rows in `src/components/ui/Rows.module.css`: `Section`, `Tick`, `HabitRow` (52px), `TaskRow` (44px, important ones have an orange ring with a small star; importance is set in the task sheet), `GoalPill` (44px, its own hatched progress bar). Goal pages put their options menu in the header. Floating pill tab bar, 64px, icons only (labels stay for screen readers). Rows are separated by space: no boxes, no hairlines. A count or "see all" goes beside the section heading. Reminders sit where the action belongs, never in a block of their own. From 1024px a 208px sidebar replaces the tab bar and screens may use two columns.
 
 ## Elevation & Depth
 
@@ -276,44 +272,36 @@ White controls use a 44px minimum height, strong 1px border and control radius. 
 
 ### Navigation
 
-Desktop sidebar rows have 40px minimum height, 8px corners, compact text and 16px icons. Current rows use soft green, forest text and medium weight. The avatar next to the notification bell opens the right-hand navigation and account sheet on every screen size. There is no hamburger or bottom Menu position. The desktop Thêm việc action links directly to the Today add form; workshop preview routes remain in collapsed navigation groups.
+Tab bar: Trang chủ, Hôm nay, Thêm, Năm nay, 100 điều. The current tab has an orange disc behind its icon. The add button keeps the mascot art and opens the single add form. The avatar opens "Cá nhân" (`ProfileSheet`), a bottom sheet of grouped settings-style rows: weekly review, feedback, theme, data. Phone sheets have a grabber and close when pulled down.
 
-Mobile uses five equal direct actions: Trang chủ (`/`) / Hôm nay (`/preview/today`) / Thêm việc (`/preview/today#new-task`) / Năm nay (`/preview/year`) / Cuộc đời (`/preview/life`). The white dock is 72px tall and positioned above the bottom safe area. Labels remain visible; selected items show a solid forest green icon backing, white icon and semibold forest label. The pale green center plus opens the task form directly; hover lifts it 1px and active/open moves it down 1px. Icon states transition over 180ms. Active state follows the route; on Hôm nay, `#new-task` selects Thêm việc instead. Keep its focus outline and two-line label area.
+### Sheets and feedback
 
-### Home Energy, Priority and Results
+One app-wide sheet (`src/components/sheets/SheetHost.tsx`), opened with `openSheet`. One toast, styled like an iPhone notification: frosted white, app icon, slides in at the top, swipe up to close, gone after 7 seconds; deletions and ticks offer "Hoàn tác".
 
-`DailyQuote` is the first content module after the greeting/date header. It uses the forest banner and existing energy illustration; citation and fallback remain visible. The asynchronous reviewed source, Vietnam-day rotation, cache and timeout fallback are unchanged.
+### Colour wash
 
-The current journey panel includes the shared short-plan illustration at80px, its stage title and annual-parent link, actual result, next task and primary action. Running opens inline result entry; reading links to its unfinished step. Annual goals remain visible in their own open list, with explicit priority controls; the chosen stage and illustration semantics remain stable. Habits sit in their own full-width section rather than being merged into the goal panel.
+Headers use one flat picture, `public/brand/header-summit.webp` (a mountain with a flag and a dotted trail of milestones, made with Codex image generation; the flag sits between the title and the avatar, the rest is quiet teal behind the text), under `--header-shade`, which darkens it in the dark theme. `--wash-page` puts peach, mint and coral behind every page. No grain.
 
-`ResultEntry` opens inline from Home, Year or completion of the sample running/reading tasks. Its first field receives focus; save or “Để sau” closes it and restores focus to a matching result trigger, or Today’s stable completed-summary control. Skipping changes no measured result. Run distance must be greater than 0 and at most 1000km, with validated minutes:seconds pace. The latest distance/pace is separate from the best continuous distance used for stage progress; distances are never summed. Reading accepts integer pages 0–240. Annual books begin at 3/12; explicit completion at page 240 changes this to 4/12, and subsequent saves update the same sample book rather than adding more books.
+### Forms and errors
 
-### Shared Minimal Illustrations
+Errors show only as a toast (`fail` in the store); the first wrong field turns red and gets the focus, its message stays for screen readers. Never print error text under a field. A new item starts from one round input. Days are picked in `DayPicker` (seven round days, the month title opens the calendar), either-or choices use `segments`.
 
-The reusable set lives at `/art/shared/{name}-v1.webp`: `energy`, `daily`, `short`, `year`, `life`, `empty`. Built-in image_gen created all six, with native transparency and a restrained forest-green/pale-sage/ivory palette. Forms are simple paper layers and fine lines, not detailed 3D objects or colored topic illustrations. Do not generate or assign a distinct picture for running, reading or another user goal.
+### Dark theme
 
-Use `Illustration` from `src/components/ui/Illustration.tsx`. Its `name` is a typed role; `size` defaults to96px, `className` allows placement and `eager` is for first-viewport art. It renders `next/image` with fixed3:2 proportions, responsive clipping to its container and decorative empty alt text. Keep functional controls in the existing Lucide set. No image-generation service runs in the browser.
+Soft, not black: teal-grey surfaces and muted pastels. All values are tokens under `:root[data-theme="dark"]` in `globals.css`; components never hard-code a surface or text colour. Sáng, Tối or Theo máy (default) is chosen in the avatar menu and kept on the device (`src/lib/theme.ts`).
 
-Home uses `energy` for the daily quote, `short` for any selected current stage and `year` once in the annual-goal heading. The next action stays inside its journey panel without another illustration. PageHeader accepts an optional `illustration` role: Today uses `daily`, Year uses `year`, Life uses `life`. Do not repeat artwork per annual-goal row. EmptyState defaults to `empty`, remains unboxed and still accepts an explicit icon override. Life uses that shared empty state. The component gallery includes all six role examples above the controls.
+### Icons
 
-Source PNGs and exact generation prompts are retained in `output/imagegen/shared/`; the six public WebPs total77272bytes. Previous shoe/book generations remain archived but are no longer shipped. The complete set is visible in `/preview/components`.
+Thin lucide line icons, stroke 1.7, on flat pastel tiles; habits go through `ItemIcon`. No glossy 3D icons, glowing scenes or picture headers: tried on 24/12/2026 and rejected as looking AI-made. Row titles are weight 500 to 600, headings 15px on Home.
 
-### Today and Shared Session State
+### Mascot
 
-Today presents unfinished focus work, due habits, other unfinished work, collapsed completed work and the add form. Linked task rows include their annual-goal context. Completion offers optional measurement for the sample running/reading tasks. Existing detail dialogs, focus limits, validation and preview loading/error/empty/long states remain; preview controls sit under a collapsed details element.
-
-Daily walking and reading for 30 minutes appear every day; journaling appears Monday, Wednesday and Friday. The root `DailyActivityProvider` shares task/habit ticks, measurements and the chosen priority between Home, Today and Year. Request-time Vietnam date initializes the session; at Vietnam midnight only ticks reset and the due-habit schedule updates, while recorded measurements and priority remain. Reload resets the sample state. There is no backend, persisted history or connected AI plan generation; the interface labels the plan and measurements as sample data.
-
-### Annual Direction and Lifetime Experiences
-
-Both planning routes retain compact type, the forest palette and shared fields, buttons and checkboxes. Year has no intro banner: each goal shows its recorded outcome, measured current stage and next unfinished linked task, plus controls to update results or prioritize its Home journey. The year follows the Vietnam calendar. Task completion remains distinct from measured outcome.
-
-Life begins with one invitation and a field/action form. Open wishes precede a completed group; rows have fine bottom dividers, a shared checkbox and a delete icon button. Additions accept 2–160 trimmed characters, show inline errors and announce results. Deletion returns focus to the input and offers undo for the most recently deleted item in its original position. The explicit demo warning says items exist only on the current page and disappear when leaving or reloading. The 100-experience idea is encouragement, not a cap. No new theme or component scale is introduced.
+Ginger appears on the avatar, empty states and completion only (`Illustration`), never inside lists.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** preserve the existing logo, forest green and Be Vietnam Pro typography.
+- **Do** preserve the existing logo, forest green and Nunito typography.
 - **Do** keep active navigation visible with pale desktop selection and a solid forest mobile icon background.
 - **Do** retain visible keyboard focus, accessible labels, reduced motion and mobile safe-area clearance.
 - **Do** use real source links and explicit demo or fallback labels where the current components provide them.

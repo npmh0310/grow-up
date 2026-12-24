@@ -1,50 +1,29 @@
 "use client";
 
-import { MoreHorizontal, Star, StarOff } from "lucide-react";
-import { Checkbox, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IconButton } from "@/components/ui";
-import type { TodayTask } from "@/fixtures/today";
-import styles from "./TaskRow.module.css";
+import { Plus } from "lucide-react";
+import { Tick } from "@/components/ui";
+import styles from "@/components/ui/Rows.module.css";
+import { isOverdue, relativeDay, SHOW_LINKS, type Task } from "@/store/model";
+import { useStore } from "@/store/StoreProvider";
 
-export interface TaskRowProps {
-  task: TodayTask;
-  goalTitle?: string;
-  onToggleDone: (id: string) => void;
-  onToggleFocus: (id: string) => void;
-  /** Opens the detail view. Only the title area triggers it, never the checkbox or menu. */
-  onOpen: (id: string) => void;
-}
-
-export function TaskRow({ task, goalTitle, onToggleDone, onToggleFocus, onOpen }: TaskRowProps) {
-  return (
-    <li id={`task-${task.id}`} className={styles.row}>
-      <Checkbox
-        hideLabel
-        label={`Hoàn thành: ${task.title}`}
-        checked={task.done}
-        onChange={() => onToggleDone(task.id)}
-      />
-      <button
-        type="button"
-        data-task-open={task.id}
-        className={[styles.open, task.done && styles.done].filter(Boolean).join(" ")}
-        onClick={() => onOpen(task.id)}
-      >
-        <span><span className="visually-hidden">Xem chi tiết:</span> {task.title}</span>
-        {goalTitle && <span aria-hidden="true" className={styles.context}>{goalTitle}</span>}
-      </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <IconButton data-task-menu={task.id} label={`Tùy chọn cho ${task.title}`} icon={<MoreHorizontal />} size="sm" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem
-            icon={task.focus ? <StarOff /> : <Star />}
-            onSelect={() => onToggleFocus(task.id)}
-          >
-            {task.focus ? "Bỏ khỏi việc trọng tâm" : "Đặt làm việc trọng tâm"}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
-  );
+/** One task line: tick on the left, body opens the detail sheet, where importance is set too. Work not in today gets a button that brings it there. `planOnly` (a future day) keeps just the body. */
+export function TaskRow({ task, hideGoal, showDay, planOnly }: { task: Task; hideGoal?: boolean; showDay?: boolean; planOnly?: boolean }) {
+  const { state, today, act, openSheet } = useStore();
+  const goal = hideGoal || !SHOW_LINKS ? undefined : state.goals.find((entry) => entry.id === task.goalId);
+  const overdue = isOverdue(task, today);
+  const day = overdue ? relativeDay(task.day!, today) : showDay && !task.doneAt ? (task.day ? relativeDay(task.day, today) : "Chưa hẹn ngày") : null;
+  const inToday = !!task.day && task.day <= today;
+  return <li className={styles.task} data-done={!!task.doneAt || undefined} data-important={task.focus || undefined}>
+    <Tick title={task.title} done={!!task.doneAt} important={task.focus} disabled={planOnly}
+      onClick={() => act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true })} />
+    <button type="button" className={styles.open} onClick={() => openSheet({ kind: "task", id: task.id })}>
+      <span className={styles.rowTitle}>{task.title}{task.focus && <span className="visually-hidden"> (quan trọng)</span>}</span>
+      {goal && <span className={styles.note}>{goal.title}</span>}
+      {day && <span className={styles.note} data-late={overdue || undefined}>{day}</span>}
+    </button>
+    {!task.doneAt && !planOnly && !inToday && <button type="button" className={styles.bring} aria-label={`Đưa vào Hôm nay: ${task.title}`}
+      onClick={() => act({ type: "planTask", id: task.id, day: today }, { message: "Đã đưa vào Hôm nay.", undo: true })}>
+      <Plus size={14} strokeWidth={2.6} aria-hidden="true" />Hôm nay
+    </button>}
+  </li>;
 }

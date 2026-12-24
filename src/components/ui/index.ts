@@ -2,7 +2,7 @@ export { Button, IconButton, TextLink, buttonClassName } from "./Button";
 export type { ButtonProps, ButtonVariant, IconButtonProps, TextLinkProps } from "./Button";
 export { Field, Input, Textarea, Select, Checkbox } from "./Field";
 export type { FieldProps, FieldControlProps, InputProps, TextareaProps, SelectProps, CheckboxProps } from "./Field";
-export { Badge, ProgressBar } from "./Status";
+export { Badge, ProgressBar, ProgressRing } from "./Status";
 export type { BadgeProps, ProgressBarProps, Tone } from "./Status";
 export { EmptyState, Skeleton, InlineAlert } from "./Feedback";
 export type { EmptyStateProps, SkeletonProps, InlineAlertProps, AlertTone } from "./Feedback";
@@ -20,3 +20,5 @@ export type { DropdownMenuItemProps } from "./DropdownMenu";
 
 export { Illustration } from "./Illustration";
 export type { IllustrationName } from "./Illustration";
+export { ItemIcon } from "./ItemIcon";
+export { Fold, Section, Tick } from "./Rows";

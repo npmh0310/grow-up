@@ -4,7 +4,7 @@ export { AuthLayout } from "./AuthLayout";
 export type { AuthLayoutProps } from "./AuthLayout";
 export { Breadcrumb } from "./Breadcrumb";
 export type { BreadcrumbItem } from "./Breadcrumb";
-export { PageHeader } from "./PageHeader";
+export { HeaderProgress, PageHeader, WeekStepper, WeekStrip } from "./PageHeader";
 export type { PageHeaderProps } from "./PageHeader";
 export { Logo } from "./Logo";
 export type { LogoProps } from "./Logo";

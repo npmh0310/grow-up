@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { StoreProvider } from "@/store/StoreProvider";
 import { AuthForm } from "./AuthForm";
 
 describe("AuthForm", () => {
   it("flags a bad email on the email field and keeps the value", async () => {
     const user = userEvent.setup();
-    render(<AuthForm mode="login" />);
+    render(<StoreProvider initialDay="2026-12-23"><AuthForm mode="login" /></StoreProvider>);
     await user.type(screen.getByLabelText(/^Email/), "abc");
     await user.type(screen.getByLabelText(/^Mật khẩu/), "secret123{Enter}");
     const email = screen.getByLabelText(/^Email/);
@@ -18,7 +19,7 @@ describe("AuthForm", () => {
 
   it("flags mismatched confirmation, survives show/hide, and says nothing was sent when valid", async () => {
     const user = userEvent.setup();
-    render(<AuthForm mode="register" />);
+    render(<StoreProvider initialDay="2026-12-23"><AuthForm mode="register" /></StoreProvider>);
     await user.type(screen.getByLabelText(/^Email/), "a@b.vn");
     await user.type(screen.getByLabelText(/^Mật khẩu/), "matkhau123");
     await user.type(screen.getByLabelText(/^Nhập lại/), "matkhau999");
@@ -38,7 +39,7 @@ describe("AuthForm", () => {
 
   it("drops the valid notice once the user edits again", async () => {
     const user = userEvent.setup();
-    render(<AuthForm mode="forgot-password" />);
+    render(<StoreProvider initialDay="2026-12-23"><AuthForm mode="forgot-password" /></StoreProvider>);
     await user.type(screen.getByLabelText(/^Email/), "a@b.vn{Enter}");
     expect(screen.getByText(/Biểu mẫu hợp lệ/)).toBeInTheDocument();
     await user.type(screen.getByLabelText(/^Email/), "@");

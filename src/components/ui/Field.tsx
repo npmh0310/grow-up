@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, CircleAlert } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import {
   useId,
   type InputHTMLAttributes,
@@ -15,7 +15,7 @@ interface FieldOwnProps {
   label: ReactNode;
   /** Short guidance under the label. */
   hint?: ReactNode;
-  /** Error text; also sets aria-invalid on the control. Keep the user's value — only show the message. */
+  /** Marks the control red. The text is for screen readers only; show it with `fail` from the store. */
   error?: ReactNode;
   required?: boolean;
   className?: string;
@@ -65,9 +65,8 @@ export function Field({ id, label, hint, error, required, className, children }:
         required,
       })}
       {error && (
-        <p id={errorId} className={styles.error}>
-          <CircleAlert aria-hidden="true" />
-          <span>{error}</span>
+        <p id={errorId} className="visually-hidden">
+          {error}
         </p>
       )}
     </div>

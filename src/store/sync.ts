@@ -1,0 +1,126 @@
+import type { AppState } from "./model";
+import { emptyState, sampleState } from "./seed";
+import { parseState } from "./storage";
+
+const LINK_KEY = "growup:sync";
+/** `base` is the copy this device and the server last agreed on; null before the first exchange. */
+export interface Link { code: string; version: number; base: AppState | null }
+
+export function readLink(): Link | null {
+  try {
+    const link = JSON.parse(localStorage.getItem(LINK_KEY) ?? "null") as Link | null;
+    return link && { code: link.code, version: link.version, base: link.base && parseState(JSON.stringify(link.base)) };
+  } catch { return null; }
+}
+export function writeLink(link: Link | null) {
+  try {
+    if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else localStorage.removeItem(LINK_KEY);
+  } catch { /* an older base only means merging again next time */ }
+}
+/** For when this device's data is gone: without this, everything missing here would be deleted on the other devices. */
+export function forgetBase() {
+  const link = readLink();
+  if (link) writeLink({ code: link.code, version: 0, base: null });
+}
+
+const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+type Item = { id: string } & Record<string, unknown>;
+
+/** Three-way: a side that did not change gives way; when both changed, this device wins. */
+const pick = <T,>(base: T, mine: T, theirs: T) => (same(mine, base) ? theirs : mine);
+
+function mergeItem(base: Item | undefined, mine: Item, theirs: Item): Item {
+  // Taken whole when only one side changed, so both devices settle on the very same copy and stop sending.
+  if (same(mine, base)) return theirs;
+  if (same(theirs, base)) return mine;
+  const merged: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+    if (key === "log") {
+      // Habit days ticked on both devices add up; a day either one removed stays removed.
+      const [old, a, b] = [base?.log ?? [], mine.log, theirs.log] as string[][];
+      merged.log = [...new Set([...a, ...b])].filter((day) => !old.includes(day) || (a.includes(day) && b.includes(day)));
+    } else {
+      const value = pick(base?.[key], mine[key], theirs[key]);
+      if (value !== undefined) merged[key] = value;
+    }
+  }
+  return merged as Item;
+}
+
+function mergeList(base: Item[], mine: Item[], theirs: Item[]): Item[] {
+  const [old, a, b] = [base, mine, theirs].map((list) => new Map(list.map((item) => [item.id, item])));
+  return [...new Set([...b.keys(), ...a.keys()])].flatMap((id) => {
+    const [was, here, there] = [old.get(id), a.get(id), b.get(id)];
+    if (here && there) return [mergeItem(was, here, there)];
+    const only = (here ?? there)!;
+    // Missing on one side: new if it was never shared, deleted if it was, unless the other side has edited it since.
+    return !was || !same(only, was) ? [only] : [];
+  });
+}
+
+export function mergeStates(base: AppState, mine: AppState, theirs: AppState): AppState {
+  const merged: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)]) as Set<keyof AppState>) {
+    const [old, a, b] = [base[key], mine[key], theirs[key]];
+    const value = Array.isArray(a) && Array.isArray(b) ? mergeList(old as unknown as Item[], a as unknown as Item[], b as unknown as Item[]) : pick(old, a, b);
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged as unknown as AppState;
+}
+
+/** First exchange: everything the user made here is new to the other side; the sample is not worth carrying over. */
+function joinBase(mine: AppState): AppState {
+  const base = { ...mine, ...lists(emptyState()) };
+  if (!mine.sample) return base;
+  const sample = lists(sampleState("2026-01-01"));
+  for (const key of Object.keys(sample) as (keyof typeof sample)[]) {
+    const ids = new Set(sample[key].map((item) => item.id));
+    Object.assign(base, { [key]: mine[key].filter((item) => ids.has(item.id)) });
+  }
+  return base;
+}
+const lists = ({ goals, milestones, metricLogs, tasks, habits, life, reviews }: AppState) => ({ goals, milestones, metricLogs, tasks, habits, life, reviews });
+
+export const callSync = (code: string, body?: { version: number; state: AppState }) => fetch("/api/sync", {
+  method: body ? "PUT" : "GET", cache: "no-store",
+  headers: { authorization: `Bearer ${code}`, "content-type": "application/json" },
+  body: body && JSON.stringify(body),
+});
+
+export type SyncResult = "ok" | "offline" | "error";
+export interface Device {
+  state: () => AppState;
+  /** Shows and stores; false when the browser refuses to store. */
+  save: (state: AppState) => boolean;
+}
+
+/** Sends local changes and takes in remote ones until both sides agree. */
+export async function syncOnce(device: Device): Promise<SyncResult> {
+  for (let round = 0; round < 5; round++) {
+    const link = readLink();
+    if (!link) return "ok";
+    const sent = device.state();
+    const dirty = !link.base || !same(sent, link.base);
+    // The stored copy must never be older than the base: it would look like deletions after a reload.
+    if (dirty && !device.save(sent)) return "error";
+    let response: Response, body;
+    try {
+      response = await callSync(link.code, dirty ? { version: link.version, state: sent } : undefined);
+      body = await response.json();
+    } catch { return "offline"; }
+    if (readLink()?.code !== link.code) return "ok"; // stopped meanwhile
+    if (dirty && response.ok) {
+      writeLink({ ...link, version: body.version, base: sent });
+      if (same(device.state(), sent)) return "ok";
+      continue;
+    }
+    if (!response.ok && response.status !== 409) return "error";
+    if (!dirty && body.version === link.version) return "ok";
+    const theirs = parseState(JSON.stringify(body.state));
+    if (!theirs) return "error";
+    const mine = device.state();
+    if (!device.save(mergeStates(link.base ?? joinBase(mine), mine, theirs))) return "error";
+    writeLink({ code: link.code, version: body.version, base: theirs });
+  }
+  return "error";
+}

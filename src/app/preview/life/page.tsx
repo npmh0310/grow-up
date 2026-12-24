@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { AppShell, PageHeader } from "@/components/layout";
-import { LifeList } from "@/components/planning/LifeList";
+import { AppShell } from "@/components/layout";
+import { LifeView } from "@/components/life/LifeView";
+import { StoreReady } from "@/store/StoreProvider";
 
-export const metadata: Metadata = { title: "Cuộc đời" };
+export const metadata: Metadata = { title: "100 điều" };
 
-export default function LifePage() {
-  return <AppShell breadcrumb={[{ label: "Trang chủ", href: "/" }, { label: "Cuộc đời" }]}>
-    <PageHeader illustration="life" title="Cuộc đời" />
-    <LifeList />
+export default function Page() {
+  return <AppShell breadcrumb={[{ label: "Trang chủ", href: "/" }, { label: "100 điều" }]}>
+    <StoreReady><LifeView /></StoreReady>
   </AppShell>;
 }

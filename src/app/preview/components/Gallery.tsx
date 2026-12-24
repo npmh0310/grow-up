@@ -292,7 +292,7 @@ function FeedbackSection() {
         <Example caption="Thông báo">
           <div className={styles.stack}>
             <InlineAlert role="none" title="Bản xem thử">
-              Dữ liệu không được lưu khi tải lại.
+              Dữ liệu chỉ nằm trên máy này.
             </InlineAlert>
             <InlineAlert role="none" tone="success" title="Đã ghi nhận thói quen" />
             <InlineAlert role="none" tone="warning">

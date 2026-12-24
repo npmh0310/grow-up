@@ -6,11 +6,12 @@ import styles from "./page.module.css";
 
 const previews = [
   { href: "/preview/year", title: "Năm nay", text: "Mục tiêu và hướng đi trong năm." },
-  { href: "/preview/life", title: "Cuộc đời", text: "100 điều muốn làm và những trải nghiệm muốn giữ lại." },
+  { href: "/preview/review", title: "Nhìn lại tuần", text: "Số liệu tự tính và ba câu hỏi cho mỗi tuần." },
+  { href: "/preview/life", title: "100 điều", text: "Những điều muốn làm trong đời, đưa dần vào Năm nay." },
   {
     href: "/preview/today",
     title: "Hôm nay",
-    text: "Việc trọng tâm, việc trong ngày, mục tiêu và thói quen với dữ liệu mẫu.",
+    text: "Việc quan trọng, việc trong ngày, việc theo ngày và thói quen.",
   },
   {
     href: "/preview/auth/login",
@@ -62,8 +63,8 @@ export default function PreviewIndex() {
           </TextLink>
         ))}
       </nav>
-      <InlineAlert tone="info" title="Chưa có đăng nhập hay dữ liệu thật" className={styles.note}>
-        Mọi thay đổi trong bản xem thử chỉ nằm trên trang đang mở và mất khi tải lại.
+      <InlineAlert tone="info" title="Chưa có đăng nhập" className={styles.note}>
+        Mục tiêu, việc và thói quen được lưu trên máy này. Màn hình tài khoản chỉ là bản dựng, chưa đăng nhập được.
       </InlineAlert>
     </main>
   );

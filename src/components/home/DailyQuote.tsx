@@ -1,12 +1,12 @@
 import { connection } from "next/server";
-import { getDailyQuote } from "@/lib/dailyQuote";
+import { dailyQuote } from "@/lib/dailyQuote";
 import styles from "./Home.module.css";
 
 export async function DailyQuote() {
-  await connection();
-  const quote = await getDailyQuote();
-  return <aside className={styles.quote} aria-label="Câu tiếp năng lượng">
-    <blockquote cite={quote.source}>“{quote.text}.”</blockquote>
-    {quote.offline && <span className={styles.fallback}>bộ dự phòng</span>}
-  </aside>;
+  await connection(); // the date is read per request, not at build time
+  const { text, from } = dailyQuote();
+  return <figure className={styles.quote} aria-label="Câu nói hôm nay">
+    <blockquote>“{text}”</blockquote>
+    <figcaption>{from}</figcaption>
+  </figure>;
 }

@@ -1,0 +1,52 @@
+.form { display: grid; gap: var(--space-4); }
+
+.group { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.group legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 500; }
+.chip { display: inline-grid; place-items: center; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--color-surface-muted); color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }
+/* Seven weekdays always fit one row, down to 320px. */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.icons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+
+/* The name is the first thing to write, so it looks like writing, not like a form. */
+.name label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.name input { min-height: 52px; padding: 0 20px; border-color: transparent; border-radius: 26px; background: var(--color-surface-muted); font-size: 17px; font-weight: 600; }
+.name input::placeholder { font-weight: 500; }
+
+.days { display: grid; gap: var(--space-2); min-width: 0; }
+.daysHead { display: flex; align-items: center; min-height: 44px; }
+.month { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: auto; padding: 0; border: 0; border-radius: var(--radius-control); background: none; font-size: var(--text-md); font-weight: 700; cursor: pointer; }
+.month svg { color: var(--color-accent); }
+.month svg:last-child { color: var(--color-text-muted); transition: transform var(--duration); }
+.month[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.later { min-height: 32px; margin-right: 4px; padding: 0 13px; border: 0; border-radius: 16px; background: var(--color-surface-muted); color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.later[aria-pressed="true"] { background: var(--color-highlight); color: var(--color-on-highlight); }
+.arrow { display: grid; place-items: center; width: 36px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--color-text); cursor: pointer; }
+.arrow:last-child { margin-right: -9px; }
+.arrow:disabled { opacity: .3; cursor: default; }
+/* Same round days as the header, on a plain surface. */
+.dayGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 0; justify-items: center; color: var(--color-text-muted); font-size: 11.5px; }
+.pick { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 0; border: 0; border-radius: 20px; background: none; color: inherit; font-size: inherit; cursor: pointer; }
+.pick b { display: grid; place-items: center; width: min(40px, 100% - 2px); aspect-ratio: 1; border-radius: 50%; background: var(--color-surface-muted); color: var(--color-text); font-size: var(--text-md); font-weight: 600; }
+.pick[data-outside] b, .pick:disabled b { background: none; }
+.pick:disabled { opacity: .45; cursor: default; }
+.pick[aria-current] { color: var(--color-text); font-weight: 700; }
+.pick[aria-current] b { box-shadow: inset 0 0 0 1.6px var(--color-highlight); }
+.pick[aria-pressed="true"] b { background: var(--color-highlight); color: var(--color-on-highlight); }
+.chip:focus-visible, .month:focus-visible, .later:focus-visible, .arrow:focus-visible, .pick:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.row > * { flex: 1 1 auto; }
+.danger { color: var(--color-danger); }
+.muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+/* Habit history: 5 weeks, Monday first */
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+.stat { padding: var(--space-3); border-radius: var(--radius-control); background: var(--color-surface-muted); font-size: var(--text-xs); color: var(--color-text-muted); }
+.stat b { display: block; color: var(--color-text); font-size: var(--text-xl); line-height: 1.3; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: var(--text-xs); color: var(--color-text-muted); }
+.day { aspect-ratio: 1; max-height: 44px; width: 100%; padding: 0; border: 1px solid var(--color-border-strong); border-radius: 10px; background: var(--color-surface); color: var(--color-text); font-size: var(--text-xs); cursor: pointer; }
+.day[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
+.day:disabled { border-color: transparent; background: none; color: var(--color-text-muted); cursor: default; }
+.day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.titleIcon { display: inline-flex; align-items: center; gap: var(--space-2); }

@@ -70,3 +70,6 @@
   background: var(--color-accent);
   transition: width 200ms ease;
 }
+
+.ring { flex: none; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--color-accent) var(--percent), var(--color-surface-muted) 0); }
+.ringInner { display: grid; place-items: center; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 50%; background: var(--color-surface); font-size: 11px; font-weight: 700; }

@@ -25,9 +25,11 @@ npm run typecheck    # tsc --noEmit
 npm test             # Vitest + Testing Library (jsdom), file *.test.tsx trong src/
 ```
 
-Preview (thay cổng nếu chạy khác): http://localhost:3000/ (Trang chủ mục tiêu), `/preview` (mục lục xem thử), `/preview/components` (thành phần giao diện), `/preview/today` (Hôm nay), `/preview/year` (Năm của mình), `/preview/life` (Một đời đáng nhớ), `/preview/auth/{login,register,forgot-password,reset-password,verify-email}` (màn hình tài khoản). Mục lục `/preview` dẫn tới mọi route. Trang chủ `/` hiển thị mục tiêu, bước tiếp theo và câu tiếp năng lượng lấy từ Wikiquote theo ngày Việt Nam; có bộ dự phòng khi mất mạng. Không có đăng nhập, backend hay dữ liệu lưu lại; thay đổi mất khi tải lại.
+Màn hình (thay cổng nếu chạy khác): http://localhost:3000/ (Trang chủ), `/preview/today` (Hôm nay), `/preview/year` và `/preview/year/[id]` (Năm nay, chi tiết mục tiêu), `/preview/life` (100 điều), `/preview/review` (Nhìn lại tuần), `/preview` (mục lục), `/preview/components` (thành phần giao diện), `/preview/auth/*` (bản dựng màn hình tài khoản).
 
-Font: Be Vietnam Pro (có bộ chữ tiếng Việt). Host Grotesk đề xuất trong `docs/ui-common.md` thiếu các chữ như "ệ", "ạ" nên đã thay; đổi tại `src/app/layout.tsx`.
+Dữ liệu nằm trong `src/store`: `model.ts` (kiểu và luật tính), `reducer.ts` (thay đổi), `storage.ts` (kiểm tra dữ liệu đọc vào), `StoreProvider.tsx` (đọc/ghi localStorage `growup:v1`, toast, hoàn tác, sheet). Chưa có đăng nhập hay backend. Lý do thiết kế: [docs/redesign-decisions.md](docs/redesign-decisions.md).
+
+Font: Nunito (nét tròn, có bộ chữ tiếng Việt); đổi tại `src/app/layout.tsx`.
 
 ## Component dùng chung
 
@@ -55,7 +57,7 @@ Import từ `@/components/ui` và `@/components/layout`. Token màu/khoảng cá
 | `DropdownMenuContent` | `align` (end), `side`, `sideOffset` |
 | `DropdownMenuItem` | `onSelect`, `icon`, `hint`, `tone` default/danger, `disabled`, `asChild` + `<Link>` để điều hướng |
 | `DropdownMenuLabel`, `DropdownMenuSeparator` | — |
-| `AppShell` | `breadcrumb` (`{label, href?}[]`), `children` (đặt `PageHeader` + nội dung). Sidebar ≥1024px, drawer 768–1023px, thanh dưới <768px, skip link, `<main id="main">` |
+| `AppShell` | `breadcrumb` (`{label, href?}[]`), `children` (đặt `PageHeader` + nội dung). Sidebar ≥1024px, menu trong bảng Cá nhân 768–1023px, thanh dưới <768px, skip link, `<main id="main">` |
 | `PageHeader` | `title` (h1 duy nhất), `description`, `actions` |
 | `Breadcrumb` | `items` |
 | `AuthLayout` | `title` (h1), `description`, `notice`, `children` (form), `footer` (liên kết chuyển luồng), `below`; khung ~420px, có logo, không sidebar |
