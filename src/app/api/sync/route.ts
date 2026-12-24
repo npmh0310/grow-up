@@ -1,4 +1,4 @@
-import { reply, withRow, type Sql } from "@/lib/syncServer";
+import { reply, tooManyNew, withRow, type Sql } from "@/lib/syncServer";
 import { parseState } from "@/store/storage";
 
 const MAX_LENGTH = 1_000_000;
@@ -23,6 +23,8 @@ export async function PUT(request: Request) {
   if (!state || typeof version !== "number" || !Number.isInteger(version) || version < 0) return reply({ error: "Dữ liệu không đúng dạng." }, 400);
   const text = JSON.stringify(state);
   return withRow(request, async (sql, id) => {
+    const busy = version === 0 && await tooManyNew(sql, request);
+    if (busy) return busy;
     const [row] = version === 0
       ? await sql`insert into sync_state (id, version, state) values (${id}, 1, ${text}) on conflict (id) do nothing returning version`
       : await sql`update sync_state set version = version + 1, state = ${text}, updated_at = now() where id = ${id} and version = ${version} returning version`;

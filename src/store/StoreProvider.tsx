@@ -11,6 +11,7 @@ import { BACKUP_KEY, parseState, STORAGE_KEY } from "./storage";
 import { dropUnusedPhotos } from "./photos";
 import { forgetBase, type Device } from "./sync";
 import { useSync, type Sync } from "./useSync";
+import { useShare } from "./together";
 
 export type SheetState =
   | { kind: "add"; tab?: "task" | "habit" | "goal"; goalId?: string; milestoneId?: string; day?: Day; lifeId?: string }
@@ -105,6 +106,7 @@ export function StoreProvider({ initialDay, children }: { initialDay: Day; child
     },
   }), [commit, newer, show]);
   const sync = useSync(state, device);
+  useShare(state);
 
   // localStorage is read after hydration so server and first client render match.
   useEffect(() => {

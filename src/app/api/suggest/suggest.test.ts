@@ -4,7 +4,7 @@ import { GET, POST } from "./route";
 
 const left = vi.hoisted(() => ({ turns: 1 }));
 const create = vi.hoisted(() => vi.fn());
-vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateStringsArray) => parts[0].startsWith("insert") && left.turns-- > 0 ? [{ count: 1 }] : [] }));
+vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateStringsArray) => parts[0].includes("api_use") || (parts[0].startsWith("insert") && left.turns-- > 0) ? [{ count: 1 }] : [] }));
 vi.mock("@anthropic-ai/sdk", () => ({ default: class { static APIError = class extends Error {}; beta = { messages: { create } }; } }));
 
 const ask = (body: unknown, code = newSyncCode()) => POST(new Request("http://x", { method: "POST", headers: { authorization: `Bearer ${code}` }, body: JSON.stringify(body) }));

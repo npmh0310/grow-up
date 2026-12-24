@@ -10,6 +10,7 @@ import { forgetBase, mergeStates, syncOnce, writeLink } from "./sync";
 const db = vi.hoisted(() => new Map<string, { version: number; state: string }>());
 vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateStringsArray, ...values: never[]) => {
   const text = parts.join("?");
+  if (text.includes("api_use")) return [{ count: 1 }];
   if (text.startsWith("insert")) { const [id, state] = values; if (db.has(id)) return []; db.set(id, { version: 1, state }); return [{ version: 1 }]; }
   if (text.startsWith("update")) { const [state, id, version] = values; const row = db.get(id); if (row?.version !== version) return []; db.set(id, { version: row!.version + 1, state }); return [db.get(id)]; }
   if (text.startsWith("select")) { const row = db.get(values[0]); return row ? [row] : []; }

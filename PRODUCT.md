@@ -79,3 +79,5 @@ Mất mạng: sau lần mở đầu tiên, các màn chính và trang mục tiê
 Số bước từ iPhone: thói quen tự tick khi đủ bước, mục tiêu km có thể cộng dồn hoặc lấy ngày dài nhất (gồm cả đi bộ). Chi tiết thói quen có lịch 5 tuần và cả năm.
 
 Gợi ý việc: khi tạo mục tiêu, AI đưa 3–5 việc đầu tiên, tick việc nào thì chỉ thêm việc đó.
+
+Cùng làm: mời bạn bè vào một mục tiêu bằng liên kết. Mọi người chỉ thấy tên và tiến độ của nhau; lý do, ghi chú, việc, thói quen và 100 điều vẫn riêng.

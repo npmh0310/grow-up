@@ -70,3 +70,4 @@ Bản đầy đủ của từng bên: `.ai-tmp/debate/` (không track).
 - 2026-12-24: số bước từ iPhone qua Phím tắt gọi `/api/health/send` bằng mã riêng chỉ ghi. Mỗi ngày giữ số lớn nhất, `healthAt` nhớ phần đã dùng nên bỏ tick tay không bị tick lại. Phím tắt không tách được chạy với đi bộ nên km là số gộp, mặc định tắt.
 - Cùng ngày: lịch thói quen cả năm là 12 hàng tháng, mỗi ngày một ô, nằm chung chỗ với lịch 5 tuần.
 - 2026-12-24: gợi ý việc đầu tiên khi tạo mục tiêu (`/api/suggest`, Claude Opus 5.6, effort low, chỉ gửi tên và lý do). Nút ẩn khi máy chủ chưa có `ANTHROPIC_API_KEY` hoặc máy chưa đồng bộ. Trần 10 lượt mỗi mã, 30 lượt cả app mỗi ngày.
+- 2026-12-24: làm mục tiêu cùng bạn bè, người dùng chọn mẫu A (danh sách thanh tiến độ). Mời bằng liên kết `#moi=<mã>` hoặc mã, không tài khoản, tối đa 12 người. Bạn bè chỉ thấy tên và tiến độ. Mỗi người chỉ sửa được dòng của mình. API: 300 lượt mỗi phút, 30 lượt tạo mới mỗi giờ cho một địa chỉ mạng.

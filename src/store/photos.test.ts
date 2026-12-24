@@ -10,6 +10,7 @@ import { writeLink } from "./sync";
 const server = vi.hoisted(() => new Map<string, string>());
 vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateStringsArray, ...values: string[]) => {
   const text = parts.join("?");
+  if (text.includes("api_use")) return [{ count: 1 }];
   if (text.startsWith("insert")) { server.set(`${values[0]} ${values[1]}`, values[2]); return [{ id: values[1] }]; }
   if (text.startsWith("select")) { const data = server.get(`${values[0]} ${values[1]}`); return data ? [{ data }] : []; }
   return [];

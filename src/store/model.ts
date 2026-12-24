@@ -10,6 +10,8 @@ export interface Goal {
   /** Omitted: the goal is simply done or not. */
   metric?: { start: number; target: number; unit: string; /** Fills itself from the phone's distance, days from `from` on. */ health?: { take: "sum" | "max"; from: Day } };
   lifeId?: string;
+  /** Shared with friends: they see `name` and progress, nothing else. `me` proves which row is ours and is never shown to them. */
+  together?: { code: string; me: string; name: string };
 }
 /** Order inside `AppState.milestones` is the order of the route. */
 export interface Milestone { id: string; goalId: string; title: string; doneAt?: Day }

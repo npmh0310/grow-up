@@ -17,6 +17,7 @@ import {
 } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { titleError } from "@/store/validate";
+import { Together } from "./Together";
 import styles from "./Goals.module.css";
 
 /** Goal page: progress and measurements; tasks and habits only with SHOW_LINKS. */
@@ -29,6 +30,7 @@ export function GoalView({ id }: { id: string }) {
   </div>;
   return <>
     <GoalHead goal={goal} />
+    <Together goal={goal} />
     {SHOW_LINKS
       ? <div className={styles.split}>
           {SHOW_MILESTONES ? <Route goal={goal} /> : <GoalTasks goal={goal} />}

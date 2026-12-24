@@ -21,7 +21,7 @@ const valid = obj({
   version: (v) => v === 1,
   sample: is.bool,
   priorityGoalId: opt(is.str),
-  goals: arr(obj({ id: is.str, title: is.str, why: opt(is.str), year: is.num, status: (v) => ["active", "paused", "done"].includes(v as string), metric: opt(obj({ start: is.num, target: is.num, unit: is.str, health: opt(obj({ take: (v) => v === "sum" || v === "max", from: is.day })) })), lifeId: opt(is.str) })),
+  goals: arr(obj({ id: is.str, title: is.str, why: opt(is.str), year: is.num, status: (v) => ["active", "paused", "done"].includes(v as string), metric: opt(obj({ start: is.num, target: is.num, unit: is.str, health: opt(obj({ take: (v) => v === "sum" || v === "max", from: is.day })) })), lifeId: opt(is.str), together: opt(obj({ code: is.str, me: is.str, name: is.str })) })),
   milestones: arr(obj({ id: is.str, goalId: is.str, title: is.str, doneAt: opt(is.day) })),
   metricLogs: arr(obj({ id: is.str, goalId: is.str, day: is.day, value: is.num, note: opt(is.str), km: opt(is.num) })),
   tasks: arr(obj({ id: is.str, title: is.str, note: opt(is.str), day: opt(is.day), doneAt: opt(is.day), focus: is.bool, goalId: opt(is.str), milestoneId: opt(is.str) })),

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const steps = healthNumber(query.get("buoc"), 200_000, true);
   const km = healthNumber(query.get("km"), 500, false);
   if (steps === null || km === null || (steps === undefined && km === undefined)) return say("Không đọc được con số. Kiểm tra lại biến trong Phím tắt nhé.", 400);
-  return withDb(async (sql) => {
+  return withDb(request, async (sql) => {
     // shortcut: hashes every row to find the sender, store the code in a column when there are thousands of people.
     const [owner] = await sql`select id from sync_state where left(encode(sha256(convert_to('gui-so:' || id, 'UTF8')), 'hex'), 32) = ${sender}`;
     if (!owner) return say("Mã này không còn dùng.", 401);

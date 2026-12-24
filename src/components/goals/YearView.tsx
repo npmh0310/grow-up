@@ -8,6 +8,7 @@ import { isRecapSeason, recapYear } from "@/components/recap/yearStats";
 import type { Goal } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { GoalPill } from "./GoalPill";
+import { JoinDialog } from "./JoinDialog";
 import styles from "./Goals.module.css";
 
 /** Compact list of goals; each row opens the goal page. */
@@ -30,12 +31,13 @@ export function YearView() {
     {isRecapSeason(today) && <Link href="/preview/recap" className={styles.recap}>Xem lại năm {recapYear(today)} của bạn<ChevronRight size={18} aria-hidden="true" /></Link>}
     {state.goals.length === 0
       ? <EmptyState centered headingLevel={2} icon={<Illustration name="year" size={120} />} title="Năm nay bạn muốn đi tới đâu?"
-          description="Viết ra vài mục tiêu. Trang chủ sẽ nhắc bạn mỗi ngày." action={add} />
+          description="Viết ra vài mục tiêu. Trang chủ sẽ nhắc bạn mỗi ngày." action={<div className={styles.start}>{add}<JoinDialog /></div>} />
       : <div className={styles.split}>
           <section aria-labelledby="year-active" className={styles.section}>
             <h2 id="year-active" className="visually-hidden">Đang làm</h2>
             {active.length ? <GoalList goals={active} /> : <p className={styles.muted}>Chưa có mục tiêu nào đang làm.</p>}
             <Button variant="ghost" className={styles.addGoal} onClick={openAdd}><Plus size={18} aria-hidden="true" />Mục tiêu mới</Button>
+            <JoinDialog />
           </section>
           <div className={styles.side}>
             {(["paused", "done"] as const).map((status) => {
