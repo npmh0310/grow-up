@@ -1,0 +1,25 @@
+/* The same teal as the page header and the phone's status bar, in light and dark. */
+.wrap { --ground: 34%; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(#05555c, #075056); }
+/* Waits a moment, so a quick page change does not flash a cat. */
+.scene { position: absolute; inset: 0; animation: appear .3s .15s both; }
+.scene > * { position: absolute; }
+.scene::after { content: ""; position: absolute; inset: 0; background: var(--header-shade); }
+.scene > .shadow, .scene > .cat, .scene > .front { z-index: 1; }
+/* The goal stays ahead, only breathing a little closer. */
+.summit { left: 50%; bottom: calc(var(--ground) - 40px); width: min(max(620px, 55vw), 92vh); aspect-ratio: 1400 / 934; translate: -56% 0; background: url("/brand/header-summit.webp") 50% 0 / 100% auto no-repeat; mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 6%); mask-composite: intersect; transform-origin: 66% 80%; animation: closer 6s ease-in-out infinite alternate; }
+.hills { left: 0; width: max(1200px, 200vw); max-width: none; height: 120px; }
+.far { bottom: calc(var(--ground) - 34px); fill: #0a6165; animation: slide 16s linear infinite; }
+.near { bottom: calc(var(--ground) - 62px); fill: #07494f; animation: slide 7s linear infinite; }
+.ground { left: 0; right: 0; bottom: 0; height: calc(var(--ground) - 60px); background: #07494f; }
+.front { bottom: 0; height: calc(var(--ground) - 100px); fill: #053c42; animation: slide 4.6s linear infinite; }
+.trail { position: absolute; left: 0; top: -1px; width: calc(100% + 208px); height: 14px; background: radial-gradient(circle, #ffefcf 5.6px, transparent 6.4px) 13px 0 / 208px 14px, radial-gradient(circle, #ffefcf 2.4px, transparent 3px) 0 0 / 26px 14px; animation: trail 1.2s linear infinite; }
+.shadow { left: 50%; bottom: calc(var(--ground) - 72px); width: 96px; height: 12px; border-radius: 50%; translate: -50% 0; background: rgb(0 30 34 / .38); filter: blur(3px); animation: squash .56s ease-in-out infinite; }
+.cat { left: 50%; bottom: calc(var(--ground) - 74px); width: 168px; aspect-ratio: 1; translate: -50% 0; background: url("/brand/ginger-run.webp") 0 0 / 800% 100%; animation: run .56s steps(8) infinite; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes closer { to { transform: scale(1.05); } }
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes trail { to { transform: translateX(-208px); } }
+/* Smaller while all paws are off the ground. */
+@keyframes squash { 0%, 100% { transform: scaleX(1.05); opacity: .6; } 35% { transform: scaleX(.95); opacity: 1; } 55% { transform: scaleX(.7); opacity: .6; } 80% { transform: scaleX(.95); opacity: 1; } }
+/* 8 frames: one step is 1/7 of the travel. */
+@keyframes run { to { background-position-x: 114.2857%; } }

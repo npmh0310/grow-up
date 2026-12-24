@@ -74,3 +74,4 @@ Bản đầy đủ của từng bên: `.ai-tmp/debate/` (không track).
 - 2026-12-24: người dùng chọn layout A cho Hôm nay, áp cho mọi màn: một danh sách Việc (`DayTasks`, quan trọng trước, đã xong gạch ngang ở cuối), dấu tick luôn ở bên phải, "Thêm" cạnh tiêu đề. Bỏ mèo chúc mừng và mục "Đã xong" riêng.
 - 2026-12-24: thêm "Một dòng mỗi ngày" và "Bản đồ đời mình". Bản đồ chọn kiểu A (mỗi ô một tuần, cả đời trên một màn), chạm một hàng thì mở năm đó. Ngày đã làm của 100 điều sửa được để đặt đúng chỗ trên bản đồ.
 - 2026-12-24: thêm Thư gửi tương lai, nhắc bật đồng bộ một lần, toast báo bản mới. Ẩn "Các màn hình xem thử" khỏi menu (cờ `SHOW_PREVIEW`).
+- 2026-12-24: màn chờ dùng chung `Runner`, phủ cả màn hình, không chữ: cảnh núi của header, Ginger chạy về phía lá cờ (Codex vẽ 8 khung cùng kiểu mascot, `ginger-run.webp`). Bản đầu mèo có viền kiểu tranh dán bị chê chưa đẹp, chưa đúng vibe. Thay cả thanh xám lúc mở dữ liệu.

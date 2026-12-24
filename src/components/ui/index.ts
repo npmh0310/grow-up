@@ -22,3 +22,4 @@ export { Illustration } from "./Illustration";
 export type { IllustrationName } from "./Illustration";
 export { ItemIcon } from "./ItemIcon";
 export { Fold, Section, Tick } from "./Rows";
+export { Runner } from "./Runner";

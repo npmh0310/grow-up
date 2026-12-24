@@ -13,7 +13,7 @@ const WED = "2026-12-23";
 
 function renderHome(state: AppState = sampleState(WED), day = WED) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  render(<StoreProvider initialDay={day}><HomeHero quote={<p>Câu hay</p>} /><StoreReady header={false}><HomeView /></StoreReady><SheetHost /><Toast /></StoreProvider>);
+  render(<StoreProvider initialDay={day}><HomeHero quote={<p>Câu hay</p>} /><StoreReady><HomeView /></StoreReady><SheetHost /><Toast /></StoreProvider>);
   return userEvent.setup();
 }
 const list = (name: string) => screen.getByRole("list", { name });

@@ -10,6 +10,6 @@ export const metadata: Metadata = { title: "Trang chủ" };
 export default function Home() {
   return <AppShell breadcrumb={[{ label: "Trang chủ" }]}>
     <HomeHero quote={<Suspense fallback={null}><DailyQuote /></Suspense>} />
-    <StoreReady header={false}><HomeView /></StoreReady>
+    <StoreReady><HomeView /></StoreReady>
   </AppShell>;
 }

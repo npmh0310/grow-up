@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { Skeleton } from "@/components/ui";
+import { Runner } from "@/components/ui";
 import { vietnamDate } from "@/lib/dates";
 import type { AppState, Day } from "./model";
 import { reducer, type Action } from "./reducer";
@@ -206,6 +205,6 @@ export function useStore() {
 }
 
 /** Holds back a screen until the browser copy is loaded. */
-export function StoreReady({ children, header = true }: { children: ReactNode; /** False when the page shows its own header while loading. */ header?: boolean }) {
-  return useStore().ready ? children : <>{header && <PageHeader title="Đang mở…" />}<Skeleton lines={5} height={44} label="Đang mở dữ liệu…" /></>;
+export function StoreReady({ children }: { children: ReactNode }) {
+  return useStore().ready ? children : <Runner />;
 }

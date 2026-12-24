@@ -5,5 +5,5 @@ import { StoreReady } from "@/store/StoreProvider";
 export const metadata: Metadata = { title: "Tổng kết năm" };
 
 export default function Page() {
-  return <StoreReady header={false}><RecapView /></StoreReady>;
+  return <StoreReady><RecapView /></StoreReady>;
 }
