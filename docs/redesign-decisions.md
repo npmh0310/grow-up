@@ -69,3 +69,4 @@ Bản đầy đủ của từng bên: `.ai-tmp/debate/` (không track).
 - 2026-12-24: ảnh kỷ niệm, mỗi điều một ảnh. Thu nhỏ trên máy (cạnh dài 1280, tối đa 600 KB), giữ trong IndexedDB, có mã đồng bộ thì gửi lên bảng `sync_photo` trong Neon vì kho S3 trong cấu hình không dùng được. Ảnh đã bỏ được giữ 7 ngày trên server. Mục "Đã làm" là album.
 - 2026-12-24: số bước từ iPhone qua Phím tắt gọi `/api/health/send` bằng mã riêng chỉ ghi. Mỗi ngày giữ số lớn nhất, `healthAt` nhớ phần đã dùng nên bỏ tick tay không bị tick lại. Phím tắt không tách được chạy với đi bộ nên km là số gộp, mặc định tắt.
 - Cùng ngày: lịch thói quen cả năm là 12 hàng tháng, mỗi ngày một ô, nằm chung chỗ với lịch 5 tuần.
+- 2026-12-24: gợi ý việc đầu tiên khi tạo mục tiêu (`/api/suggest`, Claude Opus 5.6, effort low, chỉ gửi tên và lý do). Nút ẩn khi máy chủ chưa có `ANTHROPIC_API_KEY` hoặc máy chưa đồng bộ. Trần 10 lượt mỗi mã, 30 lượt cả app mỗi ngày.

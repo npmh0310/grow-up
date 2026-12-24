@@ -15,6 +15,8 @@ async function createTables(sql: Sql) {
     owner text not null, id text not null, data text not null, gone_at timestamptz, primary key (owner, id))`;
   await sql`create table if not exists sync_health (
     owner text not null, day text not null, steps real, km real, updated_at timestamptz not null default now(), primary key (owner, day))`;
+  await sql`create table if not exists ai_use (
+    owner text not null, day text not null, count integer not null, primary key (owner, day))`;
 }
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");

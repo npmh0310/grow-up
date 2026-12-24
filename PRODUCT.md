@@ -77,3 +77,5 @@ Mất mạng: sau lần mở đầu tiên, các màn chính và trang mục tiê
 Ảnh kỷ niệm: mỗi điều đã làm gắn được một ảnh, xem ở mục "Đã làm" và trong Tổng kết năm. Chỉ máy có mã đồng bộ mới mở được; file sao lưu không kèm ảnh.
 
 Số bước từ iPhone: thói quen tự tick khi đủ bước, mục tiêu km có thể cộng dồn hoặc lấy ngày dài nhất (gồm cả đi bộ). Chi tiết thói quen có lịch 5 tuần và cả năm.
+
+Gợi ý việc: khi tạo mục tiêu, AI đưa 3–5 việc đầu tiên, tick việc nào thì chỉ thêm việc đó.

@@ -8,6 +8,7 @@ import { useStore } from "@/store/StoreProvider";
 import { parseAmount, titleError } from "@/store/validate";
 import goalStyles from "@/components/goals/Goals.module.css";
 import rows from "@/components/ui/Rows.module.css";
+import { SuggestTasks } from "./SuggestTasks";
 import styles from "./Sheets.module.css";
 
 /** Add form without `goal` (opens the new goal's page), edit form with it. `lifeId` links it to a life item and borrows its name. */
@@ -25,6 +26,7 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
   const [target, setTarget] = useState(goal?.metric ? String(goal.metric.target).replace(".", ",") : "");
   const [unit, setUnit] = useState(goal?.metric?.unit ?? "");
   const [take, setTake] = useState<"" | "sum" | "max">(goal?.metric?.health?.take ?? "");
+  const [firstTasks, setFirstTasks] = useState<string[]>([]);
   const [errors, setErrors] = useState<Partial<Record<"title" | "start" | "target" | "unit", string>>>({});
 
   const inKm = unit.trim().toLowerCase() === "km";
@@ -49,7 +51,8 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
       title: title.trim(), why: why.trim() || undefined, year,
       metric: byNumber ? { start: from!, target: to!, unit: unit.trim(), health: inKm && take ? { take, from: goal?.metric?.health?.from ?? today } : undefined } : undefined,
     };
-    act({ type: "put", list: "goals", item }, { message: goal ? "Đã lưu mục tiêu." : `Đã tạo mục tiêu “${item.title}”.` });
+    for (const name of firstTasks) act({ type: "put", list: "tasks", item: { id: newId(), title: name, focus: false } });
+    act({ type: "put", list: "goals", item }, { message: goal ? "Đã lưu mục tiêu." : `Đã tạo mục tiêu “${item.title}”${firstTasks.length ? ` và ${firstTasks.length} việc` : ""}.` });
     closeSheet();
     if (goal) return;
     // The first goal becomes the priority one, so Home shows it on top.
@@ -90,6 +93,7 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
           </>
         : <p className={styles.muted}>{SHOW_LINKS ? "Tiến độ là phần việc đã xong của mục tiêu." : "Khi nào làm được thì đánh dấu xong."}</p>}
     </fieldset>
+    {!goal && <SuggestTasks title={title} why={why} picked={firstTasks} onPick={setFirstTasks} />}
     <Button type="submit" fullWidth>{goal ? "Lưu" : "Tạo mục tiêu"}</Button>
   </form>;
 }

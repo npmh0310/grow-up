@@ -66,3 +66,7 @@
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--color-text-muted); }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .legend .mark { width: 11px; }
+
+.suggest { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.suggest label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; line-height: 1.35; cursor: pointer; }
+.suggest input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
