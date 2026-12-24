@@ -7,6 +7,7 @@ import { Button, Dialog, Input } from "@/components/ui";
 import dialog from "@/components/layout/ProfileSheet.module.css";
 import { newSyncCode, showSyncCode } from "@/lib/syncCode";
 import { newId } from "@/store/model";
+import { withoutSample } from "@/store/seed";
 import { useStore } from "@/store/StoreProvider";
 import { parseInvite, readShared, sendRow, type SharedGoal } from "@/store/together";
 import styles from "./Goals.module.css";
@@ -57,7 +58,9 @@ export function JoinDialog() {
     const problem = await sendRow(state, goal);
     setBusy(false);
     if (problem) return fail(problem);
-    act({ type: "put", list: "goals", item: goal }, { message: `Đã vào “${goal.title}”.` });
+    // Someone invited has just met the app: the sample would look like the friend's own goals.
+    const own = withoutSample(state);
+    act({ type: "load", state: { ...own, goals: [...own.goals, goal] } }, { message: `Đã vào “${goal.title}”.` });
     setOpen(false);
     router.push(`/preview/year/${goal.id}`);
   };

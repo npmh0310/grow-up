@@ -17,7 +17,7 @@ function renderToday(state: AppState = sampleState(WED)) {
   return userEvent.setup();
 }
 const section = (name: RegExp | string) => screen.getByRole("heading", { name }).closest("section")!;
-const titles = (root: HTMLElement) => within(root).getAllByRole("listitem").map((item) => within(item).getAllByRole("button")[1].textContent);
+const titles = (el: HTMLElement) => within(el).getAllByRole("listitem").map((item) => within(item).getByRole("button", { name: /^Xong: / }).getAttribute("aria-label")!.slice(6));
 
 beforeEach(() => localStorage.clear());
 
@@ -29,13 +29,13 @@ it("opens on the day tapped on Home", () => {
 });
 
 describe("TodayView", () => {
-  it("orders habits, focus, other work, then folded done and unscheduled lists", () => {
+  it("lists habits, then tasks with important first and done last, then unscheduled ones folded", () => {
     const state = sampleState(WED);
     state.tasks.push({ id: "t7", title: "Dọn tủ sách", focus: false });
+    state.tasks.find((task) => task.id === "t3")!.doneAt = WED;
     renderToday(state);
     expect(within(section("Thói quen")).getByRole("button", { name: /^Đi bộ 15 phút/ })).toBeInTheDocument();
-    expect(within(section(/Quan trọng/)).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(section(/Việc khác/)).getByText("Chọn cuốn sách tiếp theo")).toBeInTheDocument();
+    expect(titles(section("Việc"))).toEqual(["Chạy chậm 4km", "Viết ba ý chính của chương vừa đọc", "Chọn cuốn sách tiếp theo", "Gọi điện hỏi thăm ba mẹ"]);
     const unplanned = screen.getByRole("heading", { name: "Chưa hẹn ngày" }).closest("details")!;
     expect(unplanned).not.toHaveAttribute("open");
     expect(within(unplanned).getByText("Dọn tủ sách")).toBeInTheDocument();
@@ -53,8 +53,7 @@ describe("TodayView", () => {
 
     await user.click(screen.getByRole("button", { name: "Tuần trước" }));
     expect(screen.getByRole("button", { name: /Thứ Bảy, 19/ })).toHaveAttribute("aria-pressed", "true");
-    const done = screen.getByRole("heading", { name: "Đã xong" }).closest("details")!;
-    expect(within(done).getByText("Mua giày chạy vừa chân")).toBeInTheDocument();
+    expect(within(section("Việc")).getByText("Mua giày chạy vừa chân")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Thêm việc/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Về hôm nay" }));
@@ -69,22 +68,21 @@ describe("TodayView", () => {
     expect(within(sheet).getByRole("button", { name: /25\/12/ })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("ticking a task moves it to Đã xong with undo; finishing all shows the cheer", async () => {
+  it("a ticked task stays in the list, counted, and can be undone", async () => {
     const state = sampleState(WED);
     state.tasks = state.tasks.filter((task) => task.id === "t3");
     const user = renderToday(state);
-    expect(titles(section(/Việc/))).toEqual(["Gọi điện hỏi thăm ba mẹ"]);
+    expect(titles(section("Việc"))).toEqual(["Gọi điện hỏi thăm ba mẹ"]);
     await user.click(screen.getByRole("button", { name: "Xong: Gọi điện hỏi thăm ba mẹ" }));
-    expect(screen.getByText("Xong hết việc rồi!")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Đã xong" })).toBeInTheDocument();
+    expect(titles(section("Việc"))).toEqual(["Gọi điện hỏi thăm ba mẹ"]);
+    expect(section("Việc")).toHaveTextContent("1/1");
     await user.click(screen.getByRole("button", { name: "Hoàn tác" }));
-    expect(screen.queryByText("Xong hết việc rồi!")).not.toBeInTheDocument();
+    expect(section("Việc")).toHaveTextContent("0/1");
   });
 
-  it("an empty day says so instead of the cheer", () => {
+  it("an empty day says so", () => {
     renderToday({ ...sampleState(WED), tasks: [] });
-    expect(screen.getByRole("heading", { name: "Ngày này còn trống" })).toBeInTheDocument();
-    expect(screen.queryByText("Xong hết việc rồi!")).not.toBeInTheDocument();
+    expect(screen.getByText("Chưa có việc nào.")).toBeInTheDocument();
   });
 });
 

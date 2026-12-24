@@ -55,7 +55,7 @@ Thanh dưới dạng viên nổi, chỉ có icon: Trang chủ, Hôm nay, Thêm, 
 
 Lý do từng lựa chọn: docs/redesign-decisions.md.
 
-- **Trang chủ** chỉ để nhắc: header có lời chào, dải ngày, số việc và thói quen đã xong; dưới đó là câu nói (chạm một ngày thì mở Hôm nay ở ngày đó); Chủ nhật và Thứ hai có thêm lối vào Nhìn lại tuần, mở một lần thì ẩn; Thói quen cần làm hôm nay; Việc hôm nay; rồi Năm nay (mục tiêu quá 7 ngày chưa ghi số đo có nút thước dây; chưa có mục tiêu thì có nút thêm). Mỗi danh sách tối đa 8 dòng, tick tại chỗ. Không có 100 điều (cờ `SHOW_LIFE`). Biểu đồ tuần nằm ở Nhìn lại tuần.
+- **Trang chủ** chỉ để nhắc: header có lời chào, dải ngày, số việc và thói quen đã xong; dưới đó là câu nói (chạm một ngày thì mở Hôm nay ở ngày đó); Chủ nhật và Thứ hai có thêm lối vào Nhìn lại tuần, mở một lần thì ẩn; Thói quen cần làm hôm nay; Việc (cùng một danh sách với màn Hôm nay, xong thì xuống cuối); rồi Năm nay (mục tiêu quá 7 ngày chưa ghi số đo có nút thước dây; chưa có mục tiêu thì có nút thêm). Mỗi danh sách tối đa 8 dòng, tick tại chỗ. Không có 100 điều (cờ `SHOW_LIFE`). Biểu đồ tuần nằm ở Nhìn lại tuần.
 - **Giao diện** Sáng, Tối hoặc Theo máy, chọn trong menu cá nhân.
 - **Việc** có ngày dự định; chưa xong thì tự ở lại Hôm nay với nhãn ngày cũ, không tự đổi ngày. Tối đa 3 việc quan trọng mỗi ngày.
 - **Thói quen** ghi theo ngày, sửa được ngày đã qua; ngày ngoài lịch và thời gian tạm dừng không làm đứt chuỗi, không tính vào tỷ lệ.

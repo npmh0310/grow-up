@@ -1,5 +1,5 @@
 import type { AppState } from "./model";
-import { emptyState, sampleState } from "./seed";
+import { emptyState, lists, withoutSample, type ListKey } from "./seed";
 import { parseState } from "./storage";
 
 const LINK_KEY = "growup:sync";
@@ -72,14 +72,13 @@ export function mergeStates(base: AppState, mine: AppState, theirs: AppState): A
 function joinBase(mine: AppState): AppState {
   const base = { ...mine, ...lists(emptyState()) };
   if (!mine.sample) return base;
-  const sample = lists(sampleState("2026-01-01"));
-  for (const key of Object.keys(sample) as (keyof typeof sample)[]) {
-    const ids = new Set(sample[key].map((item) => item.id));
-    Object.assign(base, { [key]: mine[key].filter((item) => ids.has(item.id)) });
+  const own = withoutSample(mine);
+  for (const key of Object.keys(lists(mine)) as ListKey[]) {
+    const kept = new Set<unknown>(own[key]);
+    Object.assign(base, { [key]: mine[key].filter((item) => !kept.has(item)) });
   }
   return base;
 }
-const lists = ({ goals, milestones, metricLogs, tasks, habits, life, reviews }: AppState) => ({ goals, milestones, metricLogs, tasks, habits, life, reviews });
 
 export const callSync = (code: string, body?: { version: number; state: AppState }) => fetch("/api/sync", {
   method: body ? "PUT" : "GET", cache: "no-store",

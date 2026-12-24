@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, CircleDot, Plus } from "lucide-react";
+import { Check, CircleDot, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { HeaderProgress, PageHeader } from "@/components/layout";
 import { IconButton, Illustration, Input } from "@/components/ui";
@@ -12,11 +12,7 @@ import { titleError } from "@/store/validate";
 import styles from "./Life.module.css";
 
 const FILTERS = [["all", "Tất cả"], ["want", "Muốn làm"], ["doing", "Đang làm"], ["done", "Đã làm"]] as const;
-const STATUS: Record<LifeStatus, { icon: typeof Circle; label: string }> = {
-  want: { icon: Circle, label: "Muốn làm" },
-  doing: { icon: CircleDot, label: "Đang làm" },
-  done: { icon: CheckCircle2, label: "Đã làm" },
-};
+const STATUS: Record<LifeStatus, string> = { want: "Muốn làm", doing: "Đang làm", done: "Đã làm" };
 const SUGGESTIONS: [string, string][] = [
   ["Ngắm bình minh trên đỉnh núi", "Trải nghiệm"], ["Bơi được 1km", "Sức khỏe"], ["Đi du lịch một mình", "Trải nghiệm"],
   ["Học một nhạc cụ", "Học tập"], ["Đưa ba mẹ đi chơi xa", "Mối quan hệ"], ["Có quỹ dự phòng 6 tháng", "Tài chính"],
@@ -74,14 +70,12 @@ export function LifeView() {
           <ul role="list" className={styles.list}>
             {listed.map((item) => {
               const status = statusOf(item);
-              const Icon = STATUS[status].icon;
               const linked = !SHOW_LINKS ? [] : state.goals.filter((entry) => entry.lifeId === item.id);
               const goal = linked.find((entry) => entry.status !== "done") ?? linked[0];
               return <li key={item.id}>
                 <button type="button" className={styles.item} data-status={status} onClick={() => openSheet({ kind: "life", id: item.id })}>
-                  <Icon size={24} strokeWidth={1.6} className={styles.icon} aria-hidden="true" />
                   <span className={styles.text}>
-                    <span className={styles.title}><span className="visually-hidden">{STATUS[status].label}: </span>{item.title}</span>
+                    <span className={styles.title}><span className="visually-hidden">{STATUS[status]}: </span>{item.title}</span>
                     {(item.area || goal || item.doneAt) && <span className={styles.meta}>
                       {item.doneAt && <span>Đã làm {formatDay(item.doneAt, { day: "numeric", month: "numeric", year: "numeric" })}</span>}
                       {item.area && <span>{item.area}</span>}
@@ -89,6 +83,8 @@ export function LifeView() {
                     </span>}
                   </span>
                   {item.photo && <Photo id={item.photo} alt="" className={styles.thumb} />}
+                  {status === "doing" ? <CircleDot size={24} strokeWidth={1.6} className={styles.icon} aria-hidden="true" />
+                    : <span className={rows.mark} data-done={status === "done" || undefined} aria-hidden="true">{status === "done" && <Check size={13} strokeWidth={3} />}</span>}
                 </button>
               </li>;
             })}

@@ -52,3 +52,18 @@ export function sampleState(today: Day): AppState {
     reviews: [],
   };
 }
+
+export const lists = ({ goals, milestones, metricLogs, tasks, habits, life, reviews }: AppState) => ({ goals, milestones, metricLogs, tasks, habits, life, reviews });
+export type ListKey = keyof ReturnType<typeof lists>;
+/** What the user made themselves. */
+export function withoutSample(state: AppState): AppState {
+  if (!state.sample) return state;
+  const own: AppState = { ...state, sample: false };
+  const sample = lists(sampleState("2026-01-01"));
+  for (const key of Object.keys(sample) as ListKey[]) {
+    const ids = new Set(sample[key].map((item) => item.id));
+    Object.assign(own, { [key]: state[key].filter((item) => !ids.has(item.id)) });
+  }
+  if (!own.goals.some((goal) => goal.id === own.priorityGoalId)) delete own.priorityGoalId;
+  return own;
+}

@@ -6,12 +6,12 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { GoalPill } from "@/components/goals/GoalPill";
 import { HabitRow, habitsOn } from "@/components/habits/HabitRow";
 import { HeaderProgress, PageHeader, WeekStrip } from "@/components/layout/PageHeader";
-import { TaskRow } from "@/components/tasks/TaskRow";
+import { DayTasks } from "@/components/tasks/DayTasks";
 import { Button, ItemIcon, Section } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
 import {
-  activeGoals, dayProgress, formatDay, lifeGoal, mondayOf, priorityGoal, shiftDay, tasksOn, weekdayOf,
-  type AppState, type Day, type Habit, type Task,
+  activeGoals, dayProgress, formatDay, lifeGoal, mondayOf, priorityGoal, shiftDay, weekdayOf,
+  type AppState, type Day, type Habit,
 } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import styles from "./Home.module.css";
@@ -78,18 +78,6 @@ function Habits() {
   </Section>;
 }
 
-/** Today's tasks and the ones left from before, important first. */
-function Tasks() {
-  const { state, today, openSheet } = useStore();
-  const tasks = tasksOn(state, today, today).sort((a, b) => Number(b.focus) - Number(a.focus));
-  const isDone = (task: Task) => !!task.doneAt;
-  return <Section id="home-tasks" title="Việc hôm nay" done={tasks.filter(isDone).length} count={tasks.length} more={more("việc hôm nay", tasks.length)}>
-    {tasks.length === 0 && <div className={rows.empty}><p className={rows.muted}>Hôm nay chưa có việc nào.</p>
-      <Button size="sm" onClick={() => openSheet({ kind: "add", tab: "task", day: today })}>+ Thêm việc</Button></div>}
-    <ul role="list" aria-labelledby="home-tasks">{shorten(tasks, isDone).map((task) => <TaskRow key={task.id} task={task} />)}</ul>
-  </Section>;
-}
-
 export function HomeView() {
   const { state, today, openSheet } = useStore();
   const important = priorityGoal(state)?.id;
@@ -104,7 +92,7 @@ export function HomeView() {
   return <div className={styles.columns}>
       <div className={styles.column}>
         <Habits />
-        <Tasks />
+        <DayTasks day={today} max={MAX_ROWS} />
       </div>
 
       <div className={styles.column}>

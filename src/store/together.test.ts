@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { newSyncCode, showSyncCode } from "@/lib/syncCode";
 import type { AppState } from "./model";
-import { emptyState } from "./seed";
+import { emptyState, sampleState, withoutSample } from "./seed";
 import { parseInvite, shareOnce } from "./together";
 
 const calls: string[] = [];
@@ -37,4 +37,9 @@ it("leaves when the goal is gone, even if it was offline at the time", async () 
 it("reads an invitation from a link, a message or a bare code", () => {
   for (const text of [`Cùng làm nhé. https://x.vn/preview/year#moi=${newCode}`, showSyncCode(newCode), `#moi=${newCode}`]) expect(parseInvite(text)).toBe(newCode);
   expect(parseInvite("https://x.vn")).toBeNull();
+});
+it("joining drops the sample and keeps what the user added", () => {
+  const state = sampleState("2026-12-24");
+  state.tasks.push({ id: "own", title: "Của tôi", focus: false });
+  expect(withoutSample(state)).toEqual({ ...emptyState(), tasks: [state.tasks.at(-1)] });
 });

@@ -2,7 +2,7 @@
 .sectionHead { display: flex; align-items: center; gap: 7px; min-height: 34px; }
 .heading { font-size: 15px; font-weight: 700; }
 .count { color: var(--color-text-muted); font-size: var(--text-sm); }
-.more { display: inline-flex; align-items: center; min-height: 44px; margin: -5px 0 -5px auto; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -5px 0 -5px auto; padding: 0; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
 .muted { color: var(--color-text-muted); font-size: var(--text-xs); }
 .empty { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 
@@ -19,13 +19,13 @@
 
 /* 44px to touch, 22px to see; pulled out so the circle lines up with the page edge. */
 .tick { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -11px 0 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.task .tick { margin: 0 0 0 -11px; }
-.tick span { display: grid; place-items: center; width: 22px; height: 22px; border: 1.6px solid var(--tick-line); border-radius: 50%; color: var(--color-on-accent); transition: transform var(--duration); }
+.tick span, .mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.6px solid var(--tick-line); border-radius: 50%; color: var(--color-on-accent); transition: transform var(--duration); }
 .tick:active:not(:disabled) span { transform: scale(.88); }
-.tick[aria-pressed="true"] span { border-color: var(--color-accent); background: var(--color-accent); }
+.tick[aria-pressed="true"] span, .mark[data-done] { border-color: var(--color-accent); background: var(--color-accent); }
 .tick:disabled { cursor: default; }
 .tick:disabled span { border-style: dashed; opacity: .7; }
 /* Important: an orange ring with a small star on its corner, so the right edge keeps one column. */
+.task .open { padding-right: var(--space-2); }
 .task[data-important] .tick[aria-pressed="false"] > span { border-color: var(--tick-important-line); background: var(--tick-important); }
 .star { flex: none; color: #d9730d; fill: var(--color-highlight); }
 .tick .star { position: absolute; top: 5px; right: 5px; box-sizing: content-box; padding: 1px; }

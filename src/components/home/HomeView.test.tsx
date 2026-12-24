@@ -39,17 +39,17 @@ describe("HomeView", () => {
     expect(screen.getByText("/7 xong")).toHaveTextContent("0/7 xong");
   });
 
-  it("lists habits and today's tasks apart; a tick counts, keeps its place and can be undone", async () => {
+  it("lists habits and today's tasks apart; a tick counts, moves the task down and can be undone", async () => {
     const user = renderHome();
     const tasks = ["Chạy chậm 4km", "Viết ba ý chính của chương vừa đọc", "Gọi điện hỏi thăm ba mẹ", "Chọn cuốn sách tiếp theo"];
     expect(rows("Thói quen")).toEqual(["Đi bộ 15 phút", "Viết nhật ký ngắn", "Đọc sách 30 phút"]);
-    expect(rows("Việc hôm nay")).toEqual(tasks);
-    expect(within(list("Việc hôm nay")).getByText("Hôm qua")).toBeInTheDocument();
+    expect(rows("Việc")).toEqual(tasks);
+    expect(within(list("Việc")).getByText("Hôm qua")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Xong: Đi bộ 15 phút" }));
     await user.click(screen.getByRole("button", { name: "Xong: Chạy chậm 4km" }));
     expect(screen.getByText("1/3")).toBeInTheDocument();
     expect(screen.getByText("1/4")).toBeInTheDocument();
-    expect(rows("Việc hôm nay")).toEqual(tasks);
+    expect(rows("Việc")).toEqual([...tasks.slice(1), tasks[0]]);
     await user.click(screen.getByRole("button", { name: "Hoàn tác" }));
     expect(screen.getByText("0/4")).toBeInTheDocument();
     expect(screen.getByText("1/3")).toBeInTheDocument();
@@ -60,14 +60,14 @@ describe("HomeView", () => {
     state.tasks[0].doneAt = WED;
     for (let i = 0; i < 6; i++) state.tasks.push({ id: `x${i}`, title: `Việc ${i}`, day: WED, focus: false });
     renderHome(state);
-    expect(rows("Việc hôm nay")).toHaveLength(8);
-    expect(rows("Việc hôm nay")).not.toContain("Chạy chậm 4km");
+    expect(rows("Việc")).toHaveLength(8);
+    expect(rows("Việc")).not.toContain("Chạy chậm 4km");
     expect(screen.getByText("1/10")).toBeInTheDocument();
   });
 
   it("a row opens its sheet", async () => {
     const user = renderHome();
-    await user.click(within(list("Việc hôm nay")).getByRole("button", { name: /^Gọi điện/ }));
+    await user.click(within(list("Việc")).getByRole("button", { name: /^Gọi điện/ }));
     expect(screen.getByRole("dialog", { name: "Chi tiết việc" })).toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe("HomeView", () => {
     await user.click(screen.getByRole("button", { name: "+ Thói quen" }));
     expect(screen.getByRole("dialog", { name: "Thêm thói quen" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "+ Thêm việc" }));
+    await user.click(screen.getByRole("button", { name: "Thêm việc" }));
     expect(screen.getByRole("dialog", { name: "Thêm việc" })).toBeInTheDocument();
   });
 
