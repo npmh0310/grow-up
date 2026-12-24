@@ -71,3 +71,5 @@ Minh họa tối giản theo vai trò dùng chung trong dự án: câu tiếp n�
 Tổng kết năm: số ngày có tiến bộ, chuỗi thói quen dài nhất, tháng sôi nổi nhất, mục tiêu và những điều đã làm; tự tính từ dữ liệu, tháng 1 vẫn xem năm vừa qua.
 
 Đồng bộ: tạo mã 24 ký tự ở một máy, nhập ở máy kia (Cá nhân → Đồng bộ các máy). Không cần tài khoản; ai có mã thì xem và sửa được dữ liệu. Chưa nối thì dữ liệu chỉ nằm trên máy.
+
+Mất mạng: sau lần mở đầu tiên, các màn chính và trang mục tiêu vẫn mở, tick và thêm được; có mạng lại thì tự đồng bộ nếu đã nối mã.

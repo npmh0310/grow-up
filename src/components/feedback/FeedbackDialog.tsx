@@ -34,7 +34,8 @@ export function FeedbackDialog({ trigger }: { trigger: ReactElement }) {
       setState("sent");
     } catch (e) {
       setState("idle");
-      fail(e instanceof Error ? e.message : "Chưa gửi được, thử lại sau nhé.");
+      // A TypeError is the browser saying there is no network, in English.
+      fail(e instanceof Error && !(e instanceof TypeError) ? e.message : "Chưa gửi được, thử lại sau nhé.");
     }
   };
 
