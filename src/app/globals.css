@@ -72,6 +72,8 @@
   --sidebar-width: 208px;
   --topbar-height: 56px;
   --mobile-nav-height: 64px;
+  /* Gap under the floating tab bar. Android keeps it above the system buttons. */
+  --mobile-nav-bottom: calc(8px + env(safe-area-inset-bottom));
   --content-max: 960px;
 
   --duration: 120ms;
@@ -99,6 +101,11 @@
     radial-gradient(80% 40% at -10% 62%, rgba(140, 214, 196, .5) 0%, rgba(140, 214, 196, 0) 100%),
     radial-gradient(80% 36% at 90% 100%, rgba(255, 176, 158, .42) 0%, rgba(255, 176, 158, 0) 100%);
   --shadow-card: 0 1px 2px rgba(14, 40, 42, 0.05);
+}
+
+/* iOS only: the thin home line needs far less room than the 34px it reserves, so the bar sits low like a native one. */
+@supports (-webkit-touch-callout: none) {
+  :root { --mobile-nav-bottom: max(12px, env(safe-area-inset-bottom) - 12px); }
 }
 
 /* Soft dark: teal-grey instead of black, muted pastels instead of saturated fills. The script in layout.tsx sets data-theme before the first paint. */

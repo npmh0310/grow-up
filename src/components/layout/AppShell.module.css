@@ -237,11 +237,11 @@ a.navItem[aria-current="page"] svg {
   .onAccent .avatarMenu { width: 56px; height: 56px; margin-top: 16px; padding: 3px; }
   .onAccent .avatar { width: 50px; height: 50px; background: #ffe3b4; box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
   .frame[data-child] { --band-top: 72px; --avatar-room: 0px; --art-size: 100%; }
-  .main { padding: var(--space-2) var(--space-4) calc(var(--mobile-nav-height) + 40px + env(safe-area-inset-bottom)); }
+  .main { padding: var(--space-2) var(--space-4) calc(var(--mobile-nav-height) + 28px + var(--mobile-nav-bottom)); }
   /* Full-width frosted bar; active tab gets a soft orange pill, capture button rises out of the bar. */
   .mobileNav {
     position: fixed;
-    inset: auto 14px calc(12px + env(safe-area-inset-bottom));
+    inset: auto 14px var(--mobile-nav-bottom);
     z-index: 30;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));

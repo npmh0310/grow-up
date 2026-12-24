@@ -78,3 +78,4 @@ Bản đầy đủ của từng bên: `.ai-tmp/debate/` (không track).
 - 2026-12-24: icon ngoài màn hình chính (và trong toast): Ginger to, nền xanh ngọc có đồi như header, lá sáng hơn; thay nền kem nhạt mèo nhỏ. Ghi đè đúng tên file cũ.
 - 2026-12-24: vùng an toàn: iPhone mở từ icon dùng `black-translucent`, header tràn sau Dynamic Island; `body::after` giữ dải xanh sau đồng hồ khi cuộn. Bảng trượt dừng dưới dải đó, xoay ngang chừa hai bên. Android: thanh trạng thái và màn mở app màu xanh.
 - 2026-12-25: màn chờ chỉ hiện khi mở hoặc tải lại app. Bỏ `loading.tsx`; các tab tải trước trọn trang (`prefetch`) và giữ 1 giờ (`staleTimes`), vì dữ liệu nằm trong store chứ không ở máy chủ.
+- 2026-12-25: thanh tab hạ thấp: iPhone cách mép 22px (trước 46px), Android 8px trên hàng nút hệ thống. Biến `--mobile-nav-bottom`.
