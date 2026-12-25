@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#05555c",
     icons: [
       { src: "/brand/grow-up-icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/brand/grow-up-icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/brand/grow-up-icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
