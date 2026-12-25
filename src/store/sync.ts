@@ -17,6 +17,12 @@ export function writeLink(link: Link | null) {
     if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else localStorage.removeItem(LINK_KEY);
   } catch { /* an older base only means merging again next time */ }
 }
+const ACCOUNT_KEY = "growup:account";
+/** The signed-in address, only to show it. */
+export function readAccount() { try { return localStorage.getItem(ACCOUNT_KEY); } catch { return null; } }
+export function writeAccount(email: string | null) {
+  try { if (email === null) localStorage.removeItem(ACCOUNT_KEY); else localStorage.setItem(ACCOUNT_KEY, email); } catch { /* only not shown */ }
+}
 /** For when this device's data is gone: without this, everything missing here would be deleted on the other devices. */
 export function forgetBase() {
   const link = readLink();
@@ -109,6 +115,8 @@ export async function syncOnce(device: Device): Promise<SyncResult> {
       body = await response.json();
     } catch { return "offline"; }
     if (readLink()?.code !== link.code) return "ok"; // stopped meanwhile
+    // Deleted from the server on another device: this one goes back to being on its own, data intact.
+    if (response.status === 404 && link.version) { writeLink(null); writeAccount(null); return "ok"; }
     if (dirty && response.ok) {
       writeLink({ ...link, version: body.version, base: sent });
       if (same(device.state(), sent)) return "ok";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Download, Eraser, Footprints, History, LayoutGrid, MessageSquareHeart, RefreshCw, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { ChevronRight, Download, Eraser, Footprints, History, LayoutGrid, LogIn, LogOut, MessageSquareHeart, RefreshCw, ShieldCheck, Sparkles, Trash2, Upload, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type ReactNode, type RefObject } from "react";
@@ -12,6 +12,7 @@ import { emptyState } from "@/store/seed";
 import { parseState } from "@/store/storage";
 import { recapYear } from "@/components/recap/yearStats";
 import { useStore } from "@/store/StoreProvider";
+import { ForgetDialog } from "./ForgetDialog";
 import { HealthDialog } from "./HealthDialog";
 import { SHOW_PREVIEW } from "./nav";
 import { SyncDialog } from "./SyncDialog";
@@ -22,9 +23,10 @@ const SYNC_NOTE = { busy: "Đang đồng bộ…", ok: "Đã đồng bộ giữa
 
 /** Settings-style rows behind the avatar. The main screens stay in the tab bar; `nav` fills in where there is no tab bar. */
 export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolean; onOpenChange: (open: boolean) => void; opener: RefObject<HTMLElement | null>; nav?: ReactNode }) {
-  const { state, today, act, notify, fail, sync } = useStore();
+  const { state, today, act, notify, fail, sync, canSignIn } = useStore();
   const file = useRef<HTMLInputElement>(null);
   const close = () => onOpenChange(false);
+  const forgetLabel = sync.account !== null ? "Xóa tài khoản" : "Xóa dữ liệu trên máy chủ";
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
@@ -46,7 +48,7 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
       <div className={styles.card}>
         <Image src="/brand/grow-up-symbol.webp" alt="" width={52} height={52} />
         <p><b>{state.sample ? "Đang xem dữ liệu mẫu" : "Hành trình của bạn"}</b>
-          {activeGoals(state).length} mục tiêu · {state.habits.length} thói quen · {state.life.length} điều</p>
+          {activeGoals(state).length} mục tiêu · {state.habits.length} thói quen · {state.life.length} điều{sync.account && <><br />{sync.account}</>}</p>
       </div>
 
       {nav && <div className={styles.nav}>{nav}</div>}
@@ -55,6 +57,7 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
         <li><Link href="/preview/review" className={styles.row} onClick={close}><Inner icon={History} tone={1} label="Nhìn lại tuần" /></Link></li>
         <li><Link href="/preview/recap" className={styles.row} onClick={close}><Inner icon={Sparkles} tone={2} label={`Tổng kết năm ${recapYear(today)}`} /></Link></li>
         <li><FeedbackDialog trigger={<button type="button" className={styles.row}><Inner icon={MessageSquareHeart} tone={0} label="Góp ý" /></button>} /></li>
+        <li><Link href="/privacy" className={styles.row} onClick={close}><Inner icon={ShieldCheck} tone={1} label="Quyền riêng tư" /></Link></li>
       </ul>
 
       <ThemePicker />
@@ -62,6 +65,9 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
       <section aria-labelledby="data-title">
         <h2 id="data-title" className={styles.label}>Dữ liệu</h2>
         <ul role="list" className={styles.group}>
+          {canSignIn && <li>{sync.account !== null
+            ? <button type="button" className={styles.row} onClick={() => { sync.stop(); notify("Đã đăng xuất. Dữ liệu vẫn còn trên máy này."); }}><Inner icon={LogOut} tone={2} label="Đăng xuất" /></button>
+            : <Link href="/login" className={styles.row} onClick={close}><Inner icon={LogIn} tone={2} label="Đăng nhập" /></Link>}</li>}
           <li><SyncDialog trigger={<button type="button" className={styles.row}><Inner icon={RefreshCw} tone={0} label="Đồng bộ các máy" /></button>} /></li>
           <li><HealthDialog trigger={<button type="button" className={styles.row}><Inner icon={Footprints} tone={1} label="Số bước từ iPhone" /></button>} /></li>
           <li><button type="button" className={styles.row} onClick={download}><Inner icon={Download} tone={1} label="Lưu ra file" /></button></li>
@@ -70,6 +76,7 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
           <li><button type="button" className={styles.row} data-danger={!state.sample || undefined} onClick={() => { act({ type: "load", state: emptyState() }, { message: "Đã xóa sạch để bắt đầu mới.", undo: true }); close(); }}>
             <Inner icon={Eraser} tone={0} label={state.sample ? "Xóa mẫu, bắt đầu của mình" : sync.code ? "Xóa hết trên mọi máy" : "Xóa hết, bắt đầu lại"} />
           </button></li>
+          {sync.code && <li><ForgetDialog title={forgetLabel} trigger={<button type="button" className={styles.row} data-danger><Inner icon={Trash2} tone={2} label={forgetLabel} /></button>} /></li>}
         </ul>
         <p className={styles.note} role={sync.code ? "status" : undefined}>{sync.code ? SYNC_NOTE[sync.status] : "Mọi thay đổi chỉ lưu trên máy này."}</p>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Chọn file dữ liệu" onChange={(event) => { void restore(event.target.files?.[0]); event.target.value = ""; }} />

@@ -24,6 +24,7 @@ async function createTables(sql: Sql) {
     updated_at timestamptz not null default now(), primary key (share, member))`;
   await sql`create table if not exists feedback (
     id serial primary key, message text not null, page text, user_agent text, created_at timestamptz not null default now())`;
+  await sql`create table if not exists account (id text primary key, owner text not null, code text not null, created_at timestamptz not null default now())`;
   await sql`create table if not exists api_use (id text primary key, count integer not null, until timestamptz not null)`;
   await sql`delete from api_use where until < now()`;
 }

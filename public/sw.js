@@ -2,7 +2,7 @@
 // Registered as /sw.js?v=<commit>, so each release fills its own cache and drops the older ones.
 const CACHE = `grow-up-${new URL(self.location.href).searchParams.get("v")}`;
 const PAGES = ["/", "/preview/today", "/preview/year", "/preview/life", "/preview/review", "/preview/recap"];
-const ART = ["grow-up-symbol.webp", "grow-up-apple-icon.png", "header-summit.webp", "nav-plus.webp", "ginger-run.webp", "mascot-cheer.webp", "mascot-goal.webp", "mascot-reach.webp", "mascot-rest.webp"].map((name) => `/brand/${name}`);
+const ART = ["grow-up-symbol.webp", "grow-up-apple-icon.png", "header-summit.webp", "nav-plus.webp", "ginger-run.webp", "ginger-step.webp", "mascot-cheer.webp", "mascot-goal.webp", "mascot-reach.webp", "mascot-rest.webp"].map((name) => `/brand/${name}`);
 const SLOW = 4000;
 
 const get = (request) => caches.open(CACHE).then((cache) => cache.match(request, { ignoreVary: true }));
@@ -49,7 +49,8 @@ async function page(event) {
   const { pathname } = new URL(event.request.url);
   const online = fetch(event.request).then((response) => {
     if (response.status >= 500) throw new Error(String(response.status));
-    if (response.ok && !response.redirected) {
+    // A kept sign-in page would carry the result of an older trip.
+    if (response.ok && !response.redirected && pathname !== "/login") {
       const copy = response.clone();
       event.waitUntil(caches.open(CACHE).then((cache) => cache.put(pathname, copy)));
     }

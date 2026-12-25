@@ -3,6 +3,7 @@ import { SheetHost } from "@/components/sheets/SheetHost";
 import { Offline } from "@/components/layout/Offline";
 import { Toast } from "@/components/layout/Toast";
 import { StoreProvider } from "@/store/StoreProvider";
+import { googleReady } from "@/lib/googleLogin";
 import { themeScript } from "@/lib/theme";
 import { vietnamDate } from "@/lib/dates";
 import type { Metadata, Viewport } from "next";
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes before hydration; only these two tags' own attributes are exempt.
   return (
     <html data-type="software" lang="vi" className={fontSans.variable} suppressHydrationWarning>
-      <body suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: themeScript + devScript }} /><StoreProvider initialDay={day}>{children}<SheetHost /><Toast /><Offline /></StoreProvider></body>
+      <body suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: themeScript + devScript }} /><StoreProvider initialDay={day} canSignIn={googleReady()}>{children}<SheetHost /><Toast /><Offline /></StoreProvider></body>
     </html>
   );
 }

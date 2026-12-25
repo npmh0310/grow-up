@@ -48,6 +48,8 @@ interface Store {
   /** Set while the browser refuses to save. */
   saveFailed: boolean;
   sync: Sync;
+  /** Google sign-in is set up on the server. */
+  canSignIn: boolean;
   sheet: SheetState | null;
   /** Opens the app-wide sheet; focus returns to the element that had it. */
   openSheet: (sheet: SheetState) => void;
@@ -57,7 +59,7 @@ interface Store {
 
 const StoreContext = createContext<Store | null>(null);
 
-export function StoreProvider({ initialDay, children }: { initialDay: Day; children: ReactNode }) {
+export function StoreProvider({ initialDay, canSignIn = false, children }: { initialDay: Day; canSignIn?: boolean; children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
   const latest = useRef<AppState | null>(null);
   // What this tab last read or wrote; a different stored value means another tab saved since.
@@ -172,7 +174,7 @@ export function StoreProvider({ initialDay, children }: { initialDay: Day; child
   return <StoreContext.Provider value={{
     ready: state !== null,
     state: state ?? emptyState(),
-    today, act, toast, saveFailed, sync, sheet, sheetOpener,
+    today, act, toast, saveFailed, sync, canSignIn, sheet, sheetOpener,
     closeToast: () => setToast(null),
     notify: (message) => setToast({ message }),
     fail: (message) => {
