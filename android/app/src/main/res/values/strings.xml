@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Grow Up</string>
+    <string name="title_activity_main">Grow Up</string>
+    <string name="package_name">vn.growup.app</string>
+    <string name="custom_url_scheme">growup</string>
+</resources>

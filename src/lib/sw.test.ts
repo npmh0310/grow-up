@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 
 /** Runs public/sw.js in a made-up worker scope. */
-function worker(net: (path: string) => Response) {
+function worker(net: (path: string) => Response | Promise<Response>) {
   const stores = new Map<string, Map<string, Response>>([["grow-up-old", new Map()]]);
   const path = (key: string | Request) => typeof key === "string" ? key : new URL(key.url).pathname;
   const open = async (name: string) => {
@@ -22,8 +22,9 @@ function worker(net: (path: string) => Response) {
 }
 
 it("keeps pages with their files, prefers the network, and answers from the kept copy without one", async () => {
-  let up = true, release = "một";
+  let up = true, stuck = false, release = "một";
   const sw = worker((path) => {
+    if (stuck) return new Promise<Response>(() => {});
     if (!up) throw new TypeError("offline");
     if (path.endsWith(".css")) return new Response("src:url(../media/f.woff2)");
     if (path.endsWith("a.js")) return new Response('load(["static/chunks/forms.js","static/chunks/a.js"])');
@@ -41,5 +42,8 @@ it("keeps pages with their files, prefers the network, and answers from the kept
   expect(await (await sw.visit("/"))!.text()).toContain("hai");
   expect(await (await sw.visit("/nam-nay/g1"))!.text()).toContain("một");
   expect(await (await sw.visit("/_next/image?url=%2Fbrand%2Fnav-plus.webp&w=64", "no-cors"))!.text()).toBe("/brand/nav-plus.webp");
+  // A weak network that never answers must not hold back the kept pictures.
+  stuck = true;
+  expect(await (await sw.visit("/brand/header-summit.webp", "no-cors"))!.text()).toBe("/brand/header-summit.webp");
   expect(await sw.visit("/api/sync", "cors")).toBeUndefined();
 });

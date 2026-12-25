@@ -72,9 +72,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") event.respondWith(page(event));
-  // Names carry a hash of the content, so a kept file is never out of date.
-  else if (url.pathname.startsWith("/_next/static/")) event.respondWith(get(url.pathname).then((kept) => kept ?? fetch(request)));
-  else if (url.pathname.startsWith("/brand/")) event.respondWith(fetch(request).catch(async (error) => await get(url.pathname) ?? Promise.reject(error)));
-  // Resized pictures fall back to the original.
-  else if (url.pathname === "/_next/image") event.respondWith(fetch(request).catch(async (error) => await get(url.searchParams.get("url")) ?? Promise.reject(error)));
+  // Kept first: this release's own copy, and a weak network can hang for minutes instead of failing. Resized pictures use the original.
+  else if (/^\/(_next\/(static|image)|brand)(\/|$)/.test(url.pathname)) event.respondWith(get(url.searchParams.get("url") ?? url.pathname).then((kept) => kept ?? fetch(request)));
 });
