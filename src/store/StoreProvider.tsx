@@ -10,6 +10,7 @@ import { BACKUP_KEY, parseState, STORAGE_KEY } from "./storage";
 import { dropUnusedPhotos } from "./photos";
 import { forgetBase, type Device } from "./sync";
 import { FULL, useSync, type Sync } from "./useSync";
+import { useCrews, type Crews } from "./crews";
 import { useFriends, type Friends } from "./friends";
 import { usePeople, type People } from "./people";
 import { useShare } from "./together";
@@ -63,7 +64,7 @@ interface Overlay {
   sheet: SheetState | null;
 }
 /** What the network brings. */
-interface Net { sync: Sync; friends: Friends; people: People }
+interface Net { sync: Sync; friends: Friends; people: People; crews: Crews }
 
 // Three, so a message, a form or an answer from the server does not draw the whole page again.
 const StoreContext = createContext<Store | null>(null);
@@ -134,7 +135,9 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
     setToast({ message: FULL[sync.status], error: true });
   }, [sync.status]);
   const friends = useFriends(state);
-  const people = usePeople(state, sync.account === null ? null : sync.code);
+  const signedIn = sync.account === null ? null : sync.code;
+  const people = usePeople(state, signedIn);
+  const crews = useCrews(state, signedIn, today);
 
   // localStorage is read after hydration so server and first client render match.
   useEffect(() => {
@@ -222,7 +225,7 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
       setToast(null);
     },
   }), [toast, sheet, saveFailed, commit, newer, show]);
-  const net = useMemo<Net>(() => ({ sync, friends, people }), [sync, friends, people]);
+  const net = useMemo<Net>(() => ({ sync, friends, people, crews }), [sync, friends, people, crews]);
 
   return <StoreContext.Provider value={store}><OverlayContext.Provider value={overlay}><NetContext.Provider value={net}>{children}</NetContext.Provider></OverlayContext.Provider></StoreContext.Provider>;
 }

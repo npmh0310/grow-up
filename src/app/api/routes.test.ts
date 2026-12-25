@@ -7,6 +7,7 @@ import { emptyState } from "@/store/seed";
 import { shiftDay } from "@/store/model";
 import { rows, sent } from "@/test/database";
 import * as account from "./account/route";
+import * as crews from "./crew/route";
 import * as feedback from "./feedback/route";
 import * as friends from "./friends/route";
 import * as health from "./health/route";
@@ -354,5 +355,131 @@ describe("person", () => {
     for (const at of [mine, theirs]) for (let day = 0; day < 7; day++) await rows("insert into friend_day (pair, member, day) values ($1, $2, $3)", [sha(at.code), sha(at.me), shiftDay(today, -day)]);
     for (let i = 0; i < 2; i++) await call(friends.PATCH, "PATCH", null, { pairs: [mine] });
     expect((await feed(a)).map((one) => [one.mine, one.streak]).sort()).toEqual([[false, 7], [true, 7]]);
+  });
+
+  describe("groups", () => {
+    type Mate = { key: string; name: string; mine: boolean; rest: boolean; items: { id?: string; title: string; done: boolean }[]; hearts: number; liked: boolean; nudgesLeft: number; gave: number };
+    type Crew = { id: string; name: string; unread: number; streak: number; kept: boolean; owner: boolean; mates: Mate[]; pool: unknown; nudge: { words: number } | null; before: { open: boolean; items: { id: string }[] } | null; last: { kind: string } | null };
+    type Note = { id: string; kind: string; words: string; mine: boolean; photo: boolean };
+    let ha = "", hai = "", id = "";
+    const today = "2026-12-23";
+    const act = (code: string, body: object) => call(crews.POST, "POST", code, { crew: id, ...body });
+    const see = async (code: string, path = "") => (await call(crews.GET, "GET", code, undefined, {}, path)).body as { crews: Crew[]; notes: Note[]; friends: { handle: string }[]; tag: string };
+    const mine = async (code: string) => (await see(code)).crews.find((crew) => crew.id === id)!;
+    const follow = async (one: string, other: string) => { const at = side(), to = side(at.code); await enter(at); await enter(to); await look(one, [at]); await look(other, [to]); };
+    const bring = (...ids: string[]) => ({ ready: ids.map((one) => ({ id: one, title: `việc ${one}`, done: false })) });
+    const tick = (code: string, done: string[], day = today) => act(code, { ticks: [{ crew: id, day, done, open: [] }] });
+    beforeEach(async () => {
+      ha = newSyncCode(); hai = `ha${run}`; id = `crew-${run}-abcd`;
+      await signIn(ha); await save(ha, hai, "Hà");
+      await follow(a, b); await follow(a, ha);
+      expect((await act(a, { create: { id, name: "Hội dậy sớm", add: [nam, hai] } })).status).toBe(200);
+    });
+
+    it("takes in only people who follow the one adding them, never across a block, and hides from everyone else", async () => {
+      expect((await mine(b)).mates.map((mate) => [mate.name, mate.mine])).toEqual([["Lan", false], ["Nam", true], ["Hà", false]]);
+      const stranger = newSyncCode(); await signIn(stranger); await save(stranger, `la${run}`, "Lạ");
+      expect([(await see(stranger)).crews, (await act(stranger, { say: { id: "note-000001", words: "x" } })).status, (await act(stranger, bring("t"))).status]).toEqual([[], 404, 404]);
+      expect((await see(stranger, `?chat=${id}`)).notes).toEqual([]);
+      expect([(await act(a, { add: [`la${run}`] })).status, (await act(b, { add: [hai] })).status, (await call(crews.GET, "GET", newSyncCode())).status]).toEqual([409, 409, 403]);
+      await follow(b, stranger); await call(person.POST, "POST", ha, { block: `la${run}` });
+      expect((await act(b, { add: [`la${run}`] })).status).toBe(409);
+      await call(person.POST, "POST", ha, { unblock: `la${run}` });
+      expect((await act(b, { add: [`la${run}`] })).status).toBe(200);
+      expect((await mine(a)).mates).toHaveLength(4);
+      // Sent again after a lost answer.
+      expect((await act(a, { create: { id, name: "Hội dậy sớm", add: [] } })).body.crews).toHaveLength(1);
+    });
+    it("a day counts once everyone who brought tasks finished them, two people at least", async () => {
+      expect((await act(a, { ready: [] })).status).toBe(400);
+      await act(a, bring("t1", "h1")); await tick(a, ["t1", "h1"]);
+      expect(await mine(a)).toMatchObject({ streak: 0, kept: false });
+      await act(b, bring("t9"));
+      // What was promised stays, more may come, and resting is no way out.
+      await act(b, bring("t9", "t8"));
+      expect((await act(b, { rest: true })).status).toBe(409);
+      expect((await act(ha, { rest: true })).status).toBe(200);
+      await tick(b, ["t9"]);
+      const half = await mine(a);
+      expect([half.kept, half.mates[1].items, half.mates[2].rest]).toEqual([false, [{ title: "việc t9", done: true }, { title: "việc t8", done: false }], true]);
+      await tick(b, ["t8"]);
+      expect(await mine(ha)).toMatchObject({ streak: 1, kept: true });
+      // Kept is kept, also when someone starts late.
+      await act(ha, bring("t5"));
+      expect(await mine(a)).toMatchObject({ streak: 1, kept: true });
+      expect((await see(a, `?chat=${id}`)).notes.map((note) => [note.kind, note.words])).toEqual([["done", "2"], ["done", "2"]]);
+    });
+    it("two last ticks at the same moment still keep the day, and yesterday can be finished late", async () => {
+      await act(a, bring("x")); await act(b, bring("y"));
+      await Promise.all([tick(a, ["x"]), tick(b, ["y"])]);
+      expect((await mine(a)).kept).toBe(true);
+      await rows("delete from crew_kept where crew = $1", [id]);
+      await rows("update crew_day set day = $2, items = replace(items::text, 'true', 'false')::jsonb where crew = $1", [id, shiftDay(today, -1)]);
+      expect(await mine(a)).toMatchObject({ streak: 0, before: { open: true, items: [{ id: "x" }] } });
+      await tick(a, ["x"], shiftDay(today, -1)); await tick(b, ["y"], shiftDay(today, -1));
+      expect(await mine(a)).toMatchObject({ streak: 1, kept: false });
+      await rows("update crew_day set day = $2 where crew = $1", [id, shiftDay(today, -2)]);
+      await tick(a, ["x"], shiftDay(today, -2));
+      expect((await mine(a)).before!.open).toBe(false);
+    });
+    it("nudges three times a day, hearts once, and never by oneself", async () => {
+      const [self, other] = (await mine(a)).mates;
+      for (let i = 0; i < 3; i++) expect((await act(a, { nudge: other.key, words: 1 })).status).toBe(200);
+      expect([(await act(a, { nudge: other.key, words: 1 })).status, (await act(a, { nudge: self.key, words: 1 })).status, (await act(a, { nudge: other.key, words: 99 })).status]).toEqual([409, 400, 400]);
+      expect([(await mine(b)).nudge?.words, (await mine(ha)).nudge]).toEqual([1, null]);
+      for (const code of [a, a, ha]) await act(code, { heart: other.key, on: true });
+      expect((await mine(a)).mates[1]).toMatchObject({ hearts: 2, liked: true, nudgesLeft: 0 });
+      await act(a, { heart: other.key, on: false });
+      expect((await mine(a)).mates[1]).toMatchObject({ hearts: 1, liked: false });
+    });
+    it("a chat is read by members only; one's own messages can be taken back, and a block hides them", async () => {
+      const [first, second] = [`note-${run}-1`, `note-${run}-2`];
+      await act(a, { say: { id: first, words: "Dậy thôi" } }); await act(a, { say: { id: first, words: "Dậy thôi" } });
+      await act(b, { say: { id: second, words: "", photo: Buffer.from(jpeg).toString("base64") } });
+      const seen = await see(ha, `?chat=${id}`);
+      expect(seen.notes.map((note) => [note.id, note.words, note.photo, note.mine])).toEqual([[first, "Dậy thôi", false, false], [second, "", true, false]]);
+      expect(Object.keys((await see(ha, `?chat=${id}&have=${seen.tag}`)))).toEqual(["tag"]);
+      expect([(await mine(ha)).unread, (await act(ha, { seen: true })).body.crews[0].unread]).toEqual([2, 0]);
+      const open = async (code: string) => (await call(crews.GET, "GET", code, undefined, {}, `?photo=${second}`)).status;
+      const stranger = newSyncCode(); await signIn(stranger);
+      expect([await open(ha), await open(stranger)]).toEqual([200, 404]);
+      await act(ha, { unsay: first });
+      expect((await see(ha, `?chat=${id}`)).notes).toHaveLength(2);
+      await call(person.POST, "POST", ha, { block: nam });
+      expect([(await see(ha, `?chat=${id}`)).notes.map((note) => note.id), await open(ha)]).toEqual([[first], 404]);
+      await act(a, { unsay: first });
+      expect((await see(a, `?chat=${id}`)).notes.map((note) => note.id)).toEqual([second]);
+      const late = newSyncCode(); await signIn(late); await save(late, `tre${run}`, "Trễ"); await follow(a, late); await act(a, { add: [`tre${run}`] });
+      expect([(await see(late, `?chat=${id}`)).notes, await open(late), (await mine(late)).last]).toEqual([[], 404, null]);
+      expect([(await act(a, { say: { id: "note-bad-1", words: " " } })).status, (await act(a, { say: { id: "note-bad-1", photo: "aaaa" } })).status]).toEqual([400, 400]);
+      const photos = await Promise.all(Array.from({ length: 12 }, (_, i) => act(a, { say: { id: `foto-${run}-${i}`, photo: Buffer.from(jpeg).toString("base64") } })));
+      expect(photos.filter((one) => one.status === 200)).toHaveLength(10);
+    });
+    it("adds up the shared goal for the week, each part set by its owner", async () => {
+      expect((await act(a, { pool: { title: "Cùng chạy", goal: 0, unit: "km" } })).status).toBe(400);
+      await act(a, { pool: { title: "Cùng chạy", goal: 20, unit: "km" } });
+      await act(a, { give: 5 }); await act(a, { give: 6.5 }); await act(b, { give: 3 });
+      expect([(await act(b, { give: -1 })).status, (await act(b, { give: "9" })).status]).toEqual([400, 400]);
+      expect([(await mine(ha)).pool, (await mine(ha)).mates.map((mate) => mate.gave)]).toEqual([{ title: "Cùng chạy", goal: 20, unit: "km" }, [6.5, 3, 0]]);
+      await act(b, { pool: { title: "Cùng đọc", goal: 100, unit: "trang" } });
+      expect((await mine(ha)).mates.map((mate) => mate.gave)).toEqual([0, 0, 0]);
+    });
+    it("only the first member takes others out; whoever leaves takes their part, and the last one ends the group", async () => {
+      const [, second, third] = (await mine(a)).mates;
+      await act(b, bring("t")); await act(b, { say: { id: `note-${run}-9`, words: "chào" } });
+      expect([(await act(b, { remove: third.key })).status, (await act(a, { remove: third.key })).status, (await see(ha)).crews]).toEqual([403, 200, []]);
+      await act(a, { leave: true });
+      expect(await mine(b)).toMatchObject({ owner: true, mates: [{ key: second.key }] });
+      await call(account.DELETE, "DELETE", b);
+      expect(await rows("select 1 from crew_mate where crew = $1", [id])).toEqual([]);
+      expect(await rows("select 1 from crew_note where crew = $1", [id])).toEqual([]);
+    });
+    it("stops at twelve people, however many are added at once", async () => {
+      const more = await Promise.all(Array.from({ length: 12 }, async (_, i) => { const code = newSyncCode(); await signIn(code); await save(code, `x${run}.${i}`, `X${i}`); return { code, handle: `x${run}.${i}` }; }));
+      ip++;
+      for (const one of more) await follow(a, one.code);
+      await Promise.all(more.map((one) => act(a, { add: [one.handle] })));
+      expect((await mine(a)).mates).toHaveLength(12);
+    });
   });
 });

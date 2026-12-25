@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Illustration } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
+import { CrewList } from "@/components/crews/CrewList";
 import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { Flame } from "./Flame";
@@ -17,11 +18,12 @@ import { lookOf } from "./look";
 import { News } from "./News";
 import styles from "./Friends.module.css";
 
-/** What friends finished, and everyone the user keeps a streak with. Without a name to be found by there is only the second. */
-export function FriendsView() {
+/** What friends finished, everyone the user keeps a streak with, and their groups. Without a name to be found by there is only the second. */
+export function FriendsView({ start = null }: { start?: "crews" | null }) {
   const { state } = useStore();
-  const { people: { known } } = useNet();
-  const [tab, setTab] = useState<"news" | "people" | null>(() => location.hash ? "people" : null);
+  const { people: { known }, crews: { view } } = useNet();
+  const unread = view?.crews.reduce((sum, crew) => sum + crew.unread, 0) ?? 0;
+  const [tab, setTab] = useState<"news" | "people" | "crews" | null>(() => location.hash ? "people" : start);
   // Chosen once: a first follow must not take the page away. Someone waiting for an answer comes first.
   if (!tab && known?.me) setTab(known.asks.length || !state.friends.length ? "people" : "news");
   useEffect(() => {
@@ -35,9 +37,10 @@ export function FriendsView() {
       {known?.me && <div className={styles.tabs} role="group" aria-label="Xem">
         <button type="button" aria-pressed={on === "news"} onClick={() => setTab("news")}>Tin</button>
         <button type="button" aria-pressed={on === "people"} onClick={() => setTab("people")}>Mọi người{known.asks.length > 0 && <i>{known.asks.length}<span className="visually-hidden"> người follow bạn</span></i>}</button>
+        <button type="button" aria-pressed={on === "crews"} onClick={() => setTab("crews")}>Nhóm{unread > 0 && <i>{unread}<span className="visually-hidden"> tin mới</span></i>}</button>
       </div>}
     </PageHeader>
-    {on === "news" ? <News /> : <People />}
+    {on === "news" ? <News /> : on === "crews" ? <CrewList /> : <People />}
   </div>;
 }
 

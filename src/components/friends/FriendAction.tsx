@@ -36,18 +36,17 @@ export function FriendAction({ friend, wide }: { friend: Friend; /** Full width 
   }
   if (both) return wide ? null : <span className={styles.ok} title="Cả hai xong hôm nay"><Check size={17} strokeWidth={2.6} aria-hidden="true" /></span>;
   if (theirs) return <Link href="/hom-nay" className={buttonClassName({ size, variant: "highlight", fullWidth: wide })}>{wide ? "Tới lượt bạn, làm thôi" : "Làm"}</Link>;
-  return <NudgeDialog friend={friend} name={name} left={view!.day === today ? view!.nudgesLeft : 1} wide={wide} />;
+  return <NudgeDialog nudge={(words) => friends.nudge(friend, words)} name={name} left={view!.day === today ? view!.nudgesLeft : 1} wide={wide} />;
 }
 
-function NudgeDialog({ friend, name, left, wide }: { friend: Friend; name: string; left: number; wide?: boolean }) {
+export function NudgeDialog({ nudge, name, left, wide }: { nudge: (words: number) => Promise<string | null>; name: string; left: number; wide?: boolean }) {
   const { notify, fail } = useStore();
-  const { friends } = useNet();
   const [open, setOpen] = useState(false);
   const [words, setWords] = useState(0);
   const [busy, setBusy] = useState(false);
   const send = async () => {
     setBusy(true);
-    const problem = await friends.nudge(friend, words);
+    const problem = await nudge(words);
     setBusy(false);
     if (problem) return fail(problem);
     setOpen(false);

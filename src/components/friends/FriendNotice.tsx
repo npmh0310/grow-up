@@ -7,7 +7,7 @@ import { Face } from "./Face";
 import { Flame } from "./Flame";
 import styles from "./Friends.module.css";
 
-/** Drops in over any page: a day the two kept, or a nudge. Leaves by itself; swipe up to close sooner. */
+/** Drops in over any page: a day two people or a group kept, or a nudge. Leaves by itself; swipe up to close sooner. */
 export function FriendNotice({ notice, onClose, className }: { notice: Notice; onClose: () => void; className: string }) {
   const from = useRef<number | null>(null);
   const close = useRef(onClose);
@@ -21,7 +21,7 @@ export function FriendNotice({ notice, onClose, className }: { notice: Notice; o
     {notice.kind === "streak"
       ? <>
           <span className={styles.pop} data-up={notice.levelUp || undefined}>{notice.levelUp && <Flame level={level - 1} size={38} />}<Flame level={level} size={38} /></span>
-          <p>{notice.levelUp ? `Lên ${LEVELS[level - 1].name.toLowerCase()}` : notice.streak > 1 ? "Giữ được chuỗi" : "Nhóm được lửa"}<small className={styles.small}>Bạn và {notice.name} đều xong</small></p>
+          <p>{notice.levelUp ? `Lên ${LEVELS[level - 1].name.toLowerCase()}` : notice.streak > 1 ? "Giữ được chuỗi" : "Nhóm được lửa"}<small className={styles.small}>{notice.group ? `${notice.name}: ai cũng xong phần mình` : `Bạn và ${notice.name} đều xong`}</small></p>
           <b className={styles.big} data-level={level}>{notice.streak}<span className="visually-hidden"> ngày liền</span></b>
         </>
       : <><Face name={notice.name} size={40} /><p>{notice.name} hối bạn<small className={styles.small}>{notice.text}</small></p></>}

@@ -1,24 +1,18 @@
 import { bodyOf, text } from "@/lib/input";
 import { isPhotoId, MAX_SHARED_BYTES } from "@/lib/photo";
-import { reply, tooManyTries, withAccount, type Sql } from "@/lib/syncServer";
+import { mutuals } from "@/lib/mutual";
+import { reply, tooManyTries, withAccount } from "@/lib/syncServer";
 
 const GONE = "Ảnh này không còn nữa.";
 const POSTS_A_DAY = 10;
 /** Base64 takes a third more. */
 const MAX_BODY = MAX_SHARED_BYTES * 1.4 + 2000;
 
-/** Whose posts `me` may see: their own, and people who follow each other, which is what a pair is. Nobody across a block. */
-const authors = (sql: Sql, me: string) => sql`select ${me} as id union
-  select b.account from friend_mate a join friend_mate b on b.pair = a.pair and b.member <> a.member
-  where a.account = ${me} and b.account is not null and not exists (
-    select 1 from person_block where (person = ${me} and blocked = b.account) or (person = b.account and blocked = ${me}))`;
-const seen = async (sql: Sql, me: string) => (await authors(sql, me)).map((row) => row.id as string);
-
 /** The last 30 days without the pictures; `?id=` answers one picture. */
 export async function GET(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
   return withAccount(request, async (sql, me) => {
-    const who = await seen(sql, me);
+    const who = await mutuals(sql, me);
     if (id) {
       const [row] = await sql`select photo from post where id = ${id} and author = any(${who}::text[]) and photo is not null`;
       return row ? new Response(Buffer.from(row.photo, "base64"), { headers: { "content-type": "image/jpeg", "x-content-type-options": "nosniff", "cache-control": "no-store" } }) : reply({ error: GONE }, 404);
@@ -65,7 +59,7 @@ export async function POST(request: Request) {
   return withAccount(request, async (sql, me) => {
     if (!on) await sql`delete from post_like where post = ${id} and person = ${me}`;
     else {
-      const who = await seen(sql, me);
+      const who = await mutuals(sql, me);
       const [post] = await sql`select 1 from post where id = ${id} and author = any(${who}::text[])`;
       if (!post) return reply({ error: GONE }, 404);
       await sql`insert into post_like (post, person) select ${id}, id from person where id = ${me} on conflict do nothing`;

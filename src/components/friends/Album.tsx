@@ -1,15 +1,16 @@
 "use client";
 
-import { Heart, ImageOff } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Heart } from "lucide-react";
+import { useState } from "react";
 import { Button, Dialog } from "@/components/ui";
 import { formatDay, type Day } from "@/store/model";
 import { vietnamDate } from "@/lib/dates";
 import { levelOf, LEVELS } from "@/lib/streak";
-import { likePost, openPicture, removePost, type Post } from "@/store/posts";
+import { likePost, photoPath, removePost, type Post } from "@/store/posts";
 import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { Flame } from "./Flame";
+import { Picture } from "./Picture";
 import styles from "./News.module.css";
 
 const clock = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
@@ -23,7 +24,7 @@ export function Album({ posts }: { posts: Post[] }) {
     <ul role="list" className={styles.album}>{posts.map((post) => post.streak !== null
       ? <li key={post.id} className={styles.flame}><Flame level={levelOf(post.streak)} size={18} still /><span><b>{post.mine ? "Bạn" : post.name}</b> lên {LEVELS[levelOf(post.streak) - 1].name.toLowerCase()}, {post.streak} ngày</span><Like post={post} /></li>
       : <li key={post.id} className={styles.tile}>
-        <button type="button" onClick={() => setOpen(post.id)} aria-label={`Xem ảnh của ${post.mine ? "bạn" : post.name}: ${post.title}`}><Picture id={post.id} alt="" /><span>{post.title}</span></button>
+        <button type="button" onClick={() => setOpen(post.id)} aria-label={`Xem ảnh của ${post.mine ? "bạn" : post.name}: ${post.title}`}><Picture path={photoPath(post)} alt="" /><span>{post.title}</span></button>
         <Face name={post.mine ? undefined : post.name} size={26} />
         <Like post={post} />
       </li>)}</ul>
@@ -46,7 +47,7 @@ function Open({ post, close }: { post: Post; close: () => void }) {
     notify("Đã xóa ảnh.");
   };
   return <div className={styles.open}>
-    <Picture id={post.id} alt={`Ảnh của ${post.mine ? "bạn" : post.name}`} />
+    <Picture path={photoPath(post)} alt={`Ảnh của ${post.mine ? "bạn" : post.name}`} />
     {post.words && <p>{post.words}</p>}
     <div><Like post={post} />{post.mine && <Button size="sm" variant="ghost" loading={busy} onClick={() => void remove()}>Xóa ảnh</Button>}</div>
   </div>;
@@ -58,23 +59,4 @@ function Like({ post }: { post: Post }) {
   return <button type="button" className={styles.like} aria-pressed={post.liked} aria-label={`Thả tim, ${post.likes} tim`} onClick={() => void likePost(sync.code!, post.id, !post.liked).then((problem) => { if (problem) fail(problem); })}>
     <Heart size={17} strokeWidth={2} aria-hidden="true" />{post.likes > 0 && post.likes}
   </button>;
-}
-
-/** Asked for when it comes near the screen. */
-function Picture({ id, alt }: { id: string; alt: string }) {
-  const { sync } = useNet();
-  const [url, setUrl] = useState<string | null>();
-  const box = useRef<HTMLSpanElement>(null);
-  const code = sync.code;
-  useEffect(() => {
-    let gone = false;
-    const load = () => { if (code) void openPicture(code, id).then((found) => { if (!gone) setUrl(found); }); };
-    const watch = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { watch!.disconnect(); load(); } }, { rootMargin: "300px" });
-    if (watch) watch.observe(box.current!); else load();
-    return () => { gone = true; watch?.disconnect(); };
-  }, [code, id]);
-  return <span ref={box} className={styles.picture}>
-    {/* eslint-disable-next-line @next/next/no-img-element -- a local blob */}
-    {url ? <img src={url} alt={alt} /> : url === null && <ImageOff size={20} strokeWidth={1.6} role="img" aria-label="Chưa tải được ảnh" />}
-  </span>;
 }

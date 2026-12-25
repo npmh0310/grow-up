@@ -11,7 +11,7 @@ export interface FriendView {
   friend: { name: string; done: boolean; habits: { title: string; done: boolean }[]; tasks: { done: number; total: number } } | null;
 }
 /** Shown on top of the page, one at a time. */
-export type Notice = { key: string; name: string } & ({ kind: "streak"; streak: number; levelUp: boolean } | { kind: "nudge"; text: string });
+export type Notice = { key: string; name: string } & ({ kind: "streak"; streak: number; levelUp: boolean; /** `name` is a group. */ group?: boolean } | { kind: "nudge"; text: string });
 export interface Friends {
   /** Last known answer by friend id; also there while offline. */
   views: Record<string, FriendView>;

@@ -256,6 +256,11 @@ a.navItem[aria-current="page"] svg {
     box-shadow: 0 10px 28px rgba(14, 100, 102, 0.14), 0 1px 3px rgba(21, 34, 36, 0.06);
   }
 }
+/* A chat fills the screen; its page has a back button. */
+@media (max-width: 767.98px) {
+  .frame:has([data-chat]) ~ .mobileNav { display: none; }
+  .frame:has([data-chat]) .main { padding-bottom: 0; }
+}
 .mobileItem {
   position: relative;
   display: grid;

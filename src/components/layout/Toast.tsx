@@ -14,7 +14,8 @@ const icon = <Image src="/brand/grow-up-apple-icon.png" alt="" width={38} height
 /** App-wide feedback, like a phone notification: drops in at the top, swipe up to close. The live region stays mounted so screen readers announce changes; `aria-live` also keeps it audible while a dialog hides the page. */
 export function Toast() {
   const { toast, undo, closeToast, saveFailed, sheet } = useOverlay();
-  const { friends, people } = useNet();
+  const { friends, people, crews } = useNet();
+  const news = friends.notice ? friends : crews, notice = news.notice;
   const { pick, input } = usePhotoPicker();
   // Only when someone would see it.
   const canShare = !!people.known?.me && Object.values(friends.views).some((view) => view.friend);
@@ -24,7 +25,7 @@ export function Toast() {
     {input}
     <div role="status" aria-live="polite" data-toast className={styles.wrap}>
       {/* Above the toast, so a tick keeps its undo. */}
-      {friends.notice && !sheet && <FriendNotice key={friends.notice.key} notice={friends.notice} onClose={friends.closeNotice} className={styles.toast} />}
+      {notice && !sheet && <FriendNotice key={notice.key} notice={notice} onClose={news.closeNotice} className={styles.toast} />}
       {toast && <div key={toast.message} className={styles.toast}
         onPointerDown={(event) => { from.current = event.clientY; }}
         onPointerMove={(event) => { if (from.current !== null && from.current - event.clientY > 16) { from.current = null; closeToast(); } }}
@@ -35,7 +36,7 @@ export function Toast() {
         {toast.share && canShare && <button type="button" className={styles.camera} onClick={() => pick(toast.share)} aria-label="Chụp khoe bạn bè" title="Chụp khoe bạn bè"><Camera size={20} strokeWidth={2} aria-hidden="true" /></button>}
       </div>}
       {/* Waits its turn, and never covers a form being filled in. */}
-      {newBuild && !toast && !friends.notice && !sheet && <div className={styles.toast}>
+      {newBuild && !toast && !notice && !sheet && <div className={styles.toast}>
         {icon}
         <p>Có bản mới</p>
         <button type="button" className={styles.reload} onClick={() => location.reload()}><RotateCw size={16} strokeWidth={2.2} aria-hidden="true" />Tải lại</button>

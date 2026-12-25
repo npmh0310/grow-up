@@ -12,6 +12,13 @@ export const loadImage = (src: string) => new Promise<HTMLImageElement | null>((
   image.src = src;
 });
 
+export async function toBase64(photo: Blob) {
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(text);
+}
+
 /** A JPEG small enough to send, or null when the file is not a readable picture. Redrawing also drops the place and time stored in it. */
 export async function shrinkPhoto(file: Blob, edge = LONG_EDGE, max = MAX_PHOTO_BYTES): Promise<Blob | null> {
   const url = URL.createObjectURL(file);

@@ -1,4 +1,5 @@
 import type { AppState } from "./model";
+import { CREWS_KEY } from "./crews";
 import { PEOPLE_KEY } from "./people";
 import { emptyState, lists, withoutSample, type ListKey } from "./seed";
 import { MAX_SYNC_LENGTH, parseState } from "./storage";
@@ -25,7 +26,7 @@ const ACCOUNT_KEY = "growup:account";
 /** The signed-in address, only to show it. */
 export function readAccount() { try { return localStorage.getItem(ACCOUNT_KEY); } catch { return null; } }
 export function writeAccount(email: string | null) {
-  try { if (email === null) { localStorage.removeItem(ACCOUNT_KEY); localStorage.removeItem(PEOPLE_KEY); } else localStorage.setItem(ACCOUNT_KEY, email); } catch { /* only not shown */ }
+  try { if (email === null) { localStorage.removeItem(ACCOUNT_KEY); localStorage.removeItem(PEOPLE_KEY); localStorage.removeItem(CREWS_KEY); } else localStorage.setItem(ACCOUNT_KEY, email); } catch { /* only not shown */ }
 }
 /** For when this device's data is gone: without this, everything missing here would be deleted on the other devices. */
 export function forgetBase() {
