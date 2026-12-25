@@ -1,7 +1,7 @@
 // Keeps the app opening without a network. Data is not here: it lives in localStorage and syncs through /api/sync.
 // Registered as /sw.js?v=<commit>, so each release fills its own cache and drops the older ones.
 const CACHE = `grow-up-${new URL(self.location.href).searchParams.get("v")}`;
-const PAGES = ["/", "/preview/today", "/preview/year", "/preview/life", "/preview/review", "/preview/recap", "/preview/friends"];
+const PAGES = ["/", "/hom-nay", "/nam-nay", "/100-dieu", "/nhin-lai-tuan", "/tong-ket", "/ban-be", "/ho-so"];
 const ART = ["grow-up-symbol.webp", "grow-up-apple-icon.png", "header-summit.webp", "nav-plus.webp", "ginger-run.webp", "ginger-step.webp", "mascot-cheer.webp", "mascot-goal.webp", "mascot-reach.webp", "mascot-rest.webp"].map((name) => `/brand/${name}`);
 const SLOW = 4000;
 
@@ -20,6 +20,8 @@ async function keepFile(cache, path) {
     const urls = [...(await response.text()).matchAll(/url\(["']?([^"')]+\.woff2[^"')]*)/g)].map((found) => new URL(found[1], new URL(path, self.location.origin)).pathname);
     await Promise.all(urls.map((url) => keepFile(cache, url)));
   }
+  // Parts fetched later, such as the forms, are only named inside the scripts.
+  if (path.endsWith(".js")) await Promise.all([...new Set((await response.text()).match(/static\/chunks\/[\w.~-]+\.(?:js|css)/g))].map((file) => keepFile(cache, `/_next/${file}`)));
 }
 /** A page together with every script and style it names. */
 async function keepPage(cache, path) {

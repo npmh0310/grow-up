@@ -59,7 +59,7 @@ export function RecapView() {
     return () => window.removeEventListener("keydown", onKey);
   }, [last]);
 
-  const close = <Link href="/preview/year" className={styles.close} aria-label="Đóng tổng kết"><X size={22} aria-hidden="true" /></Link>;
+  const close = <Link href="/nam-nay" className={styles.close} aria-label="Đóng tổng kết"><X size={22} aria-hidden="true" /></Link>;
   if (!stats.activeDays) return <main className={styles.story} data-tone="cream">
     <div className={styles.top}><h1>Năm {stats.year}</h1>{close}</div>
     <div className={styles.slide}><Illustration name="empty" size={150} /><h2 className={styles.title}>Chưa có gì để tổng kết</h2><p>Tick vài thói quen hay việc trong ngày, trang này sẽ tự đầy lên.</p></div>

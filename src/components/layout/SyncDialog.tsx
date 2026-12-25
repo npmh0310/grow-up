@@ -4,12 +4,13 @@ import { Copy, RefreshCw } from "lucide-react";
 import { useState, type FormEvent, type ReactElement } from "react";
 import { Button, Dialog, Input } from "@/components/ui";
 import { showSyncCode } from "@/lib/syncCode";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import styles from "./ProfileSheet.module.css";
 
 /** Links devices with one shared code instead of an account. */
 export function SyncDialog({ trigger, onOpenChange }: { trigger: ReactElement; onOpenChange?: (open: boolean) => void }) {
-  const { state, sync, notify, fail } = useStore();
+  const { state, notify, fail } = useStore();
+  const { sync } = useNet();
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"create" | "join" | "renew" | null>(null);

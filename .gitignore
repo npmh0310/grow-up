@@ -15,3 +15,7 @@ output/
 .claude/
 /*.png
 .vercel
+
+# screenshots and reports of UI checks, kept on disk only
+.impeccable/review/
+docs/screenshots/

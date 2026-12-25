@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { vietnamDate } from "@/lib/dates";
 import { LEVELS, NUDGES } from "@/lib/streak";
-import { parseSyncCode } from "@/lib/syncCode";
 import { dayProgress, isHabitDue, shiftDay, type AppState, type Day, type Friend } from "./model";
 
 /** What /api/friends answers. */
@@ -34,11 +33,6 @@ function keep(key: string, change: Kept | null) {
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* asked again next time */ }
 }
 const keyOf = ({ code, me }: Friend) => `${code}.${me}`;
-
-/** The code in a pasted invitation, link or bare code. */
-export const parseFriendInvite = (text: string) => parseSyncCode(text.match(/ban=([^\s&]+)/)?.[1] ?? text);
-/** After "#", so the code never reaches server logs. */
-export const friendLink = (code: string) => `${location.origin}/preview/friends#ban=${code}`;
 
 export const didSomething = (state: AppState, day: Day) => state.tasks.some((task) => task.doneAt === day) || state.habits.some((habit) => habit.log.includes(day));
 
@@ -84,6 +78,9 @@ export async function sendFriend(state: AppState, friend: Friend) {
   return (await call(friend, "PUT", friendRow(state, friend.name, vietnamDate(new Date())))).error ?? null;
 }
 
+/** Gives up a pair that never made it into the data. */
+export const leaveFriend = (friend: Friend) => call(friend, "DELETE");
+
 /** What `view` brings that was not announced yet. */
 function newsOf(friend: Friend, view: FriendView, today: Day): Notice[] {
   const key = keyOf(friend), { lit, poked } = read()[key] ?? {}, news: Notice[] = [];
@@ -115,7 +112,8 @@ export async function friendsOnce(state: AppState, all: boolean, take: (friend: 
     keep(keyOf(friend), changed || !known ? { row: raw, view } : { view });
     take(friend, view, newsOf(friend, view, today));
   }));
-  for (const key of known) {
+  // The sample may stand in for unreadable data, so it never ends a pair.
+  for (const key of state.sample ? [] : known) {
     if (state.friends.some((friend) => keyOf(friend) === key)) continue;
     const [code, me] = key.split(".");
     if ((await call({ code, me }, "DELETE")).status === 200) keep(key, null);

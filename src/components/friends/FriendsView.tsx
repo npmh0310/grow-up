@@ -2,29 +2,55 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Illustration } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { Flame } from "./Flame";
+import { FindFriends } from "./FindFriends";
 import { FriendAction } from "./FriendAction";
 import { InviteDialog } from "./InviteDialog";
 import { JoinFriend } from "./JoinFriend";
 import { lookOf } from "./look";
+import { News } from "./News";
 import styles from "./Friends.module.css";
 
-/** Everyone the user keeps a streak with. */
+/** What friends finished, and everyone the user keeps a streak with. Without a name to be found by there is only the second. */
 export function FriendsView() {
-  const { state, today, friends } = useStore();
+  const { state } = useStore();
+  const { people: { known } } = useNet();
+  const [tab, setTab] = useState<"news" | "people" | null>(() => location.hash ? "people" : null);
+  // Chosen once: a first follow must not take the page away. Someone waiting for an answer comes first.
+  if (!tab && known?.me) setTab(known.asks.length || !state.friends.length ? "people" : "news");
+  useEffect(() => {
+    const linked = () => { if (location.hash) setTab("people"); };
+    window.addEventListener("hashchange", linked);
+    return () => window.removeEventListener("hashchange", linked);
+  }, []);
+  const on = known?.me ? tab : "people";
   return <div>
-    <PageHeader title="Bạn bè" description="Mỗi người một việc, cùng giữ lửa" />
+    <PageHeader title="Bạn bè" description={!known?.me && "Mỗi người một việc, cùng giữ lửa"}>
+      {known?.me && <div className={styles.tabs} role="group" aria-label="Xem">
+        <button type="button" aria-pressed={on === "news"} onClick={() => setTab("news")}>Tin</button>
+        <button type="button" aria-pressed={on === "people"} onClick={() => setTab("people")}>Mọi người{known.asks.length > 0 && <i>{known.asks.length}<span className="visually-hidden"> người follow bạn</span></i>}</button>
+      </div>}
+    </PageHeader>
+    {on === "news" ? <News /> : <People />}
+  </div>;
+}
+
+function People() {
+  const { state, today } = useStore();
+  const { friends, people } = useNet();
+  return <div className={styles.page}><FindFriends />
     <section aria-labelledby="friends">
       <div className={rows.sectionHead}><h2 id="friends" className={rows.heading}>Giữ chuỗi cùng</h2><JoinFriend /></div>
       <ul role="list" className={styles.list}>{state.friends.map((friend) => {
-        const { name, days, level, waiting, line } = lookOf(state, friends.views[friend.id], today);
+        const { name, days, level, waiting, line } = lookOf(state, friends.views[friend.id], today, people.known?.asked.find((ask) => ask.code === friend.code));
         return <li key={friend.id}>
-          <Link href={`/preview/friends/${friend.id}`} className={rows.open}>
+          <Link href={`/ban-be/${friend.id}`} className={rows.open}>
             <Face name={name} size={44} />
             <span className={rows.rowText}><span className={styles.name}><span>{name}</span>{!waiting && <><Flame level={level} size={16} /><b data-level={level}>{days}<span className="visually-hidden"> ngày liền</span></b></>}</span><span className={rows.muted}>{line}</span></span>
           </Link>

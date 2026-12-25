@@ -1,21 +1,27 @@
 "use client";
 
-import { CircleAlert, RotateCw, Undo2, X } from "lucide-react";
+import { Camera, CircleAlert, RotateCw, Undo2, X } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
+import { usePhotoPicker } from "@/components/friends/usePhotoPicker";
 import { FriendNotice } from "@/components/friends/FriendNotice";
 import { useNewBuild } from "./useNewBuild";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useOverlay } from "@/store/StoreProvider";
 import styles from "./Toast.module.css";
 
 const icon = <Image src="/brand/grow-up-apple-icon.png" alt="" width={38} height={38} className={styles.icon} />;
 
 /** App-wide feedback, like a phone notification: drops in at the top, swipe up to close. The live region stays mounted so screen readers announce changes; `aria-live` also keeps it audible while a dialog hides the page. */
 export function Toast() {
-  const { toast, undo, closeToast, saveFailed, sheet, friends } = useStore();
+  const { toast, undo, closeToast, saveFailed, sheet } = useOverlay();
+  const { friends, people } = useNet();
+  const { pick, input } = usePhotoPicker();
+  // Only when someone would see it.
+  const canShare = !!people.known?.me && Object.values(friends.views).some((view) => view.friend);
   const [newBuild, later] = useNewBuild();
   const from = useRef<number | null>(null);
   return <>
+    {input}
     <div role="status" aria-live="polite" data-toast className={styles.wrap}>
       {/* Above the toast, so a tick keeps its undo. */}
       {friends.notice && !sheet && <FriendNotice key={friends.notice.key} notice={friends.notice} onClose={friends.closeNotice} className={styles.toast} />}
@@ -26,6 +32,7 @@ export function Toast() {
         {toast.error ? <span className={styles.error}><CircleAlert size={22} aria-hidden="true" /></span> : icon}
         <p>{toast.message}</p>
         {toast.undo && <button type="button" onClick={undo} aria-label="Hoàn tác" title="Hoàn tác"><Undo2 size={19} strokeWidth={2} aria-hidden="true" /></button>}
+        {toast.share && canShare && <button type="button" className={styles.camera} onClick={() => pick(toast.share)} aria-label="Chụp khoe bạn bè" title="Chụp khoe bạn bè"><Camera size={20} strokeWidth={2} aria-hidden="true" /></button>}
       </div>}
       {/* Waits its turn, and never covers a form being filled in. */}
       {newBuild && !toast && !friends.notice && !sheet && <div className={styles.toast}>

@@ -1,7 +1,5 @@
 export { AppShell } from "./AppShell";
 export type { AppShellProps } from "./AppShell";
-export { AuthLayout } from "./AuthLayout";
-export type { AuthLayoutProps } from "./AuthLayout";
 export { Breadcrumb } from "./Breadcrumb";
 export type { BreadcrumbItem } from "./Breadcrumb";
 export { HeaderProgress, PageHeader, WeekStepper, WeekStrip } from "./PageHeader";

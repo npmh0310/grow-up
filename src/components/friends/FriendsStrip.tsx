@@ -2,7 +2,7 @@
 
 import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { Flame } from "./Flame";
 import { InviteDialog } from "./InviteDialog";
@@ -11,14 +11,20 @@ import styles from "./Friends.module.css";
 
 /** Home: who the user keeps a streak with. One quiet line until there is someone. */
 export function FriendsStrip() {
-  const { state, today, friends } = useStore();
+  const { state, today } = useStore();
+  const { friends, people } = useNet();
+  const asks = people.known?.asks ?? [];
   const none = !state.friends.length;
   return <nav aria-label="Bạn bè"><ul role="list" className={styles.strip}>
+    {asks.length > 0 && <li><Link href="/ban-be" className={styles.person}>
+      <span className={styles.ring} data-level="1"><Face name={asks[0].name} size={48} /><span className={styles.badge} data-count>{asks.length}</span></span>
+      <b>{asks[0].name}</b><small>follow bạn</small>
+    </Link></li>}
     {state.friends.map((friend) => {
-      const { name, days, level, both, waiting } = lookOf(state, friends.views[friend.id], today);
-      return <li key={friend.id}><Link href={`/preview/friends/${friend.id}`} className={styles.person}>
+      const { name, days, level, both, waiting } = lookOf(state, friends.views[friend.id], today, people.known?.asked.find((ask) => ask.code === friend.code));
+      return <li key={friend.id}><Link href={`/ban-be/${friend.id}`} className={styles.person}>
         <span className={styles.ring} data-level={both ? level : undefined}><Face name={name} size={48} />{!waiting && <span className={styles.badge}><Flame level={level} size={15} /></span>}</span>
-        <b>{name}</b><small>{waiting ? "Đang chờ" : `${days} ngày`}</small>
+        <b>{name}</b><small>{waiting ? "Chờ follow" : `${days} ngày`}</small>
       </Link></li>;
     })}
     {/* The same place in the tree either way, so the open dialog outlives the first invitation. */}

@@ -1,13 +1,8 @@
-import { reply, sha, tooManyNew, withRow } from "@/lib/syncServer";
-import { parseSyncCode } from "@/lib/syncCode";
+import { bodyOf, memberOf, text } from "@/lib/input";
+import { reply, tooManyNew, withRow } from "@/lib/syncServer";
 
 const MAX_MATES = 12;
-const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
-const memberOf = (request: Request) => {
-  const me = parseSyncCode(request.headers.get("x-member") ?? "");
-  return me && sha(me);
-};
 
 /** What a friend needs to start the same goal; the reason stays private. */
 function parseGoal(value: unknown) {
@@ -34,7 +29,7 @@ export async function GET(request: Request) {
 /** Saves the sender's own row. The first one also creates the shared goal. */
 export async function PUT(request: Request) {
   const member = memberOf(request);
-  const body = await request.json().catch(() => null) as { goal?: unknown; name?: unknown; percent?: unknown; label?: unknown } | null;
+  const body = await bodyOf(request);
   const [name, label, goal, percent] = [text(body?.name, 30), text(body?.label, 40), parseGoal(body?.goal), body?.percent];
   if (!member || !name || !label || !goal || !Number.isInteger(percent) || (percent as number) < 0 || (percent as number) > 100) return reply({ error: "Dữ liệu không đúng dạng." }, 400);
   return withRow(request, async (sql, share) => {

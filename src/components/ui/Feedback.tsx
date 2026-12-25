@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import styles from "./Feedback.module.css";
 import { Illustration } from "./Illustration";
 
@@ -35,38 +35,6 @@ export function EmptyState({
       <Heading className={styles.emptyTitle}>{title}</Heading>
       {description && <p className={styles.emptyText}>{description}</p>}
       {action && <div className={styles.emptyAction}>{action}</div>}
-    </div>
-  );
-}
-
-export interface SkeletonProps {
-  /** Number of bars; the last one is shorter. */
-  lines?: number;
-  width?: CSSProperties["width"];
-  height?: CSSProperties["height"];
-  radius?: CSSProperties["borderRadius"];
-  /** Screen-reader text for the loading region. */
-  label?: string;
-  className?: string;
-}
-
-/** Placeholder that keeps the content's shape while loading. Announces `label` once via role=status. */
-export function Skeleton({ lines = 1, width, height, radius, label = "Đang tải…", className }: SkeletonProps) {
-  return (
-    <div role="status" className={[styles.skeletonGroup, className].filter(Boolean).join(" ")}>
-      <span className="visually-hidden">{label}</span>
-      {Array.from({ length: lines }, (_, index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          className={styles.skeleton}
-          style={{
-            width: lines > 1 && index === lines - 1 ? "60%" : width,
-            height,
-            borderRadius: radius,
-          }}
-        />
-      ))}
     </div>
   );
 }

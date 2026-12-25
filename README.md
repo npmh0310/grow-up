@@ -26,7 +26,7 @@ npm run migrate      # tạo/nâng cấp bảng theo db/*.sql cho cơ sở dữ 
 npm test             # Vitest + Testing Library (jsdom), file *.test.tsx trong src/
 ```
 
-Màn hình (thay cổng nếu chạy khác): http://localhost:3000/ (Trang chủ), `/preview/today` (Hôm nay), `/preview/year` và `/preview/year/[id]` (Năm nay, chi tiết mục tiêu), `/preview/life` (100 điều), `/preview/review` (Nhìn lại tuần), `/preview` (mục lục), `/preview/components` (thành phần giao diện), `/preview/auth/*` (bản dựng màn hình tài khoản).
+Màn hình (thay cổng nếu chạy khác): http://localhost:3000/ (Trang chủ), `/hom-nay`, `/nam-nay` và `/nam-nay/[id]`, `/100-dieu`, `/nhin-lai-tuan`, `/tong-ket`, `/ban-be`, `/ban-be/[id]` và `/ho-so`. Địa chỉ `/preview/...` cũ tự chuyển sang địa chỉ mới (`next.config.ts`).
 
 Dữ liệu nằm trong `src/store`: `model.ts` (kiểu và luật tính), `reducer.ts` (thay đổi), `storage.ts` (kiểm tra dữ liệu đọc vào), `StoreProvider.tsx` (đọc/ghi localStorage `growup:v1`, toast, hoàn tác, sheet). Chưa có đăng nhập hay backend. Lý do thiết kế: [docs/redesign-decisions.md](docs/redesign-decisions.md).
 

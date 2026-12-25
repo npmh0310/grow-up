@@ -1,13 +1,14 @@
 "use client";
 
-import { Plus, Send } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
-import { Button, Dialog, Input } from "@/components/ui";
-import dialog from "@/components/layout/ProfileSheet.module.css";
-import { newSyncCode, showSyncCode } from "@/lib/syncCode";
+import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { NameForm } from "@/components/invite/NameForm";
+import { SendInvite } from "@/components/invite/SendInvite";
+import { Button, Dialog } from "@/components/ui";
+import { newSyncCode } from "@/lib/syncCode";
 import type { Goal } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
-import { inviteLink, mateRow, readShared, sendRow, type Mate } from "@/store/together";
+import { mateRow, readShared, sendRow, type Mate } from "@/store/together";
 import styles from "./Goals.module.css";
 
 /** Friends on the same goal. Our own row comes from this device, so it is never behind. */
@@ -48,45 +49,19 @@ export function Together({ goal }: { goal: Goal }) {
 }
 
 function InviteDialog({ goal }: { goal: Goal }) {
-  const { state, act, notify, fail } = useStore();
-  const [name, setName] = useState(() => state.goals.find((entry) => entry.together)?.together?.name ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { state, act } = useStore();
   const { together } = goal;
-
-  const start = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!name.trim()) { setError("Nhập tên của bạn trước nhé."); return fail("Nhập tên của bạn trước nhé."); }
-    const shared = { ...goal, together: { code: newSyncCode(), me: newSyncCode(), name: name.trim() } };
-    setBusy(true);
-    const problem = await sendRow(state, shared);
-    setBusy(false);
-    if (problem) return fail(problem);
-    act({ type: "put", list: "goals", item: shared });
-  };
-  const send = async () => {
-    const text = `Cùng làm “${goal.title}” với mình trên Grow Up nhé.`;
-    const url = inviteLink(together!.code);
-    try {
-      if (navigator.share) await navigator.share({ text, url });
-      else { await navigator.clipboard.writeText(`${text} ${url}`); notify("Đã chép lời mời, bạn dán vào tin nhắn nhé."); }
-    } catch (problem) {
-      if ((problem as Error).name !== "AbortError") fail("Máy không cho gửi, bạn chọn mã rồi chép tay nhé.");
-    }
-  };
-
   return <Dialog title="Cùng làm với bạn bè" description="Bạn bè chỉ thấy tên bạn và tiến độ mục tiêu này."
     trigger={<Button size="sm" variant="ghost" className={styles.invite}><Plus size={16} aria-hidden="true" />Mời bạn</Button>}>
     {together
-      ? <div className={dialog.sync}>
-          <Button onClick={() => void send()}><Send size={18} aria-hidden="true" />Gửi lời mời</Button>
-          <p className={dialog.code}>{showSyncCode(together.code)}</p>
-          <p className={dialog.note}>Bạn bè mở liên kết, hoặc vào Năm nay → Nhập lời mời rồi dán vào. Ai có mã đều vào được, tối đa 12 người.</p>
+      ? <SendInvite kind="moi" code={together.code} text={`Cùng làm “${goal.title}” với mình trên Grow Up nhé.`} note="Bạn bè mở liên kết, hoặc vào Năm nay → Nhập lời mời rồi dán vào. Ai có mã đều vào được, tối đa 12 người.">
           <Button variant="ghost" onClick={() => act({ type: "put", list: "goals", item: { ...goal, together: undefined } }, { message: "Đã rời nhóm. Mục tiêu vẫn còn.", undo: true })}>Rời nhóm</Button>
-        </div>
-      : <form noValidate className={dialog.sync} onSubmit={(event) => void start(event)}>
-          <Input label="Tên bạn bè sẽ thấy" value={name} error={error} maxLength={30} autoComplete="nickname" onChange={(event) => { setName(event.target.value); setError(null); }} />
-          <Button type="submit" loading={busy}>Tạo lời mời</Button>
-        </form>}
+        </SendInvite>
+      : <NameForm label="Tạo lời mời" send={async (name) => {
+          const shared = { ...goal, together: { code: newSyncCode(), me: newSyncCode(), name } };
+          const problem = await sendRow(state, shared);
+          if (!problem) act({ type: "put", list: "goals", item: shared });
+          return problem;
+        }} />}
   </Dialog>;
 }

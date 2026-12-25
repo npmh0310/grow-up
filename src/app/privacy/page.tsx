@@ -27,6 +27,8 @@ export default function Page() {
     <ul>
       <li><b>Mục tiêu làm cùng bạn bè:</b> người có lời mời thấy tên bạn đặt, mục tiêu và tiến độ của bạn.</li>
       <li><b>Giữ chuỗi cùng bạn:</b> người bạn đã kết nối thấy tên bạn đặt, tên các thói quen hôm nay, thói quen nào đã xong, số việc và số việc đã xong. Tên việc không được gửi đi. Máy chủ cũng lưu ngày nào hai người cùng xong và những lần hối nhau.</li>
+      <li><b>Hồ sơ và tìm bạn:</b> chỉ có khi bạn tạo tên riêng. Máy chủ lưu tên riêng, tên bạn đặt, người bạn đang follow mà chưa follow lại và người bạn đã chặn. Ai đã đăng nhập, có tên riêng và gõ đúng tên riêng của bạn thì thấy tên bạn, trừ khi bạn tắt tìm kiếm hoặc đã chặn họ. Người bạn follow sẽ thấy tên và tên riêng của bạn.</li>
+      <li><b>Tin và ảnh khoe bạn bè:</b> chỉ có khi bạn bấm đăng. Máy chủ lưu ảnh, tên việc và dòng bạn viết, chỉ người follow qua lại với bạn xem được. Khi chuỗi lên màu lửa mới, họ cũng thấy tên bạn và số ngày. Tin ẩn sau 30 ngày, bạn xóa ảnh lúc nào cũng được.</li>
       <li><b>Góp ý:</b> lưu nội dung bạn gửi, trang đang mở và loại trình duyệt.</li>
       <li><b>Gợi ý việc bằng AI:</b> khi tính năng này được bật và bạn bấm dùng, tên và lý do của mục tiêu đó được gửi cho Anthropic để tạo gợi ý.</li>
       <li><b>Chống lạm dụng:</b> địa chỉ mạng được băm và lưu tạm để giới hạn số lần gọi.</li>
@@ -38,9 +40,9 @@ export default function Page() {
     <h2>Lưu bao lâu và xóa thế nào</h2>
     <ul>
       <li>Dữ liệu đồng bộ và tài khoản được giữ đến khi bạn xóa.</li>
-      <li>Để xóa, vào <b>Cá nhân → Xóa tài khoản</b>. Nếu chỉ dùng mã đồng bộ thì mục này tên là <b>Xóa dữ liệu trên máy chủ</b>. Tài khoản, nội dung, ảnh và số bước trên máy chủ bị xóa ngay và không lấy lại được. Dữ liệu trên máy bạn vẫn còn; muốn xóa cả phần đó thì chọn <b>Xóa hết, bắt đầu lại</b>.</li>
+      <li>Để xóa, vào <b>Cá nhân → Xóa tài khoản</b>. Nếu chỉ dùng mã đồng bộ thì mục này tên là <b>Xóa dữ liệu trên máy chủ</b>. Tài khoản, hồ sơ, bạn bè và chuỗi, tin đã đăng, nội dung, ảnh và số bước trên máy chủ bị xóa và không lấy lại được. Máy chủ chỉ giữ một mã băm cho mỗi chuỗi bạn đã rời, để máy khác không tự nối lại. Dữ liệu trên máy bạn vẫn còn; muốn xóa cả phần đó thì chọn <b>Xóa hết, bắt đầu lại</b>.</li>
       <li>Mục tiêu làm cùng bạn bè được xóa riêng: rời hoặc xóa mục tiêu đó trong ứng dụng.</li>
-      <li>Chuỗi giữ cùng bạn cũng được xóa riêng: mở người bạn đó rồi chọn <b>Hủy kết bạn</b>. Phần của bạn bị xóa trên máy chủ và chuỗi kết thúc.</li>
+      <li>Muốn xóa riêng một chuỗi: mở người bạn đó rồi chọn <b>Bỏ follow</b>. Phần của bạn bị xóa trên máy chủ và chuỗi kết thúc.</li>
       <li>Vercel và Neon có thể giữ nhật ký kỹ thuật và bản sao lưu thêm một thời gian theo quy định của họ.</li>
       <li>Bạn cũng có thể gỡ quyền của Grow Up trong phần bảo mật của tài khoản Google.</li>
     </ul>

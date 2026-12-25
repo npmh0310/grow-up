@@ -32,8 +32,8 @@ describe("HomeView", () => {
     const days = within(screen.getByRole("navigation", { name: "Các ngày trong tuần" })).getAllByRole("link");
     expect(days).toHaveLength(7);
     expect(days[2]).toHaveAttribute("aria-current", "date");
-    expect(days[2]).toHaveAttribute("href", "/preview/today");
-    expect(days[3]).toHaveAttribute("href", "/preview/today?day=2026-12-24");
+    expect(days[2]).toHaveAttribute("href", "/hom-nay");
+    expect(days[3]).toHaveAttribute("href", "/hom-nay?day=2026-12-24");
     expect(screen.getByText(/dữ liệu mẫu/)).toBeInTheDocument();
     // Habits and tasks of the lists below, counted together.
     expect(screen.getByText("/7 xong")).toHaveTextContent("0/7 xong");
@@ -87,7 +87,7 @@ describe("HomeView", () => {
     renderHome(state);
     const links = within(screen.getByRole("heading", { name: "Năm nay" }).closest("section")!).getAllByRole("listitem").map((item) => within(item).getByRole("link"));
     expect(links).toHaveLength(3);
-    expect(links[0]).toHaveAttribute("href", "/preview/year/g-read");
+    expect(links[0]).toHaveAttribute("href", "/nam-nay/g-read");
     expect(screen.queryByText("100 điều")).not.toBeInTheDocument();
   });
 });

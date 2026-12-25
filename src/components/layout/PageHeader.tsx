@@ -52,7 +52,7 @@ export function WeekStrip({ day, today, onPick }: { day: Day; today: Day; onPick
       };
       return <li key={entry}>{onPick
         ? <button type="button" {...shared} aria-pressed={entry === day} onClick={() => onPick(entry)} />
-        : <Link {...shared} href={entry === today ? "/preview/today" : `/preview/today?day=${entry}`} />}</li>;
+        : <Link {...shared} href={entry === today ? "/hom-nay" : `/hom-nay?day=${entry}`} />}</li>;
     })}
   </ol>;
 }

@@ -54,7 +54,7 @@ export function HomeHero({ quote }: { quote: ReactNode }) {
       <HeaderProgress percent={total ? done / total * 100 : 0} steps={total}>{!ready ? " " : total ? <><b>{done}</b>/{total} xong</> : "Hôm nay còn trống"}</HeaderProgress>
     </PageHeader>
     <div className={styles.energy}>{quote}</div>
-    {review && <Link href="/preview/review" className={styles.review} onClick={() => act({ type: "quiet", today })}>
+    {review && <Link href="/nhin-lai-tuan" className={styles.review} onClick={() => act({ type: "quiet", today })}>
       <ItemIcon icon="🗓️" size={17} />Nhìn lại tuần {formatDay(review)} đến {formatDay(shiftDay(review, 6))}<ChevronRight size={16} aria-hidden="true" />
     </Link>}
   </>;
@@ -68,7 +68,7 @@ const MAX_ROWS = 8;
 const shorten = <T,>(list: T[], isDone: (item: T) => boolean) =>
   list.length > MAX_ROWS ? [...list].sort((a, b) => Number(isDone(a)) - Number(isDone(b))).slice(0, MAX_ROWS) : list;
 
-const more = (what: string, total: number) => total > MAX_ROWS && <Link href="/preview/today" className={rows.more} aria-label={`Xem tất cả ${what}`}>Xem tất cả</Link>;
+const more = (what: string, total: number) => total > MAX_ROWS && <Link href="/hom-nay" className={rows.more} aria-label={`Xem tất cả ${what}`}>Xem tất cả</Link>;
 
 /** A ticked row keeps its position. */
 function Habits() {
@@ -104,7 +104,7 @@ export function HomeView() {
       </div>
 
       <div className={styles.column}>
-        <Section id="home-goals" title="Năm nay" more={active.length > goals.length && <Link href="/preview/year" className={rows.more}>Xem tất cả</Link>}>
+        <Section id="home-goals" title="Năm nay" more={active.length > goals.length && <Link href="/nam-nay" className={rows.more}>Xem tất cả</Link>}>
           <ul role="list">{goals.map((goal) => <GoalPill key={goal.id} goal={goal} />)}</ul>
           {goals.length === 0 && <div className={rows.empty}><p className={rows.muted}>Chưa có mục tiêu nào đang làm.</p><Button size="sm" variant="secondary" onClick={() => openSheet({ kind: "add", tab: "goal" })}>+ Mục tiêu</Button></div>}
         </Section>
@@ -114,7 +114,7 @@ export function HomeView() {
             <h2 id="home-life" className={rows.heading}>100 điều</h2>
             <span className={rows.count}>Đã làm {lived}/{lifeGoal(state)}</span>
           </div>
-          <Link href="/preview/life" className={styles.wish}>
+          <Link href="/100-dieu" className={styles.wish}>
             <span className={rows.rowText}><span className={rows.rowTitle}>{wish?.title ?? "Viết thêm một điều"}</span><span className={rows.muted}>{wish ? "Bạn còn muốn làm" : "Đã làm hết những điều đã viết"}</span></span>
             <ChevronRight size={18} aria-hidden="true" />
           </Link>

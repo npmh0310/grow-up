@@ -17,6 +17,6 @@ export function DayTasks({ day, max = Infinity }: { day: Day; max?: number }) {
     {tasks.length === 0
       ? <div className={styles.empty}><p className={styles.muted}>{past ? "Ngày này không ghi việc nào xong." : "Chưa có việc nào."}</p></div>
       : <ul role="list" aria-labelledby="day-tasks">{tasks.slice(0, max).map((task) => <TaskRow key={task.id} task={task} planOnly={day > today} />)}</ul>}
-    {tasks.length > max && <Link href="/preview/today" className={styles.more} aria-label="Xem tất cả việc">Xem tất cả</Link>}
+    {tasks.length > max && <Link href="/hom-nay" className={styles.more} aria-label="Xem tất cả việc">Xem tất cả</Link>}
   </Section>;
 }

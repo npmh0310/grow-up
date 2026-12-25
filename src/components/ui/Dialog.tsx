@@ -32,10 +32,6 @@ export interface DialogProps extends BaseProps {
   size?: "md" | "wide";
 }
 
-export interface SheetProps extends BaseProps {
-  side?: "left" | "right" | "bottom";
-}
-
 function Surface({
   open,
   onOpenChange,
@@ -130,11 +126,6 @@ function Surface({
 /** Modal dialog: focus trapped inside, background inert, Escape closes when `dismissible`. Phone: bottom sheet. */
 export function Dialog({ size = "md", ...props }: DialogProps) {
   return <Surface {...props} swipe contentClassName={[styles.dialog, size === "wide" && styles.wide].filter(Boolean).join(" ")} />;
-}
-
-/** Edge-anchored modal panel (drawer). Same focus rules as Dialog. */
-export function Sheet({ side = "right", ...props }: SheetProps) {
-  return <Surface {...props} contentClassName={[styles.sheet, styles[side]].join(" ")} />;
 }
 
 /** Wrap any button with this to close the surrounding Dialog/Sheet: <DialogClose asChild><Button/></DialogClose>. */

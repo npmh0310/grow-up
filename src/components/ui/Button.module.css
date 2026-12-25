@@ -7,7 +7,7 @@
   min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: 999px;
   font-size: var(--text-md);
   font-weight: 700;
   line-height: 1.2;
@@ -27,10 +27,8 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Edged buttons sink onto their edge when pressed. */
 .button:active:not(:disabled, [aria-disabled="true"]) {
-  transform: translateY(calc(var(--edge) - 1px));
-  box-shadow: 0 1px 0 var(--btn-edge, transparent);
+  transform: scale(.96);
 }
 
 .button:disabled,
@@ -38,10 +36,17 @@
   cursor: not-allowed;
 }
 
+/* 34px to see, 44px to touch. */
 .small {
-  min-height: 38px;
-  padding: 0 var(--space-3);
+  min-height: 34px;
+  padding: 0 14px;
+  gap: 6px;
   font-size: var(--text-sm);
+}
+.small::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
 }
 
 .fullWidth {
@@ -49,24 +54,26 @@
 }
 
 .primary {
-  --btn-edge: var(--color-accent-edge);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  box-shadow: 0 var(--edge) 0 var(--btn-edge);
 }
 .primary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-accent-hover);
 }
 
 .secondary {
-  --btn-edge: var(--color-edge);
   background: var(--color-surface);
-  border: 1px solid var(--btn-edge);
+  border-color: var(--color-border-strong);
   color: var(--color-text);
-  box-shadow: 0 var(--edge) 0 var(--btn-edge);
 }
 .secondary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-surface-muted);
+}
+
+/* Tinted: a small action beside a name. */
+.soft {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .ghost {
@@ -78,18 +85,14 @@
 }
 
 .danger {
-  --btn-edge: var(--color-danger-edge);
   background: var(--color-danger);
   color: var(--color-on-accent);
-  box-shadow: 0 var(--edge) 0 var(--btn-edge);
 }
 
 /* Highlight: orange call-to-action, used on dark hero cards. */
 .highlight {
-  --btn-edge: var(--color-highlight-edge);
   background: var(--color-highlight);
   color: var(--color-on-highlight);
-  box-shadow: 0 var(--edge) 0 var(--btn-edge);
 }
 .highlight:hover:not(:disabled, [aria-disabled="true"]) {
   background: #ffa733;
@@ -132,8 +135,11 @@
   padding: 0;
 }
 .icon.small {
-  width: 38px;
-  min-width: 38px;
+  width: 34px;
+  min-width: 34px;
+}
+.icon.small::after {
+  inset: -5px;
 }
 
 .icon svg {
@@ -154,7 +160,3 @@
   text-decoration-thickness: 2px;
 }
 
-@media (max-width: 767.98px) {
-  .small { min-height: 44px; }
-  .icon.small { width: 44px; min-width: 44px; }
-}

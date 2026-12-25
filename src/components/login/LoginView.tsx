@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import { markWelcomed } from "./FirstVisit";
 import styles from "./LoginView.module.css";
 
 /** `result` is what Google's return trip ended with. */
 export function LoginView({ result }: { result?: string }) {
-  const { sync, notify, fail } = useStore();
+  const { notify, fail } = useStore();
+  const { sync } = useNet();
   const router = useRouter();
   const [busy, setBusy] = useState(result === "xong");
   const started = useRef(false);

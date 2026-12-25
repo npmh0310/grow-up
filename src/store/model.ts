@@ -223,6 +223,10 @@ export function dayProgress(state: AppState, today: Day) {
     habits: { total: habits.length, done: habits.filter((habit) => habit.log.includes(today)).length },
   };
 }
+/** Titles of what was finished on a day. */
+export const doneOn = (state: AppState, day: Day) => [...new Set([
+  ...state.habits.filter((habit) => habit.log.includes(day)), ...[...state.tasks, ...state.milestones, ...state.life].filter((item) => item.doneAt === day),
+].map((item) => item.title))];
 export const weekActivity = (state: AppState, day: Day) => weekOf(day).map((date) => ({
   day: date,
   tasks: state.tasks.filter((task) => task.doneAt === date).length,

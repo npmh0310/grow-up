@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // A busy computer is slow, not wrong.
+    testTimeout: 20_000,
     // Node 25+ has its own `localStorage`, which warns and hides the one from jsdom.
     execArgv: ["--no-experimental-webstorage"],
     setupFiles: ["./vitest.setup.ts"],

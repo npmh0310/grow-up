@@ -74,7 +74,7 @@ export function TaskForm({ task, goalId: presetGoal, milestoneId: presetMileston
     {task && <Textarea label="Ghi chú" rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} />}
     <Button type="submit" fullWidth>{task ? "Lưu" : "Thêm"}</Button>
     {task && <div className={styles.row}>
-      <Button variant="secondary" onClick={() => { act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true }); closeSheet(); }}>
+      <Button variant="secondary" onClick={() => { act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true, share: !task.doneAt && task.title }); closeSheet(); }}>
         {task.doneAt ? <><Undo2 size={16} aria-hidden="true" />Mở lại</> : <><Check size={16} aria-hidden="true" />Đánh dấu xong</>}
       </Button>
       <Button variant="ghost" className={styles.danger} onClick={() => { act({ type: "remove", list: "tasks", id: task.id }, { message: `Đã xóa “${task.title}”.`, undo: true }); closeSheet(); }}>

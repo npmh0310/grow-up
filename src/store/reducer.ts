@@ -1,4 +1,5 @@
-import { focusCount, isHabitDue, MAX_FOCUS, type AppState, type Day } from "./model";
+import { focusCount, isHabitDue, MAX_FOCUS, type AppState, type Day, type Friend } from "./model";
+import { withoutSample } from "./seed";
 
 type Lists = Pick<AppState, "goals" | "milestones" | "metricLogs" | "tasks" | "habits" | "life" | "reviews" | "lines" | "letters" | "friends">;
 export type ListName = keyof Lists;
@@ -6,6 +7,9 @@ type Put = { [K in ListName]: { type: "put"; list: K; item: Lists[K][number] } }
 
 export type Action =
   | { type: "load"; state: AppState }
+  /** Drops the sample too: its habits must never reach a friend. */
+  | { type: "befriend"; friend: Friend }
+  | { type: "clearFriends" }
   /** Adds the item, or replaces the one with the same id in place. */
   | Put
   /** Removes the item and unlinks what pointed at it (docs/data-and-rules.md §6). */
@@ -31,6 +35,12 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, birth: action.birth, lifeYears: action.lifeYears };
     case "load":
       return action.state;
+    case "befriend": {
+      const own = withoutSample(state);
+      return { ...own, friends: [...own.friends, action.friend] };
+    }
+    case "clearFriends":
+      return { ...state, friends: [] };
     case "put": {
       const list = state[action.list] as { id: string }[];
       const next = list.some((entry) => entry.id === action.item.id) ? edit(list, action.item.id, () => action.item) : [...list, action.item];

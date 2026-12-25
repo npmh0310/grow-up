@@ -5,12 +5,13 @@ import { useState, type ReactElement } from "react";
 import { Button, Dialog } from "@/components/ui";
 import { readHealth, type HealthInfo } from "@/store/health";
 import { formatDay, formatNumber } from "@/store/model";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import styles from "./ProfileSheet.module.css";
 
 /** How to let an iPhone Shortcut send the day's steps here. */
 export function HealthDialog({ trigger }: { trigger: ReactElement }) {
-  const { sync, notify, fail } = useStore();
+  const { notify, fail } = useStore();
+  const { sync } = useNet();
   const [info, setInfo] = useState<HealthInfo | null>(null);
 
   const load = async (open: boolean) => {

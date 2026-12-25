@@ -26,19 +26,20 @@ it("keeps pages with their files, prefers the network, and answers from the kept
   const sw = worker((path) => {
     if (!up) throw new TypeError("offline");
     if (path.endsWith(".css")) return new Response("src:url(../media/f.woff2)");
+    if (path.endsWith("a.js")) return new Response('load(["static/chunks/forms.js","static/chunks/a.js"])');
     return new Response(path.includes(".") ? path : `<script src="/_next/static/chunks/a.js"></script><link href="/_next/static/css/b.css">${release}`);
   });
   await sw.fire("install");
   await sw.fire("activate");
   expect([...sw.stores.keys()]).toEqual(["grow-up-new"]);
-  expect([...sw.stores.get("grow-up-new")!.keys()]).toEqual(expect.arrayContaining(["/", "/preview/life", "/_next/static/chunks/a.js", "/_next/static/css/b.css", "/_next/static/media/f.woff2"]));
-  await sw.fire("message", { data: ["/preview/year/g1"] });
+  expect([...sw.stores.get("grow-up-new")!.keys()]).toEqual(expect.arrayContaining(["/", "/100-dieu", "/_next/static/chunks/a.js", "/_next/static/chunks/forms.js", "/_next/static/css/b.css", "/_next/static/media/f.woff2"]));
+  await sw.fire("message", { data: ["/nam-nay/g1"] });
 
   release = "hai";
   expect(await (await sw.visit("/"))!.text()).toContain("hai");
   up = false;
   expect(await (await sw.visit("/"))!.text()).toContain("hai");
-  expect(await (await sw.visit("/preview/year/g1"))!.text()).toContain("một");
+  expect(await (await sw.visit("/nam-nay/g1"))!.text()).toContain("một");
   expect(await (await sw.visit("/_next/image?url=%2Fbrand%2Fnav-plus.webp&w=64", "no-cors"))!.text()).toBe("/brand/nav-plus.webp");
   expect(await sw.visit("/api/sync", "cors")).toBeUndefined();
 });

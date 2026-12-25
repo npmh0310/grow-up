@@ -1,4 +1,6 @@
+import { bodyOf } from "@/lib/input";
 import { cookieOf, googleReady, lock, unlock, unseal, WHO, type Who } from "@/lib/googleLogin";
+import { leave } from "@/lib/leave";
 import { parseSyncCode } from "@/lib/syncCode";
 import { reply, sha, withDb, withRow } from "@/lib/syncServer";
 
@@ -6,7 +8,7 @@ import { reply, sha, withDb, withRow } from "@/lib/syncServer";
 export async function POST(request: Request) {
   const who = googleReady() ? unseal<Who>("who", cookieOf(request, WHO)) : null;
   if (!who) return reply({ error: "Phiên đăng nhập đã hết, bạn đăng nhập lại nhé." }, 401);
-  const offered = parseSyncCode(String((await request.json().catch(() => null))?.code ?? ""));
+  const offered = parseSyncCode(String((await bodyOf(request))?.code ?? ""));
   if (!offered) return reply({ error: "Mã không đúng." }, 400);
   const id = sha(`google:${who.sub}`);
   return withDb(request, async (sql) => {
@@ -19,7 +21,10 @@ export async function POST(request: Request) {
 /** Removes everything kept under the request's code, and the account it belongs to: all of it or, on an error, nothing. */
 export async function DELETE(request: Request) {
   return withRow(request, async (sql, id) => {
+    const sides = await sql`select pair, member from friend_mate where account in (select id from account where owner = ${id})`;
     await sql.transaction([
+      ...leave(sql, sides.map((side) => side.pair), sides.map((side) => side.member)),
+      // The profile, invitations and blocks go with it.
       sql`delete from account where owner = ${id}`,
       // The data first: photos and steps are only accepted while it exists.
       sql`delete from sync_state where id = ${id}`,

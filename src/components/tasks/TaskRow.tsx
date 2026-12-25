@@ -24,6 +24,6 @@ export function TaskRow({ task, hideGoal, showDay, planOnly }: { task: Task; hid
       <Plus size={14} strokeWidth={2.6} aria-hidden="true" />Hôm nay
     </button>}
     <Tick title={task.title} done={!!task.doneAt} important={task.focus} disabled={planOnly}
-      onClick={() => act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true })} />
+      onClick={() => act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true, share: !task.doneAt && task.title })} />
   </li>;
 }

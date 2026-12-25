@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { parseInvite } from "./invite";
 import { newSyncCode } from "@/lib/syncCode";
-import { friendRow, friendsOnce, parseFriendInvite, type FriendView, type Notice } from "./friends";
+import { friendRow, friendsOnce, type FriendView, type Notice } from "./friends";
 import type { AppState } from "./model";
-import { emptyState } from "./seed";
+import { emptyState, sampleState } from "./seed";
 import { parseState } from "./storage";
 import { mergeStates } from "./sync";
 
@@ -36,6 +37,11 @@ it("sends once per change, and asks only when told to", async () => {
   await run(state()); await run(state()); await run(state(), true); await run(state(true));
   expect(calls).toEqual(["send", "ask", "send"]);
 });
+it("leaves nobody while the sample stands in for unreadable data", async () => {
+  await run(state());
+  await run(sampleState(today), true);
+  expect(calls).toEqual(["send"]);
+});
 it("sends again when the server lost this side, and leaves removed friends even after being offline", async () => {
   await run(state());
   now = null; await run(state(), true);
@@ -58,9 +64,9 @@ it("announces a kept day, a new colour and a nudge once each", async () => {
   expect(await run(state(true), true)).toMatchObject([{ kind: "nudge" }]);
 });
 it("reads an invitation from a link or a bare code", () => {
-  expect(parseFriendInvite(`Cùng mình giữ chuỗi nhé. https://a.b/preview/friends#ban=${friend.code}`)).toBe(friend.code);
-  expect(parseFriendInvite(friend.code.toLowerCase())).toBe(friend.code);
-  expect(parseFriendInvite("chào")).toBeNull();
+  expect(parseInvite("ban", `Cùng mình giữ chuỗi nhé. https://a.b/ban-be#ban=${friend.code}`)).toBe(friend.code);
+  expect(parseInvite("ban", friend.code.toLowerCase())).toBe(friend.code);
+  expect(parseInvite("ban", "chào")).toBeNull();
 });
 it("data saved before friends existed still opens, and syncing keeps friends added on either device", () => {
   const old: Partial<AppState> = emptyState(); delete old.friends;

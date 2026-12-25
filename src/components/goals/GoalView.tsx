@@ -26,7 +26,7 @@ export function GoalView({ id }: { id: string }) {
   const goal = state.goals.find((entry) => entry.id === id);
   if (!goal) return <div>
     <PageHeader title="Không tìm thấy mục tiêu này" description="Có thể nó đã bị xóa hoặc đường dẫn bị sai." />
-    <TextLink href="/preview/year">Về Năm nay</TextLink>
+    <TextLink href="/nam-nay">Về Năm nay</TextLink>
   </div>;
   return <>
     <GoalHead goal={goal} />
@@ -49,11 +49,11 @@ function GoalHead({ goal }: { goal: Goal }) {
   const router = useRouter();
   const progress = goalProgress(state, goal);
   const isPriority = priorityGoal(state)?.id === goal.id;
-  const setStatus = (status: Goal["status"], message: string) => act({ type: "put", list: "goals", item: { ...goal, status } }, { message, undo: true });
+  const setStatus = (status: Goal["status"], message: string, share?: string) => act({ type: "put", list: "goals", item: { ...goal, status } }, { message, undo: true, share });
 
   const life = SHOW_LINKS ? state.life.find((entry) => entry.id === goal.lifeId) : undefined;
   const finish = () => {
-    setStatus("done", "Chúc mừng, đã xong mục tiêu!");
+    setStatus("done", "Chúc mừng, đã xong mục tiêu!", goal.title);
     if (life && !life.doneAt) openSheet({ kind: "lifeAsk", id: life.id });
   };
 
@@ -69,7 +69,7 @@ function GoalHead({ goal }: { goal: Goal }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={<Trash2 />} tone="danger" hint={SHOW_LINKS ? "Việc và thói quen vẫn được giữ" : undefined} onSelect={() => {
           act({ type: "remove", list: "goals", id: goal.id }, { message: `Đã xóa “${goal.title}”.${SHOW_LINKS ? " Việc và thói quen vẫn còn." : ""}`, undo: true });
-          router.push("/preview/year");
+          router.push("/nam-nay");
         }}>Xóa mục tiêu</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>;
@@ -86,7 +86,7 @@ function GoalHead({ goal }: { goal: Goal }) {
               <Star size={16} aria-hidden="true" />Đánh dấu quan trọng
             </button>}
         {goal.status !== "active" && <span className={styles.muted}>{goal.status === "paused" ? "Đang tạm dừng" : "Đã xong"} · Năm {goal.year}</span>}
-        {life && <span className={styles.muted}>Từ <TextLink href="/preview/life">100 điều</TextLink>: {life.title}</span>}
+        {life && <span className={styles.muted}>Từ <TextLink href="/100-dieu">100 điều</TextLink>: {life.title}</span>}
       </div>
       <div className={styles.progress}>
         {goal.metric
@@ -142,7 +142,7 @@ function Stage({ goal, milestone, current, first, last }: { goal: Goal; mileston
   const done = !!milestone.doneAt;
   return <li className={styles.stage} data-current={current || undefined} data-done={done || undefined}>
     <button type="button" className={styles.tick} aria-pressed={done} aria-label={`Xong chặng: ${milestone.title}`}
-      onClick={() => act({ type: "toggleMilestone", id: milestone.id, today }, { message: done ? "Đã mở lại chặng." : "Xong một chặng!", undo: true })}>
+      onClick={() => act({ type: "toggleMilestone", id: milestone.id, today }, { message: done ? "Đã mở lại chặng." : "Xong một chặng!", undo: true, share: !done && milestone.title })}>
       <span>{done && <Check size={14} strokeWidth={3} aria-hidden="true" />}</span>
     </button>
     {renaming

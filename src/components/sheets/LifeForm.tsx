@@ -16,7 +16,7 @@ export function LifeAsk({ item }: { item: LifeItem }) {
   const [memory, setMemory] = useState(item.memory ?? "");
   return <form noValidate className={styles.form} onSubmit={(event) => {
     event.preventDefault();
-    act({ type: "put", list: "life", item: { ...item, doneAt: today, memory: memory.trim() || undefined } }, { message: "Tuyệt! Thêm một điều đã làm.", undo: true });
+    act({ type: "put", list: "life", item: { ...item, doneAt: today, memory: memory.trim() || undefined } }, { message: "Tuyệt! Thêm một điều đã làm.", undo: true, share: item.title });
     closeSheet();
   }}>
     <p>Mục tiêu đã xong. Còn điều này trong 100 điều, bạn đã làm được chưa?</p>
@@ -83,7 +83,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
   const markDone = () => {
     const next = edited();
     if (!next) return;
-    act({ type: "put", list: "life", item: { ...next, doneAt: today } }, { message: "Tuyệt! Thêm một điều đã làm.", undo: true });
+    act({ type: "put", list: "life", item: { ...next, doneAt: today } }, { message: "Tuyệt! Thêm một điều đã làm.", undo: true, share: next.title });
     closeSheet();
   };
 
@@ -100,7 +100,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
     {SHOW_LINKS && goals.length > 0 && <section className={styles.group} aria-label="Mục tiêu đã nối">
       <p className={styles.muted}>Mục tiêu đã nối</p>
       <ul role="list" className={lifeStyles.goals}>
-        {goals.map((goal) => <li key={goal.id}><TextLink href={`/preview/year/${goal.id}`} onClick={closeSheet}>{goal.title}{goal.status === "done" ? " (đã xong)" : ""}</TextLink></li>)}
+        {goals.map((goal) => <li key={goal.id}><TextLink href={`/nam-nay/${goal.id}`} onClick={closeSheet}>{goal.title}{goal.status === "done" ? " (đã xong)" : ""}</TextLink></li>)}
       </ul>
     </section>}
 

@@ -13,7 +13,14 @@ const policy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Addresses from before; invitations already sent use them, and browsers carry the "#..." along.
+const moved = { today: "hom-nay", year: "nam-nay", life: "100-dieu", review: "nhin-lai-tuan", recap: "tong-ket", friends: "ban-be" };
+
 const nextConfig: NextConfig = {
+  redirects: async () => [
+    ...Object.entries(moved).map(([from, to]) => ({ source: `/preview/${from}/:id*`, destination: `/${to}/:id*`, permanent: true })),
+    { source: "/preview/:rest*", destination: "/", permanent: true },
+  ],
   headers: async () => [{
     source: "/:path*",
     headers: [

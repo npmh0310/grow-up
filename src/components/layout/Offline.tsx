@@ -6,7 +6,7 @@ import { useStore } from "@/store/StoreProvider";
 /** Installs public/sw.js and tells it which goal pages to keep. */
 export function Offline() {
   const { state } = useStore();
-  const paths = state.goals.map((goal) => `/preview/year/${goal.id}`).join(" ");
+  const paths = state.goals.map((goal) => `/nam-nay/${goal.id}`).join(" ");
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;

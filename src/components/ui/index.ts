@@ -2,12 +2,10 @@ export { Button, IconButton, TextLink, buttonClassName } from "./Button";
 export type { ButtonProps, ButtonVariant, IconButtonProps, TextLinkProps } from "./Button";
 export { Field, Input, Textarea, Select, Checkbox } from "./Field";
 export type { FieldProps, FieldControlProps, InputProps, TextareaProps, SelectProps, CheckboxProps } from "./Field";
-export { Badge, ProgressBar, ProgressRing } from "./Status";
-export type { BadgeProps, ProgressBarProps, Tone } from "./Status";
-export { EmptyState, Skeleton, InlineAlert } from "./Feedback";
-export type { EmptyStateProps, SkeletonProps, InlineAlertProps, AlertTone } from "./Feedback";
-export { Dialog, Sheet, DialogClose } from "./Dialog";
-export type { DialogProps, SheetProps } from "./Dialog";
+export { EmptyState, InlineAlert } from "./Feedback";
+export type { EmptyStateProps, InlineAlertProps, AlertTone } from "./Feedback";
+export { Dialog, DialogClose } from "./Dialog";
+export type { DialogProps } from "./Dialog";
 export {
   DropdownMenu,
   DropdownMenuTrigger,

@@ -1,11 +1,12 @@
-import { act as run, render, screen } from "@testing-library/react";
+import { act as run, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { goalProgress, habitRate, habitStreak, nextStep, priorityGoal, tasksOn, weekOf, weekStats, type AppState, type Habit, type Task } from "./model";
 import { reducer } from "./reducer";
 import { emptyState, sampleState } from "./seed";
 import { BACKUP_KEY, parseState, STORAGE_KEY } from "./storage";
-import { StoreProvider, useStore } from "./StoreProvider";
+import { StoreProvider, useOverlay, useStore } from "./StoreProvider";
 import { parseAmount } from "./validate";
 
 const today = "2026-12-23"; // Wednesday
@@ -103,7 +104,8 @@ it("parses Vietnamese decimals", () => {
 });
 
 function Probe() {
-  const { ready, state, today: day, act, undo, toast, saveFailed } = useStore();
+  const { ready, state, today: day, act } = useStore();
+  const { undo, toast, saveFailed } = useOverlay();
   return <>
     <output>{ready ? `${day}:${state.tasks.map((entry) => entry.id).join(",")}` : "loading"}</output>
     <button onClick={() => act({ type: "remove", list: "tasks", id: "a" }, { message: "Đã xóa", undo: true })}>xóa</button>
@@ -112,6 +114,22 @@ function Probe() {
   </>;
 }
 const mount = () => render(<StoreProvider initialDay={today}><Probe /></StoreProvider>);
+
+it("a message or a form does not draw the page again", async () => {
+  localStorage.clear();
+  let drawn = 0, store!: ReturnType<typeof useStore>;
+  const Page = () => { const now = useStore(); useEffect(() => { drawn++; store = now; }); return null; };
+  const Over = () => { const { toast, sheet } = useOverlay(); return <p>{toast?.message}{sheet?.kind}</p>; };
+  render(<StoreProvider initialDay={today}><Page /><Over /></StoreProvider>);
+  await waitFor(() => expect(store.ready).toBe(true));
+  const before = drawn;
+  run(() => store.notify("Xong"));
+  expect(screen.getByText("Xong")).toBeInTheDocument();
+  run(() => store.openSheet({ kind: "lines" }));
+  expect(screen.getByText("lines")).toBeInTheDocument();
+  run(() => store.closeSheet());
+  expect(drawn).toBe(before);
+});
 
 describe("StoreProvider", () => {
   beforeEach(() => {

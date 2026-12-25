@@ -14,7 +14,7 @@ import { FriendsView } from "./FriendsView";
 import { PairView } from "./PairView";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/preview/friends" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/ban-be" }));
 
 const today = "2026-12-23";
 const friend = { id: "f", code: newSyncCode(), me: newSyncCode(), name: "Lan" };
@@ -57,7 +57,7 @@ it("offers one action that fits: rescue, own turn, or nothing when both are done
   expect(bodies).toContainEqual({ rescue: true });
   now = view({ friend: { ...view().friend!, done: true } });
   document.dispatchEvent(new Event("visibilitychange"));
-  expect(await screen.findByRole("link", { name: "Làm" })).toHaveAttribute("href", "/preview/today");
+  expect(await screen.findByRole("link", { name: "Làm" })).toHaveAttribute("href", "/hom-nay");
 });
 it("a kept day drops in as a notice over the page", async () => {
   now = view({ streak: 7, week: [today], friend: { ...view().friend!, done: true } });
@@ -80,15 +80,15 @@ it("a link shows who sent it, then joins", async () => {
   await user.click(await screen.findByRole("button", { name: "Xem lời mời" }));
   const sheet = await screen.findByRole("dialog", { name: "Nam rủ bạn giữ chuỗi" });
   await user.type(within(sheet).getByLabelText("Tên bạn bè sẽ thấy"), "Lan{Enter}");
-  await vi.waitFor(() => expect(push).toHaveBeenCalledWith(`/preview/friends/${saved().friends[0].id}`));
+  await vi.waitFor(() => expect(push).toHaveBeenCalledWith(`/ban-be/${saved().friends[0].id}`));
   expect(saved().friends[0].code).toBe(friend.code);
 });
 it("asks before ending a streak", async () => {
   const user = setup(<PairView id="f" />);
   await screen.findByRole("region", { name: "Hôm nay của Nam" });
-  await user.click(screen.getByRole("button", { name: "Hủy kết bạn" }));
-  const sheet = screen.getByRole("dialog", { name: "Hủy kết bạn với Nam?" });
+  await user.click(screen.getByRole("button", { name: "Bỏ follow" }));
+  const sheet = screen.getByRole("dialog", { name: "Bỏ follow Nam?" });
   expect(sheet).toHaveTextContent("Chuỗi 5 ngày sẽ mất");
-  await user.click(within(sheet).getByRole("button", { name: "Hủy kết bạn" }));
+  await user.click(within(sheet).getByRole("button", { name: "Bỏ follow" }));
   expect(saved().friends).toEqual([]);
 });

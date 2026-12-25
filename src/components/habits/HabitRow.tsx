@@ -20,6 +20,6 @@ export function HabitRow({ habit, day, tone }: { habit: Habit; day: Day; tone: n
       <span className={styles.dots} aria-hidden="true">{weekOf(day).map((entry) => <i key={entry} data-done={habit.log.includes(entry) || undefined} data-today={entry === day || undefined} />)}</span>
     </button>
     <Tick title={habit.title} done={done} disabled={day > today}
-      onClick={() => act({ type: "toggleHabit", id: habit.id, day, today }, { message: done ? `Đã bỏ ghi nhận “${habit.title}”.` : `Đã ghi nhận “${habit.title}”.`, undo: true })} />
+      onClick={() => act({ type: "toggleHabit", id: habit.id, day, today }, { message: done ? `Đã bỏ ghi nhận “${habit.title}”.` : `Đã ghi nhận “${habit.title}”.`, undo: true, share: !done && day === today && habit.title })} />
   </li>;
 }

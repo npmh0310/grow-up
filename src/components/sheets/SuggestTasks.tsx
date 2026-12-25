@@ -3,12 +3,13 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import styles from "./Sheets.module.css";
 
 /** Offers a few first tasks for a new goal; only the ticked ones are added. Hidden until the server has a key and this device is synced. */
 export function SuggestTasks({ title, why, picked, onPick }: { title: string; why: string; picked: string[]; onPick: (tasks: string[]) => void }) {
-  const { sync, fail } = useStore();
+  const { fail } = useStore();
+  const { sync } = useNet();
   const { code } = sync;
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);

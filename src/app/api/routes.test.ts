@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { lock, seal } from "@/lib/googleLogin";
 import { newSyncCode } from "@/lib/syncCode";
+import { vietnamDate } from "@/lib/dates";
 import { sha } from "@/lib/syncServer";
 import { emptyState } from "@/store/seed";
 import { shiftDay } from "@/store/model";
@@ -10,7 +11,9 @@ import * as feedback from "./feedback/route";
 import * as friends from "./friends/route";
 import * as health from "./health/route";
 import * as send from "./health/send/route";
+import * as person from "./person/route";
 import * as photo from "./photo/route";
+import * as news from "./post/route";
 import * as sync from "./sync/route";
 import * as together from "./together/route";
 
@@ -240,5 +243,116 @@ describe("limits", () => {
     await rows("update api_use set count = 2990 where count > 40");
     const all = []; for (let i = 0; i < 12; i++) all.push((await call(sync.GET, "GET", newSyncCode())).status);
     expect([all[0], all.at(-1)]).toEqual([404, 429]);
+  });
+});
+
+describe("person", () => {
+  type Known = Record<"asks" | "asked" | "blocked", { handle: string; code: string }[]> & { me: unknown };
+  let lan = "", nam = "", run = 0;
+  const signIn = (code: string) => call(account.POST, "POST", null, { code }, { cookie: `gu_who=${seal("who", { sub: code, email: "x@example.com" }, 60)}` });
+  const post = (code: string, body: unknown) => call(person.POST, "POST", code, body);
+  const save = (code: string, handle: string, name: string, open = true) => call(person.PUT, "PUT", code, { handle, name, open });
+  const look = async (code: string, pairs: unknown[] = []): Promise<Known> => (await call(person.PATCH, "PATCH", code, { pairs })).body.known;
+  const row = { day: "2026-12-23", habits: [], tasks: { done: 0, total: 0 }, days: [] };
+  const side = (code = newSyncCode()) => ({ code, me: newSyncCode() });
+  const enter = (at: { code: string; me: string }) => call(friends.PUT, "PUT", at.code, { name: "x", ...row }, { "x-member": at.me });
+  /** Lan opens a pair and asks for Nam. */
+  const ask = async () => { const mine = side(); await enter(mine); return { mine, ...await post(a, { ask: nam, ...mine }) }; };
+  beforeEach(async () => {
+    [lan, nam] = [`lan${++run}`, `nam${run}`];
+    for (const code of [a, b]) await signIn(code);
+    await save(a, lan, "Lan"); await save(b, nam, "Nam");
+  });
+
+  it("needs an account and a name of one's own, and no two people share one", async () => {
+    const stranger = newSyncCode();
+    expect([(await call(person.PATCH, "PATCH", stranger, { pairs: [] })).status, (await save(stranger, "ai.do", "Ai")).status, (await post(stranger, { find: nam })).status]).toEqual([403, 403, 403]);
+    expect((await save(a, nam.toUpperCase(), "Giả")).status).toBe(409);
+    expect((await save(a, lan, "Lan Anh", false)).body.known.me).toEqual({ handle: lan, name: "Lan Anh", open: false });
+    expect((await save(a, "có dấu", "Lan")).status).toBe(400);
+  });
+  it("finds only the exact name, only of those who allow it, and never says who they are", async () => {
+    expect((await post(a, { find: `@${nam}` })).body).toEqual({ found: { handle: nam, name: "Nam", standing: "new" } });
+    expect((await post(a, { find: nam.slice(0, -1) })).status).toBe(404);
+    await save(b, nam, "Nam", false);
+    expect((await post(a, { find: nam })).status).toBe(404);
+  });
+  it("asking, accepting: the receiver gets the pair's code, and then they are friends", async () => {
+    const { mine } = await ask();
+    expect((await look(a)).asked).toEqual([{ handle: nam, name: "Nam", code: mine.code }]);
+    expect((await look(b)).asks).toEqual([{ handle: lan, name: "Lan", code: mine.code }]);
+    expect(JSON.stringify(await rows("select * from friend_ask"))).not.toContain(mine.code);
+    expect((await post(b, { ask: lan, ...side() })).status).toBe(409);
+    const theirs = side(mine.code);
+    expect((await enter(theirs)).status).toBe(200);
+    expect([(await look(b, [theirs])).asks, (await look(a)).asked]).toEqual([[], []]);
+    expect((await post(a, { find: nam })).body.found.standing).toBe("friend");
+  });
+  it("only sends a pair the asker holds", async () => {
+    const theirs = side(); await enter(theirs);
+    expect((await post(a, { ask: nam, code: theirs.code, me: newSyncCode() })).status).toBe(409);
+    expect((await look(b)).asks).toEqual([]);
+  });
+  it("a refusal is not told, and a block hides the person", async () => {
+    const { mine } = await ask();
+    expect((await post(b, { drop: lan })).body.known.asks).toEqual([]);
+    expect((await look(a)).asked).toHaveLength(1);
+    expect((await ask()).status).toBe(409);
+    expect((await post(b, { block: lan })).body.known.blocked).toEqual([{ handle: lan, name: "Lan" }]);
+    await call(friends.DELETE, "DELETE", mine.code, undefined, { "x-member": mine.me });
+    expect([(await post(a, { find: nam })).body, (await ask()).status]).toEqual([{ error: "Không thấy tên riêng này." }, 404]);
+    await post(b, { unblock: lan });
+    expect((await ask()).status).toBe(200);
+  });
+  it("deleting the account takes profile, invitations and pairs along, and another device cannot bring a pair back", async () => {
+    const { mine } = await ask(), theirs = side(mine.code);
+    await enter(theirs); await look(a, [mine]);
+    const other = side(); await enter(other); await look(a, [other]);
+    expect((await call(account.DELETE, "DELETE", a)).status).toBe(200);
+    expect((await post(b, { find: lan })).status).toBe(404);
+    expect(await rows("select member from friend_mate where pair = any($1)", [[sha(mine.code), sha(other.code)]])).toEqual([{ member: sha(theirs.me) }]);
+    expect((await enter(mine)).status).toBe(410);
+  });
+
+  const show = (code: string, id: string, extra: object = {}) => call(news.PUT, "PUT", code, { id, title: "Chạy 4km", words: "mệt", photo: Buffer.from(jpeg).toString("base64"), ...extra });
+  const feed = async (code: string) => (await call(news.GET, "GET", code)).body.posts as { id: string; name: string; mine: boolean; likes: number; liked: boolean; streak: number | null }[];
+  const open = async (code: string, id: string) => (await call(news.GET, "GET", code, undefined, {}, `?id=${id}`)).status;
+  const like = async (code: string, id: string, on = true) => (await call(news.POST, "POST", code, { like: id, on })).status;
+  it("a photo is seen and liked only by people who follow each other, and only its author removes it", async () => {
+    const id = `post-${run}-aaaa`;
+    expect((await show(a, id)).status).toBe(200);
+    const { mine } = await ask(), theirs = side(mine.code);
+    // One follows, the other has not followed back.
+    expect([await feed(b), await open(b, id), await like(b, id)]).toEqual([[], 404, 404]);
+    await enter(theirs); await look(b, [theirs]);
+    expect(await feed(b)).toMatchObject([{ id, name: "Lan", mine: false, likes: 0, photo: true, title: "Chạy 4km" }]);
+    expect([await open(b, id), await like(b, id), await like(b, id)]).toEqual([200, 200, 200]);
+    expect(await feed(a)).toMatchObject([{ mine: true, likes: 1, liked: false }]);
+    await call(news.DELETE, "DELETE", b, undefined, {}, `?id=${id}`);
+    expect(await feed(a)).toHaveLength(1);
+    await post(b, { block: lan });
+    expect([await feed(b), await open(b, id)]).toEqual([[], 404]);
+    await post(b, { unblock: lan });
+    await call(friends.DELETE, "DELETE", mine.code, undefined, { "x-member": mine.me });
+    expect([await feed(b), await open(b, id)]).toEqual([[], 404]);
+    await call(news.DELETE, "DELETE", a, undefined, {}, `?id=${id}`);
+    expect(await feed(a)).toEqual([]);
+  });
+  it("takes only small pictures of something, a few a day, and shows them for 30 days", async () => {
+    const id = (n: number) => `post-${run}-${n}000`;
+    expect([(await show(a, id(0), { photo: "aaaa" })).status, (await show(a, id(0), { title: " " })).status, (await show(a, "../x")).status, (await show(a, id(0), { photo: "/9j/".repeat(100_000) })).status, (await show(newSyncCode(), id(0))).status]).toEqual([400, 400, 400, 413, 403]);
+    const sent = await Promise.all(Array.from({ length: 13 }, (_, n) => show(a, id(n))));
+    expect(sent.filter((one) => one.status === 200)).toHaveLength(10);
+    // Sent again after a lost answer.
+    expect([(await show(a, id(0))).status, (await show(a, id(99))).status, (await feed(a)).length]).toEqual([200, 409, 10]);
+    await rows("update post set created_at = now() - interval '31 days' where id = $1", [id(0)]);
+    expect(await feed(a)).toHaveLength(9);
+  });
+  it("a new flame colour is news once, for both", async () => {
+    const { mine } = await ask(), theirs = side(mine.code), today = vietnamDate(new Date());
+    await enter(theirs); await look(a, [mine]); await look(b, [theirs]);
+    for (const at of [mine, theirs]) for (let day = 0; day < 7; day++) await rows("insert into friend_day (pair, member, day) values ($1, $2, $3)", [sha(at.code), sha(at.me), shiftDay(today, -day)]);
+    for (let i = 0; i < 2; i++) await call(friends.PATCH, "PATCH", null, { pairs: [mine] });
+    expect((await feed(a)).map((one) => [one.mine, one.streak]).sort()).toEqual([[false, 7], [true, 7]]);
   });
 });

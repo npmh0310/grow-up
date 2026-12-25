@@ -13,7 +13,7 @@ import { GoalView } from "./GoalView";
 import { YearView } from "./YearView";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/preview/year" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/nam-nay" }));
 
 const today = vietnamDate(new Date());
 const year = Number(today.slice(0, 4));
@@ -40,7 +40,7 @@ describe("YearView", () => {
     );
     setup(<YearView />, state);
     const run = screen.getByRole("link", { name: /Chạy 10km không nghỉ/ });
-    expect(run).toHaveAttribute("href", "/preview/year/g-run");
+    expect(run).toHaveAttribute("href", "/nam-nay/g-run");
     expect(run).toHaveTextContent("Quan trọng:");
     expect(run).toHaveTextContent("3/10 km");
     expect(screen.getByRole("link", { name: /Học xong khóa tiếng Anh/ })).toHaveTextContent(`Năm ${year - 1}`);
@@ -69,7 +69,7 @@ describe("YearView", () => {
     const goal = saved().goals[0];
     expect(goal).toMatchObject({ title: "Giảm cân", year, status: "active", metric: { start: 70, target: 65.5, unit: "kg" } });
     expect(saved().priorityGoalId).toBe(goal.id);
-    expect(push).toHaveBeenCalledWith(`/preview/year/${goal.id}`);
+    expect(push).toHaveBeenCalledWith(`/nam-nay/${goal.id}`);
   });
 });
 
@@ -77,7 +77,7 @@ describe("GoalView", () => {
   it("an unknown id says so and links back to Năm nay", () => {
     setup(<GoalView id="nope" />);
     expect(screen.getByRole("heading", { level: 1, name: "Không tìm thấy mục tiêu này" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Về Năm nay" })).toHaveAttribute("href", "/preview/year");
+    expect(screen.getByRole("link", { name: "Về Năm nay" })).toHaveAttribute("href", "/nam-nay");
   });
 
   it.skipIf(!SHOW_LINKS)("lists every task of the goal, adds one without a day and brings it into today", async () => {
@@ -185,7 +185,7 @@ describe("GoalView", () => {
 
     await user.click(screen.getByRole("button", { name: "Tùy chọn mục tiêu" }));
     await user.click(screen.getByRole("menuitem", { name: /Xóa mục tiêu/ }));
-    expect(push).toHaveBeenCalledWith("/preview/year");
+    expect(push).toHaveBeenCalledWith("/nam-nay");
     expect(screen.getByRole("status")).toHaveTextContent("Đã xóa");
     expect(saved().goals.some((goal) => goal.id === "g-read")).toBe(false);
     expect(saved().tasks.find((task) => task.id === "t2")?.goalId).toBeUndefined();

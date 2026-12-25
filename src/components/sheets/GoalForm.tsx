@@ -57,7 +57,7 @@ export function GoalForm({ goal, lifeId }: { goal?: Goal; lifeId?: string }) {
     if (goal) return;
     // The first goal becomes the priority one, so Home shows it on top.
     if (!priorityGoal(state)) act({ type: "setPriority", goalId: item.id }, { message: `Đã tạo “${item.title}”. Trang chủ sẽ nhắc bạn mục tiêu này.` });
-    router.push(`/preview/year/${item.id}`);
+    router.push(`/nam-nay/${item.id}`);
   };
 
   return <form onSubmit={submit} noValidate className={styles.form}>

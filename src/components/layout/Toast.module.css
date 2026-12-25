@@ -8,6 +8,7 @@
 .toast button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -4px -4px 0; padding: 0; border: 0; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); cursor: pointer; }
 .toast .reload { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 16px; border-radius: 22px; font-size: var(--text-sm); font-weight: 700; }
 .toast .later { margin-left: calc(-1 * var(--space-2)); background: none; color: var(--color-text-muted); }
+.toast .camera { background: var(--color-highlight); color: var(--color-on-highlight); }
 .toast button:focus-visible { outline: 2px solid var(--color-accent); }
 @keyframes drop { from { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top))); } }
 @media (min-width: 768px) { .wrap { top: calc(16px + env(safe-area-inset-top)); } .bottom { top: auto; bottom: calc(24px + env(safe-area-inset-bottom)); } }

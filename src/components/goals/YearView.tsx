@@ -29,7 +29,7 @@ export function YearView() {
     <PageHeader title="Năm nay" description={`Năm ${year} · ${active.length} mục tiêu đang làm`}>
       {counted > 0 && <HeaderProgress percent={done / counted * 100} steps={counted}><b>{done}</b>/{counted} xong</HeaderProgress>}
     </PageHeader>
-    {isRecapSeason(today) && <Link href="/preview/recap" className={styles.recap}>Xem lại năm {recapYear(today)} của bạn<ChevronRight size={18} aria-hidden="true" /></Link>}
+    {isRecapSeason(today) && <Link href="/tong-ket" className={styles.recap}>Xem lại năm {recapYear(today)} của bạn<ChevronRight size={18} aria-hidden="true" /></Link>}
     {state.goals.length === 0
       ? <EmptyState centered headingLevel={2} icon={<Illustration name="year" size={120} />} title="Năm nay bạn muốn đi tới đâu?"
           description="Viết ra vài mục tiêu. Trang chủ sẽ nhắc bạn mỗi ngày." action={<div className={styles.start}>{add}<JoinDialog /></div>} />

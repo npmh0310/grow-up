@@ -1,20 +1,19 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Check, RotateCcw, Trash2 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/shadcn/alert-dialog";
 import { Button } from "@/components/shadcn/button";
-import { useStore } from "@/store/StoreProvider";
 import { removeMessage, setDone } from "./actions";
 
 export function MessageActions({ id, done }: { id: number; done: boolean }) {
-  const { fail } = useStore();
+  const [problem, setProblem] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const run = (work: () => Promise<string | null>) => start(async () => {
-    const problem = await work().catch(() => "Mất kết nối, thử lại nhé.");
-    if (problem) fail(problem);
+    setProblem(await work().catch(() => "Mất kết nối, thử lại nhé."));
   });
   return <div className="flex shrink-0 items-center">
+    {problem && <p role="alert" className="max-w-40 text-xs text-destructive">{problem}</p>}
     <Button variant="ghost" size="icon-sm" className={done ? "text-muted-foreground" : "text-primary"} disabled={busy} aria-label={done ? "Mở lại" : "Xong"} title={done ? "Mở lại" : "Xong"} onClick={() => run(() => setDone(id, !done))}>
       {done ? <RotateCcw aria-hidden /> : <Check aria-hidden />}
     </Button>

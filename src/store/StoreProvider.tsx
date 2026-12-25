@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Context, type ReactNode, type RefObject } from "react";
 import { Runner } from "@/components/ui";
 import { vietnamDate } from "@/lib/dates";
 import type { AppState, Day } from "./model";
@@ -11,6 +11,7 @@ import { dropUnusedPhotos } from "./photos";
 import { forgetBase, type Device } from "./sync";
 import { FULL, useSync, type Sync } from "./useSync";
 import { useFriends, type Friends } from "./friends";
+import { usePeople, type People } from "./people";
 import { useShare } from "./together";
 
 export type SheetState =
@@ -25,10 +26,12 @@ export type SheetState =
   | { kind: "age"; age: number }
   /** After a goal is finished: was the thing it came from done too? */
   | { kind: "lifeAsk"; id: string }
+  /** A photo for friends; without a title the form asks which finished thing it is of. */
+  | { kind: "post"; title?: string; photo: Blob }
   /** Record a new measurement of a goal. */
   | { kind: "metric"; goalId: string };
 
-interface Toast { message: string; undo?: AppState; error?: boolean }
+interface Toast { message: string; undo?: AppState; error?: boolean; /** Something was just finished: friends may see a photo of it. */ share?: string }
 
 interface Store {
   /** False until the browser copy is read; `state` is empty before that. */
@@ -37,29 +40,35 @@ interface Store {
   today: Day;
   /**
    * Applies and saves. Returns false when the action was rejected.
-   * `message` shows a toast; `undo` adds "Hoàn tác" to it.
+   * `message` shows a toast; `undo` adds "Hoàn tác" to it, `share` a camera for what was finished.
    */
-  act: (action: Action, feedback?: { message: string; undo?: boolean }) => boolean;
+  act: (action: Action, feedback?: { message: string; undo?: boolean; share?: string | false }) => boolean;
   notify: (message: string) => void;
   /** Error toast. Forms show no error text of their own; the first field marked `error` turns red and gets the focus. */
   fail: (message: string) => void;
-  toast: Toast | null;
-  closeToast: () => void;
-  undo: () => void;
-  /** Set while the browser refuses to save. */
-  saveFailed: boolean;
-  sync: Sync;
-  friends: Friends;
   /** Google sign-in is set up on the server. */
   canSignIn: boolean;
-  sheet: SheetState | null;
   /** Opens the app-wide sheet; focus returns to the element that had it. */
   openSheet: (sheet: SheetState) => void;
   closeSheet: () => void;
   sheetOpener: RefObject<HTMLElement | null>;
 }
+/** What lies over the page. */
+interface Overlay {
+  toast: Toast | null;
+  closeToast: () => void;
+  undo: () => void;
+  /** Set while the browser refuses to save. */
+  saveFailed: boolean;
+  sheet: SheetState | null;
+}
+/** What the network brings. */
+interface Net { sync: Sync; friends: Friends; people: People }
 
+// Three, so a message, a form or an answer from the server does not draw the whole page again.
 const StoreContext = createContext<Store | null>(null);
+const OverlayContext = createContext<Overlay | null>(null);
+const NetContext = createContext<Net | null>(null);
 
 export function StoreProvider({ initialDay, canSignIn = false, children }: { initialDay: Day; canSignIn?: boolean; children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
@@ -70,6 +79,7 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
   const [toast, setToast] = useState<Toast | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [sheet, setSheet] = useState<SheetState | null>(null);
+  const sheetOpen = useRef(false);
   const sheetOpener = useRef<HTMLElement | null>(null);
 
   const show = useCallback((next: AppState) => {
@@ -121,10 +131,10 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
   useEffect(() => {
     if ((sync.status !== "full" && sync.status !== "photosFull") || told.current === sync.status) return;
     told.current = sync.status;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the server's answer, said once
     setToast({ message: FULL[sync.status], error: true });
   }, [sync.status]);
   const friends = useFriends(state);
+  const people = usePeople(state, sync.account === null ? null : sync.code);
 
   // localStorage is read after hydration so server and first client render match.
   useEffect(() => {
@@ -166,7 +176,7 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const act: Store["act"] = (action, feedback) => {
+  const act = useCallback<Store["act"]>((action, feedback) => {
     if (!latest.current) return false;
     const other = newer();
     const before = other ?? latest.current;
@@ -177,20 +187,30 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
     }
     commit(next);
     // A later change always replaces the toast, so undo can only restore the state right before it.
-    setToast(feedback ? { message: feedback.message, undo: feedback.undo ? before : undefined } : null);
+    setToast(feedback ? { message: feedback.message, undo: feedback.undo ? before : undefined, share: feedback.share || undefined } : null);
     return true;
-  };
+  }, [commit, newer, show]);
 
-  return <StoreContext.Provider value={{
+  const store = useMemo<Store>(() => ({
     ready: state !== null,
     state: state ?? emptyState(),
-    today, act, toast, saveFailed, sync, friends, canSignIn, sheet, sheetOpener,
-    closeToast: () => setToast(null),
+    today, act, canSignIn, sheetOpener,
     notify: (message) => setToast({ message }),
     fail: (message) => {
       setToast({ message, error: true });
       queueMicrotask(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
     },
+    openSheet: (next) => {
+      if (!sheetOpen.current) sheetOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      sheetOpen.current = true;
+      setSheet(next);
+      setToast(null); // it would cover the form
+    },
+    closeSheet: () => { sheetOpen.current = false; setSheet(null); },
+  }), [state, today, act, canSignIn]);
+  const overlay = useMemo<Overlay>(() => ({
+    toast, sheet, saveFailed,
+    closeToast: () => setToast(null),
     undo: () => {
       const other = newer();
       if (other) {
@@ -201,20 +221,23 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
       if (toast?.undo) commit(toast.undo);
       setToast(null);
     },
-    openSheet: (next) => {
-      if (!sheet) sheetOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      setSheet(next);
-      setToast(null); // it would cover the form
-    },
-    closeSheet: () => setSheet(null),
-  }}>{children}</StoreContext.Provider>;
+  }), [toast, sheet, saveFailed, commit, newer, show]);
+  const net = useMemo<Net>(() => ({ sync, friends, people }), [sync, friends, people]);
+
+  return <StoreContext.Provider value={store}><OverlayContext.Provider value={overlay}><NetContext.Provider value={net}>{children}</NetContext.Provider></OverlayContext.Provider></StoreContext.Provider>;
 }
 
-export function useStore() {
-  const store = useContext(StoreContext);
-  if (!store) throw new Error("StoreProvider is required.");
-  return store;
+function useRequired<Value>(context: Context<Value | null>) {
+  const value = useContext(context);
+  if (!value) throw new Error("StoreProvider is required.");
+  return value;
 }
+/** The person's data and everything that changes it. */
+export const useStore = () => useRequired(StoreContext);
+/** The toast and the open sheet. */
+export const useOverlay = () => useRequired(OverlayContext);
+/** Syncing between devices, and friends. */
+export const useNet = () => useRequired(NetContext);
 
 /** Holds back a screen until the browser copy is loaded. */
 export function StoreReady({ children }: { children: ReactNode }) {

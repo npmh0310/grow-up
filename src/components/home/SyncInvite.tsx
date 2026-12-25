@@ -4,7 +4,7 @@ import { ChevronRight, RefreshCw, X } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { SyncDialog } from "@/components/layout/SyncDialog";
 import { withoutSample } from "@/store/seed";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import styles from "./Home.module.css";
 
 const ASKED = "growup:sync-asked";
@@ -13,7 +13,8 @@ const wasAsked = () => { try { return localStorage.getItem(ASKED) !== null; } ca
 
 /** Asked once, and only when there are memories to lose with the phone. */
 export function SyncInvite() {
-  const { state, today, sync } = useStore();
+  const { state, today } = useStore();
+  const { sync } = useNet();
   const asked = useSyncExternalStore(never, wasAsked, () => true);
   const [closed, setClosed] = useState(false);
   // Stays while its dialog is open, which shows the new code.

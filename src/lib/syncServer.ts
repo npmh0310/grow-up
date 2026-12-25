@@ -25,11 +25,22 @@ async function tooMany(sql: Sql, seconds: number, limits: [key: string, max: num
 export const tooManyNew = (sql: Sql, request: Request) => tooMany(sql, 3600, [[`moi:${addressOf(request)}`, 300]]);
 export const tooManyMessages = (sql: Sql, request: Request) => tooMany(sql, 3600, [[`gop-y:${addressOf(request)}`, 30]]);
 
+/** For things one person does by hand; `what` names both. */
+export const tooManyTries = (sql: Sql, what: string, max: number) => tooMany(sql, 3600, [[what, max]]);
+
 /** Runs `work` for the row of the request's code. Only a hash of the code is stored. */
 export async function withRow(request: Request, work: (sql: Sql, id: string) => Promise<Response>) {
   const code = parseSyncCode(request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "");
   if (!code) return reply({ error: "Mã không đúng." }, 401);
   return withDb(request, (sql) => work(sql, sha(code)), undefined, sha(code));
+}
+
+/** Runs `work` for the account behind the request's sync code. Being found and showing photos need one; everything else in the app does not. */
+export function withAccount(request: Request, work: (sql: Sql, me: string) => Promise<Response>) {
+  return withRow(request, async (sql, owner) => {
+    const [account] = await sql`select id from account where owner = ${owner} order by created_at, id limit 1`;
+    return account ? work(sql, account.id) : reply({ error: "Bạn đăng nhập trước nhé." }, 403);
+  });
 }
 
 /** The tables come from db/*.sql, which scripts/migrate.mjs applies when a new version is deployed. */

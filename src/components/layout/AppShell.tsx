@@ -1,27 +1,24 @@
 "use client";
 
-import { Bell, ChevronLeft, LogIn, LogOut, Plus, Settings, UserRound } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  IconButton,
-  buttonClassName,
-} from "@/components/ui";
+import { buttonClassName } from "@/components/ui";
 import { useStore } from "@/store/StoreProvider";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
+import { Late } from "./Late";
 import { Logo } from "./Logo";
-import { ProfileSheet } from "./ProfileSheet";
-import { isActive, navGroups, tabs, type NavItem, SHOW_PREVIEW } from "./nav";
+import { isActive, navGroups, tabs, type NavItem } from "./nav";
 import { useSettle } from "./useSettle";
 import styles from "./AppShell.module.css";
+
+const loadProfile = () => import("./ProfileSheet").then((file) => file.ProfileSheet);
+// Fetched only when switched on: the menu library is 23 KB, and every page has this frame.
+const AccountMenu = dynamic(() => import("./HiddenMenus").then((menus) => menus.AccountMenu));
+const NotificationsMenu = dynamic(() => import("./HiddenMenus").then((menus) => menus.NotificationsMenu));
 
 export interface AppShellProps {
   /** With three or more, phones get a back link to the one before it. */
@@ -100,8 +97,10 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
         {tabs.slice(2).map((item) => <Tab key={item.label} item={item} pathname={pathname} />)}
       </nav>
 
-      <ProfileSheet open={navOpen} onOpenChange={setNavOpen} opener={avatarButton}
-        nav={<NavLinks pathname={pathname} label="Điều hướng chính" onNavigate={closeNav} />} />
+      <Late load={loadProfile} wanted={navOpen} giveUp={closeNav} props={{
+        open: navOpen, onOpenChange: setNavOpen, opener: avatarButton,
+        nav: <NavLinks pathname={pathname} label="Điều hướng chính" onNavigate={closeNav} />,
+      }} />
     </>
   );
 }
@@ -118,7 +117,7 @@ function Tab({ item, pathname }: { item: NavItem; pathname: string | null }) {
 function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; label: string; onNavigate?: () => void }) {
   return (
     <nav aria-label={label}>
-      {navGroups.filter((group) => group.label !== "Bản xem thử" && group.items.some((item) => item.href)).map((group) => (
+      {navGroups.filter((group) => group.items.some((item) => item.href)).map((group) => (
         <div key={group.label} className={styles.navGroup}>
           <p className={styles.navGroupLabel}>{group.label}</p>
           <ul className={styles.navList}>
@@ -136,13 +135,9 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
           </ul>
         </div>
       ))}
-      {SHOW_PREVIEW && <details className={styles.upcoming}>
-        <summary>Tiện ích xem thử</summary>
-        <ul className={styles.navList}>{navGroups.find((group) => group.label === "Bản xem thử")?.items.map((item) => <li key={item.label}><Link href={item.href!} className={styles.navItem} aria-current={isActive(item, pathname) ? "page" : undefined} onClick={onNavigate}>{item.label}</Link></li>)}</ul>
-      </details>}
       {SHOW_UPCOMING && <details className={styles.upcoming}>
         <summary>Sắp có</summary>
-        <p>Các module này chưa khả dụng trong bản xem thử.</p>
+        <p>Các module này chưa khả dụng.</p>
         <ul className={styles.navList}>
           {navGroups.flatMap((group) => group.items).filter((item) => !item.href).map((item) => {
             const Icon = item.icon;
@@ -156,73 +151,13 @@ function NavLinks({ pathname, label, onNavigate }: { pathname: string | null; la
   );
 }
 
-// Hidden until sign-in exists; the auth screens stay reachable at /preview.
+// Hidden: signing in lives in ProfileSheet.
 const SHOW_ACCOUNT = false;
 // Modules without a screen yet.
 const SHOW_UPCOMING = false;
 
-function AccountMenu({
-  side,
-  align,
-}: {
-  side: "top" | "bottom";
-  align: "start" | "end";
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={styles.account}
-        >
-          <span className={styles.avatar} aria-hidden="true">
-            <UserRound size={18} />
-          </span>
-          <span className={styles.accountText}>
-            <span>Tài khoản demo</span>
-            <span className={styles.accountMeta}>Chưa đăng nhập</span>
-          </span>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side={side} align={align}>
-        <DropdownMenuLabel>Tài khoản demo — chưa có phiên đăng nhập</DropdownMenuLabel>
-        <DropdownMenuItem icon={<UserRound />} hint="Chưa khả dụng" disabled>
-          Hồ sơ
-        </DropdownMenuItem>
-        <DropdownMenuItem icon={<Settings />} hint="Chưa khả dụng" disabled>
-          Cài đặt
-        </DropdownMenuItem>
-        <DropdownMenuItem icon={<LogOut />} hint="Chưa có phiên để đăng xuất" disabled>
-          Đăng xuất
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/preview/auth/login">
-            <LogIn aria-hidden="true" />
-            Xem màn hình đăng nhập
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 // Hidden until reminders exist: an empty bell only adds noise.
 const SHOW_NOTIFICATIONS = false;
-
-function NotificationsMenu() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <IconButton label="Thông báo" icon={<Bell />} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuLabel>Thông báo</DropdownMenuLabel>
-        <p className={styles.popoverBody}>Chưa có thông báo. Nhắc việc sẽ xuất hiện ở đây khi được dựng.</p>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 function QuickCapture() {
   const { openSheet } = useStore();

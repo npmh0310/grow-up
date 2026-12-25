@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { newSyncCode, parseSyncCode } from "@/lib/syncCode";
 import { photosOf, type AppState } from "./model";
 import { pullHealth } from "./health";
@@ -85,68 +85,70 @@ export function useSync(state: AppState | null, device: Device): Sync {
     };
   }, [code, run]);
 
-  const start = async (next: string) => {
-    const before = readLink();
-    writeLink({ code: next, version: 0, base: null });
-    const result = await run();
-    if (result !== "ok" && result !== "photosFull") { writeLink(before); setCode(before?.code ?? null); return result === "full" ? FULL.full : FAILED; }
-    setCode(next);
-    return null;
-  };
-  const stop = () => { writeLink(null); writeAccount(null); setAccount(null); setCode(null); setStatus("ok"); };
-  return {
-    code, status, account,
-    create: () => start(newSyncCode()),
-    join: async (text) => {
-      const next = parseSyncCode(text);
-      if (!next) return "Mã gồm 24 chữ và số, bạn xem lại nhé.";
-      // Checked first: sending to an unknown code would create it.
-      const found = await callSync(next).catch(() => null);
-      if (!found?.ok) return found?.status === 404 ? "Không thấy mã này, bạn xem lại nhé." : FAILED;
-      return start(next);
-    },
-    signIn: async () => {
-      const mine = readLink()?.code;
-      const response = await fetch("/api/account", { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: mine ?? newSyncCode() }) }).catch(() => null);
-      const body = await response?.json().catch(() => null);
-      if (!response?.ok || !body?.code) return body?.error ?? FAILED;
-      if (body.code !== mine) {
-        // Photos that so far exist only under the old code have to come along.
-        if (mine) for (const id of photosOf(device.state())) await openPhoto(id);
-        const problem = await start(body.code);
-        if (problem) return problem;
-      }
-      writeAccount(body.email);
-      setAccount(body.email);
-      return null;
-    },
-    stop,
-    renew: async () => {
-      while (running.current) await running.current;
-      const link = readLink();
-      if (!link) return FAILED;
-      const next = link.next ?? newSyncCode();
-      writeLink({ ...link, next });
-      if (readLink()?.next !== next) return "Trình duyệt không cho lưu mã mới, nên mã cũ giữ nguyên.";
-      const response = await fetch("/api/sync", { method: "POST", cache: "no-store", headers: { authorization: `Bearer ${link.code}`, "content-type": "application/json" }, body: JSON.stringify({ code: next }) }).catch(() => null);
-      // It may have worked with only the answer lost: a run finds out and then switches by itself.
-      if (!response?.ok) await run();
-      if (!response?.ok && readLink()?.code !== next) return "Chưa đổi được mã, kiểm tra mạng rồi thử lại nhé.";
-      await movePhotos(device.state(), link.code, next);
-      const now = readLink();
-      if (now) writeLink({ ...now, code: next, next: undefined });
+  const actions = useMemo(() => {
+    const start = async (next: string) => {
+      const before = readLink();
+      writeLink({ code: next, version: 0, base: null });
+      const result = await run();
+      if (result !== "ok" && result !== "photosFull") { writeLink(before); setCode(before?.code ?? null); return result === "full" ? FULL.full : FAILED; }
       setCode(next);
       return null;
-    },
-    forget: async () => {
-      // A first exchange still going could put the data back.
-      while (running.current) await running.current;
-      // An unconfirmed new code: settle which one holds the data first.
-      if (readLink()?.next) await run();
-      const response = await fetch("/api/account", { method: "DELETE", headers: { authorization: `Bearer ${readLink()?.code}` } }).catch(() => null);
-      if (!response?.ok) return "Chưa xóa được, kiểm tra mạng rồi thử lại nhé.";
-      stop();
-      return null;
-    },
-  };
+    };
+    const stop = () => { writeLink(null); writeAccount(null); setAccount(null); setCode(null); setStatus("ok"); };
+    return {
+      create: () => start(newSyncCode()),
+      join: async (text: string) => {
+        const next = parseSyncCode(text);
+        if (!next) return "Mã gồm 24 chữ và số, bạn xem lại nhé.";
+        // Checked first: sending to an unknown code would create it.
+        const found = await callSync(next).catch(() => null);
+        if (!found?.ok) return found?.status === 404 ? "Không thấy mã này, bạn xem lại nhé." : FAILED;
+        return start(next);
+      },
+      signIn: async () => {
+        const mine = readLink()?.code;
+        const response = await fetch("/api/account", { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: mine ?? newSyncCode() }) }).catch(() => null);
+        const body = await response?.json().catch(() => null);
+        if (!response?.ok || !body?.code) return body?.error ?? FAILED;
+        if (body.code !== mine) {
+          // Photos that so far exist only under the old code have to come along.
+          if (mine) for (const id of photosOf(device.state())) await openPhoto(id);
+          const problem = await start(body.code);
+          if (problem) return problem;
+        }
+        writeAccount(body.email);
+        setAccount(body.email);
+        return null;
+      },
+      stop,
+      renew: async () => {
+        while (running.current) await running.current;
+        const link = readLink();
+        if (!link) return FAILED;
+        const next = link.next ?? newSyncCode();
+        writeLink({ ...link, next });
+        if (readLink()?.next !== next) return "Trình duyệt không cho lưu mã mới, nên mã cũ giữ nguyên.";
+        const response = await fetch("/api/sync", { method: "POST", cache: "no-store", headers: { authorization: `Bearer ${link.code}`, "content-type": "application/json" }, body: JSON.stringify({ code: next }) }).catch(() => null);
+        // It may have worked with only the answer lost: a run finds out and then switches by itself.
+        if (!response?.ok) await run();
+        if (!response?.ok && readLink()?.code !== next) return "Chưa đổi được mã, kiểm tra mạng rồi thử lại nhé.";
+        await movePhotos(device.state(), link.code, next);
+        const now = readLink();
+        if (now) writeLink({ ...now, code: next, next: undefined });
+        setCode(next);
+        return null;
+      },
+      forget: async () => {
+        // A first exchange still going could put the data back.
+        while (running.current) await running.current;
+        // An unconfirmed new code: settle which one holds the data first.
+        if (readLink()?.next) await run();
+        const response = await fetch("/api/account", { method: "DELETE", headers: { authorization: `Bearer ${readLink()?.code}` } }).catch(() => null);
+        if (!response?.ok) return "Chưa xóa được, kiểm tra mạng rồi thử lại nhé.";
+        stop();
+        return null;
+      },
+    };
+  }, [device, run]);
+  return useMemo(() => ({ code, status, account, ...actions }), [code, status, account, actions]);
 }

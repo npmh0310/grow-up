@@ -1,3 +1,4 @@
+import { bodyOf } from "@/lib/input";
 import { lock } from "@/lib/googleLogin";
 import { parseSyncCode } from "@/lib/syncCode";
 import { reply, sha, tooManyNew, withRow, type Sql } from "@/lib/syncServer";
@@ -43,7 +44,7 @@ export async function PUT(request: Request) {
 
 /** Moves everything to the code in the body, account included. The old code opens nothing afterwards. */
 export async function POST(request: Request) {
-  const next = parseSyncCode(String((await request.json().catch(() => null))?.code ?? ""));
+  const next = parseSyncCode(String((await bodyOf(request))?.code ?? ""));
   if (!next) return reply({ error: "Mã không đúng." }, 400);
   return withRow(request, async (sql, id) => {
     const busy = await tooManyNew(sql, request);

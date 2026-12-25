@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { newSyncCode } from "@/lib/syncCode";
 import { emptyState } from "@/store/seed";
-import { StoreProvider, StoreReady, useStore } from "@/store/StoreProvider";
+import { StoreProvider, StoreReady, useNet, useOverlay } from "@/store/StoreProvider";
 import { STORAGE_KEY } from "@/store/storage";
 import { readAccount, readLink, writeLink } from "@/store/sync";
 import { FirstVisit } from "./FirstVisit";
@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const task = (id: string) => ({ id, title: id, focus: false });
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!).tasks.map((entry: { id: string }) => entry.id).sort();
-const ShowToast = () => <p>{useStore().toast?.message}</p>;
+const ShowToast = () => <p>{useOverlay().toast?.message}</p>;
 const login = (result?: string) => render(<StoreProvider initialDay="2026-12-25" canSignIn><StoreReady><LoginView result={result} /></StoreReady><ShowToast /></StoreProvider>);
 
 /** The server: one account, and the data under each code. */
@@ -82,8 +82,8 @@ it("deleting the account keeps this device's data, and other devices stop syncin
   const mine = newSyncCode();
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...emptyState(), tasks: [task("moi")] }));
   writeLink({ code: mine, version: 0, base: null });
-  let store!: ReturnType<typeof useStore>;
-  const Peek = () => { const now = useStore(); useEffect(() => { store = now; }); return <p>{now.sync.code ? "đang nối" : "một mình"}</p>; };
+  let store!: ReturnType<typeof useNet>;
+  const Peek = () => { const now = useNet(); useEffect(() => { store = now; }); return <p>{now.sync.code ? "đang nối" : "một mình"}</p>; };
   const view = render(<StoreProvider initialDay="2026-12-25" canSignIn><StoreReady><Peek /></StoreReady></StoreProvider>);
   await waitFor(() => expect(data.size).toBe(1), { timeout: 3000 });
   await waitFor(() => expect(readLink()?.version).toBe(1));

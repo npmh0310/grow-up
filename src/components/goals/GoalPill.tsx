@@ -15,7 +15,7 @@ export function GoalPill({ goal }: { goal: Goal }) {
   const stage = active ? currentMilestone(state, goal.id)?.title : undefined;
   const note = [progress.label, stage, goal.year !== Number(today.slice(0, 4)) && `Năm ${goal.year}`].filter(Boolean).join(" · ");
   return <li className={styles.goalRow}>
-    <Link href={`/preview/year/${goal.id}`} className={styles.goal}>
+    <Link href={`/nam-nay/${goal.id}`} className={styles.goal}>
       {!progress.empty && <i aria-hidden="true" style={{ width: `${progress.percent}%` }} />}
       <span className={styles.rowTitle}>{goal.id === priorityGoal(state)?.id && <><Star size={14} className={styles.star} aria-hidden="true" /><span className="visually-hidden">Quan trọng: </span></>}{goal.title}</span>
       <span className={styles.goalValue}>{note}</span>

@@ -1,11 +1,4 @@
-import { connection } from "next/server";
-import { SheetHost } from "@/components/sheets/SheetHost";
-import { Offline } from "@/components/layout/Offline";
-import { Toast } from "@/components/layout/Toast";
-import { StoreProvider } from "@/store/StoreProvider";
-import { googleReady } from "@/lib/googleLogin";
 import { themeScript } from "@/lib/theme";
-import { vietnamDate } from "@/lib/dates";
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
@@ -35,15 +28,13 @@ export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: light)", color: "#05555c" }, { media: "(prefers-color-scheme: dark)", color: "#0c4349" }],
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  await connection();
-  const day = vietnamDate(new Date());
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Dev only: a security extension marks every tag (React reports a hydration error) and its own script crashes; keep both out of the "Issues" badge.
   const devScript = process.env.NODE_ENV === "development" ? `;new MutationObserver(function(l){l.forEach(function(m){m.target.removeAttribute("bis_skin_checked")})}).observe(document.documentElement,{subtree:true,attributeFilter:["bis_skin_checked"]});addEventListener("unhandledrejection",function(e){if(e.reason&&/chrome-extension:/.test(e.reason.stack))e.stopImmediatePropagation()},true)` : "";
   // Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes before hydration; only these two tags' own attributes are exempt.
   return (
     <html data-type="software" lang="vi" className={fontSans.variable} suppressHydrationWarning>
-      <body suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: themeScript + devScript }} /><StoreProvider initialDay={day} canSignIn={googleReady()}>{children}<SheetHost /><Toast /><Offline /></StoreProvider></body>
+      <body suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: themeScript + devScript }} />{children}</body>
     </html>
   );
 }

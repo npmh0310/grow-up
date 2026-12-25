@@ -2,32 +2,35 @@
 
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button, Dialog, DialogClose, TextLink } from "@/components/ui";
+import { Button, TextLink } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
 import { LEVELS, levelOf } from "@/lib/streak";
 import { friendRow, type FriendView } from "@/store/friends";
-import { shiftDay, weekdayName, weekdayOf, type Friend } from "@/store/model";
-import { useStore } from "@/store/StoreProvider";
+import { shiftDay, weekdayName, weekdayOf } from "@/store/model";
+import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { Flame } from "./Flame";
 import { FriendAction } from "./FriendAction";
 import { lookOf } from "./look";
+import { Unfollow } from "./Unfollow";
 import styles from "./Friends.module.css";
 
 /** The two side by side: streak, week, and what each is doing today. */
 export function PairView({ id }: { id: string }) {
-  const { state, today, friends } = useStore();
+  const { state, today } = useStore();
+  const { friends, people } = useNet();
+  const router = useRouter();
   const friend = state.friends.find((entry) => entry.id === id);
-  if (!friend) return <div><PageHeader title="Không tìm thấy người bạn này" description="Có thể bạn đã hủy kết bạn." /><TextLink href="/preview/friends">Về Bạn bè</TextLink></div>;
+  if (!friend) return <div><PageHeader title="Không tìm thấy người bạn này" description="Có thể bạn đã bỏ follow." /><TextLink href="/ban-be">Về Bạn bè</TextLink></div>;
   const view = friends.views[id];
-  const { name, days, level, mine, theirs, waiting, line } = lookOf(state, view, today);
+  const asked = people.known?.asked.find((ask) => ask.code === friend.code);
+  const { name, days, level, mine, theirs, waiting, line } = lookOf(state, view, today, asked);
   const next = LEVELS[levelOf(days)];
   const me = friendRow(state, friend.name, today);
   const week = Array.from({ length: 7 }, (_, i) => shiftDay(today, i - 6));
   return <div>
-    <PageHeader title={waiting ? "Đang chờ bạn" : `Bạn và ${name}`} description={line}>
+    <PageHeader title={waiting ? asked ? asked.name : "Đang chờ bạn" : `Bạn và ${name}`} description={asked && waiting ? `@${asked.handle}, chưa follow lại` : line}>
       {!waiting && <div className={styles.duo}>
         <Side done={mine}><Face size={58} /></Side>
         <div className={styles.score}><Flame level={level} size={62} /><p><b>{days}</b> ngày</p></div>
@@ -47,7 +50,7 @@ export function PairView({ id }: { id: string }) {
         </div>
       </>}
       <FriendAction friend={friend} wide />
-      <Leave friend={friend} name={name} days={days} waiting={waiting} />
+      <Unfollow friend={friend} name={name} days={waiting ? 0 : days} done={() => router.push("/ban-be")} trigger={<Button variant="ghost">{waiting && !asked ? "Bỏ lời mời" : asked ? "Đang follow" : "Bỏ follow"}</Button>} />
     </div>
   </div>;
 }
@@ -66,16 +69,4 @@ function Doing({ title, habits, tasks }: { title: string } & Pick<NonNullable<Fr
       {habits.length + tasks.total === 0 && <li className={rows.muted}>Hôm nay chưa có gì</li>}
     </ul>
   </section>;
-}
-
-function Leave({ friend, name, days, waiting }: { friend: Friend; name: string; days: number; waiting: boolean }) {
-  const { act } = useStore();
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  // No undo: the server drops the streak at once.
-  const leave = () => { act({ type: "remove", list: "friends", id: friend.id }, { message: waiting ? "Đã bỏ lời mời." : `Đã hủy kết bạn với ${name}.` }); router.push("/preview/friends"); };
-  if (waiting) return <Button variant="ghost" onClick={leave}>Bỏ lời mời</Button>;
-  return <Dialog open={open} onOpenChange={setOpen} title={`Hủy kết bạn với ${name}?`} description={days > 0 ? `Chuỗi ${days} ngày sẽ mất và không lấy lại được.` : "Hai bên không còn thấy nhau nữa."}
-    trigger={<Button variant="ghost">Hủy kết bạn</Button>}
-    footer={<><DialogClose asChild><Button variant="secondary">Giữ lại</Button></DialogClose><Button variant="danger" onClick={leave}>Hủy kết bạn</Button></>} />;
 }

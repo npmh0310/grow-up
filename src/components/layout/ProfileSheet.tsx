@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Download, Eraser, Footprints, History, LayoutGrid, LogIn, LogOut, MessageSquareHeart, RefreshCw, ShieldCheck, Sparkles, Trash2, Upload, type LucideIcon } from "lucide-react";
+import { ChevronRight, Download, Eraser, Footprints, History, LogIn, LogOut, MessageSquareHeart, RefreshCw, ShieldCheck, Sparkles, Trash2, Upload, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type ReactNode, type RefObject } from "react";
@@ -8,14 +8,13 @@ import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
 import { Dialog } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
 import { activeGoals, photosOf } from "@/store/model";
-import { emptyState } from "@/store/seed";
+import { emptyState, withoutSample } from "@/store/seed";
 import { parseState } from "@/store/storage";
 import { recapYear } from "@/components/recap/yearStats";
-import { useStore } from "@/store/StoreProvider";
+import { useNet, useStore } from "@/store/StoreProvider";
 import { FULL } from "@/store/useSync";
 import { ForgetDialog } from "./ForgetDialog";
 import { HealthDialog } from "./HealthDialog";
-import { SHOW_PREVIEW } from "./nav";
 import { SyncDialog } from "./SyncDialog";
 import { ThemePicker } from "./ThemePicker";
 import styles from "./ProfileSheet.module.css";
@@ -24,7 +23,8 @@ const SYNC_NOTE = { busy: "Đang đồng bộ…", ok: "Đã đồng bộ giữa
 
 /** Settings-style rows behind the avatar. The main screens stay in the tab bar; `nav` fills in where there is no tab bar. */
 export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolean; onOpenChange: (open: boolean) => void; opener: RefObject<HTMLElement | null>; nav?: ReactNode }) {
-  const { state, today, act, notify, fail, sync, canSignIn } = useStore();
+  const { state, today, act, notify, fail, canSignIn } = useStore();
+  const { sync, people } = useNet();
   const file = useRef<HTMLInputElement>(null);
   const close = () => onOpenChange(false);
   const forgetLabel = sync.account !== null ? "Xóa tài khoản" : "Xóa dữ liệu trên máy chủ";
@@ -40,23 +40,26 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
     if (!picked) return;
     const next = parseState(await picked.text());
     if (!next) return fail("File này không phải bản sao của Grow Up. Dữ liệu hiện tại giữ nguyên.");
-    act({ type: "load", state: next }, { message: "Đã mở dữ liệu từ file.", undo: true });
+    // Friends since that file stay: leaving them ends the streak on the server, which undo cannot bring back.
+    const friends = [...state.friends, ...next.friends.filter((friend) => !state.friends.some(({ code }) => code === friend.code))];
+    act({ type: "load", state: { ...next, friends } }, { message: "Đã mở dữ liệu từ file.", undo: true });
     close();
   };
 
   return <Dialog open={open} onOpenChange={onOpenChange} title="Cá nhân" finalFocusRef={opener} className={styles.sheet}>
     <div className={styles.content}>
-      <div className={styles.card}>
+      <Link href="/ho-so" className={styles.card} onClick={close}>
         <Image src="/brand/grow-up-symbol.webp" alt="" width={52} height={52} />
-        <p><b>{state.sample ? "Đang xem dữ liệu mẫu" : "Hành trình của bạn"}</b>
+        <p><b>{state.sample ? "Đang xem dữ liệu mẫu" : people.known?.me?.name ?? "Hành trình của bạn"}</b>
           {activeGoals(state).length} mục tiêu · {state.habits.length} thói quen · {state.life.length} điều{sync.account && <><br />{sync.account}</>}</p>
-      </div>
+        <ChevronRight size={17} aria-hidden="true" className={styles.chevron} />
+      </Link>
 
       {nav && <div className={styles.nav}>{nav}</div>}
 
       <ul role="list" className={styles.group}>
-        <li><Link href="/preview/review" className={styles.row} onClick={close}><Inner icon={History} tone={1} label="Nhìn lại tuần" /></Link></li>
-        <li><Link href="/preview/recap" className={styles.row} onClick={close}><Inner icon={Sparkles} tone={2} label={`Tổng kết năm ${recapYear(today)}`} /></Link></li>
+        <li><Link href="/nhin-lai-tuan" className={styles.row} onClick={close}><Inner icon={History} tone={1} label="Nhìn lại tuần" /></Link></li>
+        <li><Link href="/tong-ket" className={styles.row} onClick={close}><Inner icon={Sparkles} tone={2} label={`Tổng kết năm ${recapYear(today)}`} /></Link></li>
         <li><FeedbackDialog trigger={<button type="button" className={styles.row}><Inner icon={MessageSquareHeart} tone={0} label="Góp ý" /></button>} /></li>
         <li><Link href="/privacy" className={styles.row} onClick={close}><Inner icon={ShieldCheck} tone={1} label="Quyền riêng tư" /></Link></li>
       </ul>
@@ -74,7 +77,9 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
           <li><button type="button" className={styles.row} onClick={download}><Inner icon={Download} tone={1} label="Lưu ra file" /></button></li>
           <li><button type="button" className={styles.row} onClick={() => file.current?.click()}><Inner icon={Upload} tone={2} label="Mở từ file" /></button></li>
           {/* No confirm step: the toast can undo it. */}
-          <li><button type="button" className={styles.row} data-danger={!state.sample || undefined} onClick={() => { act({ type: "load", state: emptyState() }, { message: "Đã xóa sạch để bắt đầu mới.", undo: true }); close(); }}>
+          <li><button type="button" className={styles.row} data-danger={!state.sample || undefined} onClick={() => {
+            // Friends stay: the server drops a streak at once, and undo could not bring it back.
+            act({ type: "load", state: state.sample ? withoutSample(state) : { ...emptyState(), friends: state.friends } }, { message: state.sample ? "Đã xóa dữ liệu mẫu." : "Đã xóa sạch để bắt đầu mới.", undo: true }); close(); }}>
             <Inner icon={Eraser} tone={0} label={state.sample ? "Xóa mẫu, bắt đầu của mình" : sync.code ? "Xóa hết trên mọi máy" : "Xóa hết, bắt đầu lại"} />
           </button></li>
           {sync.code && <li><ForgetDialog title={forgetLabel} trigger={<button type="button" className={styles.row} data-danger><Inner icon={Trash2} tone={2} label={forgetLabel} /></button>} /></li>}
@@ -82,10 +87,6 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
         <p className={styles.note} role={sync.code ? "status" : undefined}>{sync.code ? SYNC_NOTE[sync.status] : "Mọi thay đổi chỉ lưu trên máy này."}</p>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Chọn file dữ liệu" onChange={(event) => { void restore(event.target.files?.[0]); event.target.value = ""; }} />
       </section>
-
-      {SHOW_PREVIEW && <ul role="list" className={styles.group}>
-        <li><Link href="/preview" className={styles.row} onClick={close}><Inner icon={LayoutGrid} tone={2} label="Các màn hình xem thử" /></Link></li>
-      </ul>}
     </div>
   </Dialog>;
 }

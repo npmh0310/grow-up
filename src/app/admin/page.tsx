@@ -92,8 +92,12 @@ function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
   </div>;
 }
 
-const PAGES: Record<string, string> = { "": "Trang chủ", today: "Hôm nay", year: "Năm nay", life: "100 điều", review: "Nhìn lại tuần", recap: "Tổng kết năm" };
-/** "/preview/year/abc" is still Năm nay; an unknown page shows as it is. */
+const PAGES: Record<string, string> = {
+  "": "Trang chủ", "hom-nay": "Hôm nay", "nam-nay": "Năm nay", "100-dieu": "100 điều", "nhin-lai-tuan": "Nhìn lại tuần", "tong-ket": "Tổng kết năm", "ban-be": "Bạn bè", "ho-so": "Hồ sơ",
+  // Older messages carry the addresses of that time, "/preview/today".
+  today: "Hôm nay", year: "Năm nay", life: "100 điều", review: "Nhìn lại tuần", recap: "Tổng kết năm",
+};
+/** "/nam-nay/abc" is still Năm nay; an unknown page shows as it is. */
 const pageName = (page: string | null) => page && (PAGES[page.replace("/preview", "").split("/")[1]] ?? page);
 
 const Empty = ({ icon: Icon, children }: { icon: LucideIcon; children: string }) => <Card className={`${panel} items-center gap-2 p-8 text-muted-foreground`}><Icon size={20} aria-hidden />{children}</Card>;

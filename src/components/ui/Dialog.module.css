@@ -30,35 +30,6 @@
   width: min(calc(100vw - 32px), 640px);
 }
 
-/* Sheets */
-.sheet {
-  top: 0;
-  bottom: 0;
-  width: min(88vw, 320px);
-  max-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-.left {
-  left: 0;
-  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
-  animation: slideLeft 200ms ease-out;
-}
-.right {
-  right: 0;
-  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-  animation: slideRight 200ms ease-out;
-}
-.bottom {
-  top: auto;
-  left: 0;
-  right: 0;
-  width: 100%;
-  max-height: min(88dvh, 720px);
-  padding-top: 0;
-  border-radius: 28px 28px 0 0;
-  animation: slideUp 200ms ease-out;
-}
-
 @media (max-width: 767.98px) {
   /* Long dialogs become a full-height sheet on phones. */
   .dialog {
@@ -133,16 +104,6 @@
   from {
     opacity: 0;
     transform: translate(-50%, -48%);
-  }
-}
-@keyframes slideLeft {
-  from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes slideRight {
-  from {
-    transform: translateX(100%);
   }
 }
 @keyframes slideUp {

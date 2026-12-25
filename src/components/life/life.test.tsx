@@ -13,7 +13,7 @@ import { LetterDue } from "./Letters";
 import { LifeView } from "./LifeView";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/preview/life" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/100-dieu" }));
 
 const today = vietnamDate(new Date());
 const saved = (): AppState => JSON.parse(localStorage.getItem(STORAGE_KEY)!);
@@ -71,7 +71,7 @@ describe("LifeForm", () => {
     await user.click(within(sheet).getByRole("button", { name: "Tạo mục tiêu" }));
     const goal = saved().goals.at(-1)!;
     expect(goal).toMatchObject({ title: "Ngắm cực quang một lần trong đời", lifeId: "l-aurora", status: "active" });
-    expect(push).toHaveBeenCalledWith(`/preview/year/${goal.id}`);
+    expect(push).toHaveBeenCalledWith(`/nam-nay/${goal.id}`);
     expect(items().find((text) => text?.includes("cực quang"))).toContain("→ Ngắm cực quang");
   });
 
@@ -106,7 +106,7 @@ describe("LifeForm", () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: /Leo Fansipan/ }));
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).getByRole("link", { name: "Chạy 10km không nghỉ" })).toHaveAttribute("href", "/preview/year/g-run");
+    expect(within(sheet).getByRole("link", { name: "Chạy 10km không nghỉ" })).toHaveAttribute("href", "/nam-nay/g-run");
     // Already being pursued, so no second "turn into goal".
     expect(within(sheet).queryByRole("button", { name: "Đưa vào Năm nay" })).not.toBeInTheDocument();
   });

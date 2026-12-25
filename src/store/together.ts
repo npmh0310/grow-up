@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { parseSyncCode } from "@/lib/syncCode";
 import { formatNumber, goalProgress, metricValue, type AppState, type Goal } from "./model";
 
 export interface Mate { name: string; percent: number; label: string; me: boolean }
@@ -13,11 +12,6 @@ const readSent = (): Record<string, string> => { try { return JSON.parse(localSt
 function writeSent(key: string, row: string | undefined) {
   try { localStorage.setItem(SENT_KEY, JSON.stringify({ ...readSent(), [key]: row })); } catch { /* sent again next time */ }
 }
-
-/** The code in a pasted invitation, link or bare code. */
-export const parseInvite = (text: string) => parseSyncCode(text.match(/moi=([^\s&]+)/)?.[1] ?? text);
-/** After "#", so the code never reaches server logs. */
-export const inviteLink = (code: string) => `${location.origin}/preview/year#moi=${code}`;
 
 /** What friends see of a goal. */
 export function mateRow(state: AppState, goal: Goal) {

@@ -1,18 +1,15 @@
 import { vietnamDate } from "@/lib/dates";
-import { NUDGES, NUDGES_A_DAY, SAVES_A_MONTH, settledStreak, streakOf } from "@/lib/streak";
+import { bodyOf, memberOf, text } from "@/lib/input";
+import { LEVELS, NUDGES, NUDGES_A_DAY, SAVES_A_MONTH, settledStreak, streakOf } from "@/lib/streak";
 import { parseSyncCode } from "@/lib/syncCode";
+import { leave } from "@/lib/leave";
 import { reply, sha, tooManyNew, withDb, withRow, type Sql } from "@/lib/syncServer";
 import { shiftDay, type Day } from "@/store/model";
 
 /** From this hour in Vietnam an unfinished day turns the flame grey. */
 const LATE = 20;
 const FULL = "Lời mời này đã có đủ hai người.";
-const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const count = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 999 ? value as number : null;
-const memberOf = (request: Request) => {
-  const me = parseSyncCode(request.headers.get("x-member") ?? "");
-  return me && sha(me);
-};
 
 type Side = { pair: string; member: string };
 interface Pair {
@@ -41,6 +38,13 @@ async function views(sql: Sql, sides: Side[]) {
   if (old.length) await sql`insert into friend_streak (pair, day, streak)
     select pair, ${week}, streak from unnest(${old.map((row) => row.pair)}::text[], ${old.map((row) => settledStreak(row.both, row.saved, week, row.settled))}::int[]) as t(pair, streak)
     on conflict (pair) do update set day = excluded.day, streak = excluded.streak where friend_streak.day < excluded.day`;
+  // A flame that reached its next colour today is news for the friends of both, once per colour and day.
+  const up = [...pairs.values()].filter((row) => row.both.includes(today)).map((row) => ({ pair: row.pair, streak: streakOf(row.both, row.saved, today, row.settled).streak }))
+    .filter(({ streak }) => streak > 1 && LEVELS.some((level) => level.from === streak));
+  if (up.length) await sql`insert into post (id, author, title, streak)
+    select left(encode(sha256(decode(u.pair || p.id || ${today}, 'escape')), 'hex'), 32), p.id, 'flame', u.streak
+    from unnest(${up.map((row) => row.pair)}::text[], ${up.map((row) => row.streak)}::int[]) as u(pair, streak)
+    join friend_mate m on m.pair = u.pair join person p on p.id = m.account on conflict do nothing`;
   return sides.map(({ pair, member }) => {
     const { mates, nudges, days, saved, both, settled } = pairs.get(pair)!;
     if (!mates.some((mate) => mate.member === member)) return null;
@@ -106,19 +110,23 @@ export async function GET(request: Request) {
 /** Opens a pair or joins it with the sender's own side. */
 export async function PUT(request: Request) {
   const member = memberOf(request);
-  const body = await request.json().catch(() => null);
+  const body = await bodyOf(request);
   const name = text(body?.name, 30), row = parseRow(body);
   if (!member || !name || !row) return reply({ error: "Dữ liệu không đúng dạng." }, 400);
   return withRow(request, async (sql, pair) => {
     const mates = await sql`select member, slot from friend_mate where pair = ${pair}`;
     if (!mates.some((mate) => mate.member === member)) {
       if (mates.length > 1) return reply({ error: FULL }, 409);
+      const [gone] = await sql`select 1 from friend_gone where member = ${member}`;
+      if (gone) return reply({ error: "Bạn đã rời chuỗi này." }, 410);
       const busy = await tooManyNew(sql, request);
       if (busy) return busy;
       // Two people joining at the same instant want the same slot: the later one gets nothing.
       const [joined] = await sql`insert into friend_mate (pair, member, slot, name, day, habits, tasks_done, tasks_total)
         values (${pair}, ${member}, ${mates[0]?.slot === 1 ? 2 : 1}, ${name}, ${row.day}, ${row.habits}, ${row.done}, ${row.total}) on conflict do nothing returning member`;
       if (!joined) return reply({ error: FULL }, 409);
+      // Both places are taken now, so an invitation by name has done its work.
+      if (mates.length) await sql`delete from friend_ask where pair = ${pair}`;
     }
     await save(sql, [{ pair, member, name }], row);
     return reply({ view: (await views(sql, [{ pair, member }]))[0] });
@@ -129,7 +137,7 @@ export async function PUT(request: Request) {
 const MAX_PAIRS = 50;
 /** All pairs of one device: `{ pairs: [{ code, me, name? }], row? }`. A pair with a name gets the row; `views` answers in the same order, null for a pair that has to be joined. */
 export async function PATCH(request: Request) {
-  const body = await request.json().catch(() => null) as { pairs?: unknown; row?: unknown } | null;
+  const body = await bodyOf(request);
   const row = parseRow(body?.row);
   const asked = Array.isArray(body?.pairs) ? body.pairs.slice(0, MAX_PAIRS).map((entry) => {
     const [code, me] = [entry?.code, entry?.me].map((value) => parseSyncCode(typeof value === "string" ? value : ""));
@@ -147,7 +155,7 @@ export async function PATCH(request: Request) {
 /** `{ nudge: index }` pokes the friend, `{ rescue: true }` saves yesterday. */
 export async function POST(request: Request) {
   const member = memberOf(request);
-  const body = await request.json().catch(() => null) as { nudge?: unknown; rescue?: unknown } | null;
+  const body = await bodyOf(request);
   const words = body?.nudge;
   const nudging = Number.isInteger(words) && NUDGES[words as number] !== undefined;
   if (!member || (!nudging && body?.rescue !== true)) return reply({ error: "Dữ liệu không đúng dạng." }, 400);
@@ -174,7 +182,7 @@ export async function DELETE(request: Request) {
   return withRow(request, async (sql, pair) => {
     const [gone] = await sql`delete from friend_mate where pair = ${pair} and member = ${member} returning member`;
     // Not a member: nothing here is theirs to delete.
-    if (gone) await sql.transaction([sql`delete from friend_day where pair = ${pair} and member = ${member}`, sql`delete from friend_save where pair = ${pair}`, sql`delete from friend_nudge where pair = ${pair}`, sql`delete from friend_streak where pair = ${pair}`]);
+    if (gone) await sql.transaction(leave(sql, [pair], [member]));
     return reply({ ok: true });
   });
 }

@@ -3,7 +3,7 @@
 import { ItemIcon } from "@/components/ui/ItemIcon";
 import { useState } from "react";
 import { Dialog } from "@/components/ui";
-import { useStore } from "@/store/StoreProvider";
+import { useOverlay, useStore } from "@/store/StoreProvider";
 import { formatDay } from "@/store/model";
 import { LineForm, LineList } from "@/components/lines/Lines";
 import { LifeYear } from "@/components/life/LifeMap";
@@ -11,13 +11,15 @@ import { LetterForm, letterTitle, LetterView } from "@/components/life/Letters";
 import { GoalForm } from "./GoalForm";
 import { HabitForm } from "./HabitForm";
 import { LifeAdd, LifeAsk, LifeForm } from "./LifeForm";
+import { PostForm } from "@/components/friends/PostForm";
 import { MetricForm } from "./MetricForm";
 import { TaskForm } from "./TaskForm";
 import styles from "./Sheets.module.css";
 
 /** The one app-wide sheet, driven by `openSheet`. */
 export function SheetHost() {
-  const { state, today, sheet: wanted, closeSheet, sheetOpener } = useStore();
+  const { state, today, closeSheet, sheetOpener } = useStore();
+  const { sheet: wanted } = useOverlay();
   // Keeps the last sheet filled while it slides away.
   const [sheet, setSheet] = useState(wanted);
   if (wanted && wanted !== sheet) setSheet(wanted);
@@ -39,6 +41,7 @@ export function SheetHost() {
       case "age": return [`${sheet.age} tuổi`, <LifeYear key="age" age={sheet.age} />] as const;
       case "life": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Điều muốn làm", <LifeForm key={item.id} item={item} />] as const); }
       case "lifeAsk": { const item = state.life.find((entry) => entry.id === sheet.id); return item && (["Chúc mừng!", <LifeAsk key={item.id} item={item} />] as const); }
+      case "post": return [sheet.title ?? "Khoe với bạn bè", <PostForm key="post" title={sheet.title} photo={sheet.photo} />] as const;
       case "metric": { const goal = state.goals.find((entry) => entry.id === sheet.goalId && entry.metric); return goal && (["Ghi số đo", <MetricForm key={goal.id} goal={goal} />] as const); }
     }
   };
