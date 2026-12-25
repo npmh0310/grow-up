@@ -1,6 +1,6 @@
 import { isHabitDue, shiftDay, type AppState, type Day, type Habit } from "./model";
 
-export const emptyState = (): AppState => ({ version: 1, sample: false, goals: [], milestones: [], metricLogs: [], tasks: [], habits: [], life: [], reviews: [], lines: [], letters: [] });
+export const emptyState = (): AppState => ({ version: 1, sample: false, goals: [], milestones: [], metricLogs: [], tasks: [], habits: [], life: [], reviews: [], lines: [], letters: [], friends: [] });
 
 /** First-run sample so every screen has something to explain itself with. */
 export function sampleState(today: Day): AppState {
@@ -52,10 +52,11 @@ export function sampleState(today: Day): AppState {
     reviews: [],
     lines: [],
     letters: [],
+    friends: [],
   };
 }
 
-export const lists = ({ goals, milestones, metricLogs, tasks, habits, life, reviews, lines, letters }: AppState) => ({ goals, milestones, metricLogs, tasks, habits, life, reviews, lines, letters });
+export const lists = ({ goals, milestones, metricLogs, tasks, habits, life, reviews, lines, letters, friends }: AppState) => ({ goals, milestones, metricLogs, tasks, habits, life, reviews, lines, letters, friends });
 export type ListKey = keyof ReturnType<typeof lists>;
 /** What the user made themselves. */
 export function withoutSample(state: AppState): AppState {

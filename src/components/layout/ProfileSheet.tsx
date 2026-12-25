@@ -12,6 +12,7 @@ import { emptyState } from "@/store/seed";
 import { parseState } from "@/store/storage";
 import { recapYear } from "@/components/recap/yearStats";
 import { useStore } from "@/store/StoreProvider";
+import { FULL } from "@/store/useSync";
 import { ForgetDialog } from "./ForgetDialog";
 import { HealthDialog } from "./HealthDialog";
 import { SHOW_PREVIEW } from "./nav";
@@ -19,7 +20,7 @@ import { SyncDialog } from "./SyncDialog";
 import { ThemePicker } from "./ThemePicker";
 import styles from "./ProfileSheet.module.css";
 
-const SYNC_NOTE = { busy: "Đang đồng bộ…", ok: "Đã đồng bộ giữa các máy.", offline: "Chưa có mạng, sẽ đồng bộ sau.", error: "Chưa đồng bộ được. Dữ liệu vẫn còn trên máy này." };
+const SYNC_NOTE = { busy: "Đang đồng bộ…", ok: "Đã đồng bộ giữa các máy.", offline: "Chưa có mạng, sẽ đồng bộ sau.", error: "Chưa đồng bộ được. Dữ liệu vẫn còn trên máy này.", ...FULL };
 
 /** Settings-style rows behind the avatar. The main screens stay in the tab bar; `nav` fills in where there is no tab bar. */
 export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolean; onOpenChange: (open: boolean) => void; opener: RefObject<HTMLElement | null>; nav?: ReactNode }) {

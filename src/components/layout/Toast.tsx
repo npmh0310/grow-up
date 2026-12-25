@@ -3,6 +3,7 @@
 import { CircleAlert, RotateCw, Undo2, X } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
+import { FriendNotice } from "@/components/friends/FriendNotice";
 import { useNewBuild } from "./useNewBuild";
 import { useStore } from "@/store/StoreProvider";
 import styles from "./Toast.module.css";
@@ -11,11 +12,13 @@ const icon = <Image src="/brand/grow-up-apple-icon.png" alt="" width={38} height
 
 /** App-wide feedback, like a phone notification: drops in at the top, swipe up to close. The live region stays mounted so screen readers announce changes; `aria-live` also keeps it audible while a dialog hides the page. */
 export function Toast() {
-  const { toast, undo, closeToast, saveFailed, sheet } = useStore();
+  const { toast, undo, closeToast, saveFailed, sheet, friends } = useStore();
   const [newBuild, later] = useNewBuild();
   const from = useRef<number | null>(null);
   return <>
     <div role="status" aria-live="polite" data-toast className={styles.wrap}>
+      {/* Above the toast, so a tick keeps its undo. */}
+      {friends.notice && !sheet && <FriendNotice key={friends.notice.key} notice={friends.notice} onClose={friends.closeNotice} className={styles.toast} />}
       {toast && <div key={toast.message} className={styles.toast}
         onPointerDown={(event) => { from.current = event.clientY; }}
         onPointerMove={(event) => { if (from.current !== null && from.current - event.clientY > 16) { from.current = null; closeToast(); } }}
@@ -25,7 +28,7 @@ export function Toast() {
         {toast.undo && <button type="button" onClick={undo} aria-label="Hoàn tác" title="Hoàn tác"><Undo2 size={19} strokeWidth={2} aria-hidden="true" /></button>}
       </div>}
       {/* Waits its turn, and never covers a form being filled in. */}
-      {newBuild && !toast && !sheet && <div className={styles.toast}>
+      {newBuild && !toast && !friends.notice && !sheet && <div className={styles.toast}>
         {icon}
         <p>Có bản mới</p>
         <button type="button" className={styles.reload} onClick={() => location.reload()}><RotateCw size={16} strokeWidth={2.2} aria-hidden="true" />Tải lại</button>

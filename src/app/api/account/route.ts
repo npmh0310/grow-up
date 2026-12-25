@@ -16,15 +16,17 @@ export async function POST(request: Request) {
   }, "Chưa đăng nhập được, thử lại sau nhé.");
 }
 
-/** Removes everything kept under the request's code, and the account it belongs to. Safe to repeat if it stops halfway. */
+/** Removes everything kept under the request's code, and the account it belongs to: all of it or, on an error, nothing. */
 export async function DELETE(request: Request) {
   return withRow(request, async (sql, id) => {
-    await sql`delete from account where owner = ${id}`;
-    // The data first: photos and steps are only accepted while it exists.
-    await sql`delete from sync_state where id = ${id}`;
-    await sql`delete from sync_photo where owner = ${id}`;
-    await sql`delete from sync_health where owner = ${id}`;
-    await sql`delete from ai_use where owner = ${id}`;
+    await sql.transaction([
+      sql`delete from account where owner = ${id}`,
+      // The data first: photos and steps are only accepted while it exists.
+      sql`delete from sync_state where id = ${id}`,
+      sql`delete from sync_photo where owner = ${id}`,
+      sql`delete from sync_health where owner = ${id}`,
+      sql`delete from ai_use where owner = ${id}`,
+    ]);
     return reply({ ok: true });
   });
 }

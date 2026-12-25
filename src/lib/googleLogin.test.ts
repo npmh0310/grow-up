@@ -9,7 +9,7 @@ import { sha } from "./syncServer";
 const accounts = vi.hoisted(() => new Map<string, string>());
 const owners = vi.hoisted(() => new Map<string, string>());
 const gone = vi.hoisted(() => [] as string[][]);
-vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateStringsArray, ...values: string[]) => {
+vi.mock("@neondatabase/serverless", () => ({ neon: () => Object.assign(async (parts: TemplateStringsArray, ...values: string[]) => {
   const text = parts.join("?");
   if (text.includes("api_use")) return [{ count: 1 }];
   if (text.startsWith("insert into account")) { if (!accounts.has(values[0])) accounts.set(values[0], values[2]); owners.set(values[1], values[0]); return []; }
@@ -17,7 +17,7 @@ vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateS
   if (text.startsWith("delete from")) { gone.push([text.split(" ")[2], values[0]]); return []; }
   if (text.startsWith("select code from account")) return [{ code: accounts.get(values[0]) }];
   return [];
-} }));
+}, { transaction: (all: Promise<unknown>[]) => Promise.all(all) }) }));
 
 beforeEach(() => { accounts.clear(); for (const [key, value] of Object.entries({ GOOGLE_CLIENT_ID: "app", GOOGLE_CLIENT_SECRET: "s", ACCOUNT_SECRET: "bí mật", DATABASE_URL: "x" })) vi.stubEnv(key, value); });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });

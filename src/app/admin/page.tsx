@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ "
   if (!adminReady()) notFound();
   const email = await signedInAdmin();
   if (!email) return <SignIn problem={PROBLEMS[String((await searchParams)["ket-qua"])]} />;
-  const { numbers, messages, people } = await readAdmin(await database());
+  const { numbers, messages, people } = await readAdmin(database());
   const open = messages.filter((item) => !item.done_at);
 
   return <>

@@ -1,21 +1,22 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { GET, PUT } from "@/app/api/sync/route";
+import { GET, POST, PUT } from "@/app/api/sync/route";
 import { newSyncCode, parseSyncCode, showSyncCode } from "@/lib/syncCode";
 import type { AppState, Habit } from "./model";
 import { emptyState, sampleState } from "./seed";
-import { STORAGE_KEY } from "./storage";
-import { forgetBase, mergeStates, syncOnce, writeLink } from "./sync";
+import { MAX_SYNC_LENGTH, STORAGE_KEY } from "./storage";
+import { forgetBase, mergeStates, readLink, syncOnce, writeLink } from "./sync";
 
 // The two statements that matter, on a map instead of Postgres.
 const db = vi.hoisted(() => new Map<string, { version: number; state: string }>());
-vi.mock("@neondatabase/serverless", () => ({ neon: () => async (parts: TemplateStringsArray, ...values: never[]) => {
+vi.mock("@neondatabase/serverless", () => ({ neon: () => Object.assign(async (parts: TemplateStringsArray, ...values: never[]) => {
   const text = parts.join("?");
   if (text.includes("api_use")) return [{ count: 1 }];
   if (text.startsWith("insert")) { const [id, state] = values; if (db.has(id)) return []; db.set(id, { version: 1, state }); return [{ version: 1 }]; }
-  if (text.startsWith("update")) { const [state, id, version] = values; const row = db.get(id); if (row?.version !== version) return []; db.set(id, { version: row!.version + 1, state }); return [db.get(id)]; }
-  if (text.startsWith("select")) { const row = db.get(values[0]); return row ? [row] : []; }
+  if (text.startsWith("update sync_state set id")) { const [to, id] = values; const row = db.get(id); if (!row) return []; db.delete(id); db.set(to, row); return [{ id: to }]; }
+  if (text.startsWith("update sync_state")) { const [state, id, version] = values; const row = db.get(id); if (row?.version !== version) return []; db.set(id, { version: row!.version + 1, state }); return [db.get(id)]; }
+  if (text.startsWith("select version")) { const row = db.get(values.at(-1)!); return row ? [row] : []; }
   return [];
-} }));
+}, { transaction: (all: Promise<unknown>[]) => Promise.all(all) }) }));
 
 const online = async (_: string, init: RequestInit) => (init.method === "PUT" ? PUT : GET)(new Request("http://x/api/sync", { method: init.method, headers: init.headers, body: init.body }));
 beforeEach(() => { db.clear(); localStorage.clear(); vi.stubEnv("DATABASE_URL", "postgres://test"); vi.stubGlobal("fetch", vi.fn(online)); });
@@ -108,4 +109,33 @@ it("reads a code the way people type it", () => {
   expect(parseSyncCode(` ${showSyncCode(code).toLowerCase()} `)).toBe(code);
   expect(parseSyncCode("OIL0".repeat(6))).toBe("0110".repeat(6));
   expect(parseSyncCode("abc")).toBeNull();
+});
+
+it("a changed code moves the data and closes the old one, even when the answer never came", async () => {
+  const [code, next] = [newSyncCode(), newSyncCode()];
+  const a = phone({ ...emptyState(), tasks: [task("1")] });
+  const b = phone(emptyState());
+  await a.link(code); await b.link(code);
+  await a.sync(); await b.sync();
+  // Asked for the new code, then lost the network: the phone only knows that it asked.
+  await a.inside(() => writeLink({ ...readLink()!, next }));
+  const move = (from: string, to: string) => POST(new Request("http://x", { method: "POST", headers: { authorization: `Bearer ${from}` }, body: JSON.stringify({ code: to }) }));
+  expect((await move(code, next)).status).toBe(200);
+
+  a.device.now = { ...a.device.now, tasks: [task("1"), task("2")] };
+  expect(await a.sync()).toBe("ok");
+  expect(await a.inside(() => [readLink()!.code, readLink()!.next])).toEqual([next, undefined]);
+  expect(titles(JSON.parse([...db.values()][0].state))).toEqual(["1", "2"]);
+  // The other device stops syncing and keeps its data.
+  expect(await b.sync()).toBe("ok");
+  expect(await b.inside(readLink)).toBeNull();
+  expect(titles(b.device.now)).toEqual(["1"]);
+  expect([(await move(code, newSyncCode())).status, (await move(next, "abc")).status]).toEqual([404, 400]);
+});
+
+it("too much data is said, not sent", async () => {
+  const a = phone({ ...emptyState(), tasks: [task("1", "x".repeat(MAX_SYNC_LENGTH))] });
+  await a.link(newSyncCode());
+  expect(await a.sync()).toBe("full");
+  expect(fetch).not.toHaveBeenCalled();
 });

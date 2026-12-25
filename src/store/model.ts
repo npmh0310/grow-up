@@ -46,6 +46,8 @@ export interface LifeItem { id: string; title: string; area?: string; doneAt?: D
 export interface Line { id: Day; text: string; photo?: string }
 /** To oneself, unreadable in the app before `opensOn`. */
 export interface Letter { id: string; text: string; photo?: string; writtenOn: Day; opensOn: Day; openedAt?: Day }
+/** Someone to keep a streak with. They see `name`, today's habits and how many tasks, never a task's text. `me` proves which side is ours. */
+export interface Friend { id: string; code: string; me: string; name: string }
 /** One per week, keyed by its Monday. */
 export interface Review { id: Day; answers: [string, string, string] }
 
@@ -63,6 +65,7 @@ export interface AppState {
   reviews: Review[];
   lines: Line[];
   letters: Letter[];
+  friends: Friend[];
   /** For the life map; `lifeYears` is only how many rows it draws. */
   birth?: Day;
   lifeYears?: number;

@@ -56,7 +56,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: "Cùng nhau",
-    items: [{ label: "Nhóm", icon: Users }],
+    items: [{ label: "Bạn bè", icon: Users, href: "/preview/friends" }],
   },
   {
     label: "Bản xem thử",

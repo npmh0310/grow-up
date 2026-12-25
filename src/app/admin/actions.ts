@@ -10,7 +10,7 @@ async function change(id: number, work: (sql: Awaited<ReturnType<typeof database
   if (!await signedInAdmin()) return "Phiên quản trị đã hết, tải lại trang để đăng nhập nhé.";
   if (!Number.isInteger(id)) return "Góp ý không đúng.";
   try {
-    await work(await database());
+    await work(database());
   } catch (error) {
     console.error("admin change failed", error);
     return "Chưa lưu được, thử lại sau nhé.";

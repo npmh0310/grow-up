@@ -1,7 +1,7 @@
 // Keeps the app opening without a network. Data is not here: it lives in localStorage and syncs through /api/sync.
 // Registered as /sw.js?v=<commit>, so each release fills its own cache and drops the older ones.
 const CACHE = `grow-up-${new URL(self.location.href).searchParams.get("v")}`;
-const PAGES = ["/", "/preview/today", "/preview/year", "/preview/life", "/preview/review", "/preview/recap"];
+const PAGES = ["/", "/preview/today", "/preview/year", "/preview/life", "/preview/review", "/preview/recap", "/preview/friends"];
 const ART = ["grow-up-symbol.webp", "grow-up-apple-icon.png", "header-summit.webp", "nav-plus.webp", "ginger-run.webp", "ginger-step.webp", "mascot-cheer.webp", "mascot-goal.webp", "mascot-reach.webp", "mascot-rest.webp"].map((name) => `/brand/${name}`);
 const SLOW = 4000;
 

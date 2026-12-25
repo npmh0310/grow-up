@@ -10,7 +10,7 @@ export default function Page() {
     <Link href="/" className={styles.back}>Về Grow Up</Link>
     <h1>Chính sách quyền riêng tư</h1>
     <p className={styles.date}>Cập nhật ngày 25/12/2026</p>
-    <p>Grow Up là ứng dụng giúp bạn ghi việc, thói quen, mục tiêu và những điều muốn làm. Bạn dùng được mà không cần tài khoản. Khi đó dữ liệu nằm trên máy bạn, trừ những gì bạn chủ động gửi đi: góp ý, mục tiêu làm cùng bạn bè và dữ liệu bật đồng bộ.</p>
+    <p>Grow Up là ứng dụng giúp bạn ghi việc, thói quen, mục tiêu và những điều muốn làm. Bạn dùng được mà không cần tài khoản. Khi đó dữ liệu nằm trên máy bạn, trừ những gì bạn chủ động gửi đi: góp ý, mục tiêu làm cùng bạn bè, chuỗi giữ cùng bạn và dữ liệu bật đồng bộ.</p>
 
     <h2>Khi bạn đăng nhập bằng Google</h2>
     <ul>
@@ -21,11 +21,12 @@ export default function Page() {
     </ul>
 
     <h2>Khi bạn bật đồng bộ</h2>
-    <p>Đăng nhập cũng bật đồng bộ. Nội dung bạn ghi, ảnh kỷ niệm và số bước bạn chọn gửi từ iPhone được lưu trên máy chủ để các máy của bạn dùng chung. Ai có mã đồng bộ đều xem và sửa được dữ liệu này, nên hãy giữ kín mã.</p>
+    <p>Đăng nhập cũng bật đồng bộ. Nội dung bạn ghi, ảnh kỷ niệm và số bước bạn chọn gửi từ iPhone được lưu trên máy chủ để các máy của bạn dùng chung. Ai có mã đồng bộ đều xem và sửa được dữ liệu này, nên hãy giữ kín mã. Nếu lộ, vào <b>Cá nhân → Đồng bộ các máy</b> để đổi mã mới.</p>
 
     <h2>Các dữ liệu khác</h2>
     <ul>
       <li><b>Mục tiêu làm cùng bạn bè:</b> người có lời mời thấy tên bạn đặt, mục tiêu và tiến độ của bạn.</li>
+      <li><b>Giữ chuỗi cùng bạn:</b> người bạn đã kết nối thấy tên bạn đặt, tên các thói quen hôm nay, thói quen nào đã xong, số việc và số việc đã xong. Tên việc không được gửi đi. Máy chủ cũng lưu ngày nào hai người cùng xong và những lần hối nhau.</li>
       <li><b>Góp ý:</b> lưu nội dung bạn gửi, trang đang mở và loại trình duyệt.</li>
       <li><b>Gợi ý việc bằng AI:</b> khi tính năng này được bật và bạn bấm dùng, tên và lý do của mục tiêu đó được gửi cho Anthropic để tạo gợi ý.</li>
       <li><b>Chống lạm dụng:</b> địa chỉ mạng được băm và lưu tạm để giới hạn số lần gọi.</li>
@@ -39,6 +40,7 @@ export default function Page() {
       <li>Dữ liệu đồng bộ và tài khoản được giữ đến khi bạn xóa.</li>
       <li>Để xóa, vào <b>Cá nhân → Xóa tài khoản</b>. Nếu chỉ dùng mã đồng bộ thì mục này tên là <b>Xóa dữ liệu trên máy chủ</b>. Tài khoản, nội dung, ảnh và số bước trên máy chủ bị xóa ngay và không lấy lại được. Dữ liệu trên máy bạn vẫn còn; muốn xóa cả phần đó thì chọn <b>Xóa hết, bắt đầu lại</b>.</li>
       <li>Mục tiêu làm cùng bạn bè được xóa riêng: rời hoặc xóa mục tiêu đó trong ứng dụng.</li>
+      <li>Chuỗi giữ cùng bạn cũng được xóa riêng: mở người bạn đó rồi chọn <b>Hủy kết bạn</b>. Phần của bạn bị xóa trên máy chủ và chuỗi kết thúc.</li>
       <li>Vercel và Neon có thể giữ nhật ký kỹ thuật và bản sao lưu thêm một thời gian theo quy định của họ.</li>
       <li>Bạn cũng có thể gỡ quyền của Grow Up trong phần bảo mật của tài khoản Google.</li>
     </ul>

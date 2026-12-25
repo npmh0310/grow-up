@@ -9,7 +9,8 @@ import { emptyState, sampleState } from "./seed";
 import { BACKUP_KEY, parseState, STORAGE_KEY } from "./storage";
 import { dropUnusedPhotos } from "./photos";
 import { forgetBase, type Device } from "./sync";
-import { useSync, type Sync } from "./useSync";
+import { FULL, useSync, type Sync } from "./useSync";
+import { useFriends, type Friends } from "./friends";
 import { useShare } from "./together";
 
 export type SheetState =
@@ -48,6 +49,7 @@ interface Store {
   /** Set while the browser refuses to save. */
   saveFailed: boolean;
   sync: Sync;
+  friends: Friends;
   /** Google sign-in is set up on the server. */
   canSignIn: boolean;
   sheet: SheetState | null;
@@ -115,6 +117,14 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
   }), [commit, newer, show]);
   const sync = useSync(state, device);
   useShare(state);
+  const told = useRef("");
+  useEffect(() => {
+    if ((sync.status !== "full" && sync.status !== "photosFull") || told.current === sync.status) return;
+    told.current = sync.status;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the server's answer, said once
+    setToast({ message: FULL[sync.status], error: true });
+  }, [sync.status]);
+  const friends = useFriends(state);
 
   // localStorage is read after hydration so server and first client render match.
   useEffect(() => {
@@ -174,7 +184,7 @@ export function StoreProvider({ initialDay, canSignIn = false, children }: { ini
   return <StoreContext.Provider value={{
     ready: state !== null,
     state: state ?? emptyState(),
-    today, act, toast, saveFailed, sync, canSignIn, sheet, sheetOpener,
+    today, act, toast, saveFailed, sync, friends, canSignIn, sheet, sheetOpener,
     closeToast: () => setToast(null),
     notify: (message) => setToast({ message }),
     fail: (message) => {

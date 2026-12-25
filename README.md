@@ -22,6 +22,7 @@ npm run dev          # http://localhost:3000 (dùng -- -p <cổng> để đổi 
 npm run build && npm run start -- -p 3100   # bản production: http://localhost:3100
 npm run lint         # ESLint (next/core-web-vitals + typescript)
 npm run typecheck    # tsc --noEmit
+npm run migrate      # tạo/nâng cấp bảng theo db/*.sql cho cơ sở dữ liệu ở biến DATABASE_URL (Vercel tự chạy khi build bản production)
 npm test             # Vitest + Testing Library (jsdom), file *.test.tsx trong src/
 ```
 

@@ -1,15 +1,18 @@
 import type { AppState } from "./model";
 import { emptyState, lists, withoutSample, type ListKey } from "./seed";
-import { parseState } from "./storage";
+import { MAX_SYNC_LENGTH, parseState } from "./storage";
 
 const LINK_KEY = "growup:sync";
-/** `base` is the copy this device and the server last agreed on; null before the first exchange. */
-export interface Link { code: string; version: number; base: AppState | null }
+/**
+ * `base` is the copy this device and the server last agreed on; null before the first exchange.
+ * `next` is a new code asked for but not confirmed: written first, so an answer lost on the way cannot lose the code.
+ */
+export interface Link { code: string; version: number; base: AppState | null; next?: string }
 
 export function readLink(): Link | null {
   try {
     const link = JSON.parse(localStorage.getItem(LINK_KEY) ?? "null") as Link | null;
-    return link && { code: link.code, version: link.version, base: link.base && parseState(JSON.stringify(link.base)) };
+    return link && { code: link.code, next: link.next, version: link.version, base: link.base && parseState(JSON.stringify(link.base)) };
   } catch { return null; }
 }
 export function writeLink(link: Link | null) {
@@ -26,7 +29,7 @@ export function writeAccount(email: string | null) {
 /** For when this device's data is gone: without this, everything missing here would be deleted on the other devices. */
 export function forgetBase() {
   const link = readLink();
-  if (link) writeLink({ code: link.code, version: 0, base: null });
+  if (link) writeLink({ ...link, version: 0, base: null });
 }
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -87,13 +90,15 @@ function joinBase(mine: AppState): AppState {
   return base;
 }
 
-export const callSync = (code: string, body?: { version: number; state: AppState }) => fetch("/api/sync", {
+/** `version`: the one this device has; when nothing is newer the answer comes without the data. */
+export const callSync = (code: string, body?: string, version = 0) => fetch("/api/sync", {
   method: body ? "PUT" : "GET", cache: "no-store",
-  headers: { authorization: `Bearer ${code}`, "content-type": "application/json" },
-  body: body && JSON.stringify(body),
+  headers: { authorization: `Bearer ${code}`, "content-type": "application/json", "x-version": String(version) },
+  body,
 });
 
-export type SyncResult = "ok" | "offline" | "error";
+/** "full": the data is too long to send. "photosFull": the data is in step, but the server takes no more photos. */
+export type SyncResult = "ok" | "offline" | "error" | "full" | "photosFull";
 export interface Device {
   state: () => AppState;
   /** Shows and stores; false when the browser refuses to store. */
@@ -109,13 +114,17 @@ export async function syncOnce(device: Device): Promise<SyncResult> {
     const dirty = !link.base || !same(sent, link.base);
     // The stored copy must never be older than the base: it would look like deletions after a reload.
     if (dirty && !device.save(sent)) return "error";
+    const text = dirty ? JSON.stringify({ version: link.version, state: sent }) : undefined;
+    if (text && text.length > MAX_SYNC_LENGTH) return "full";
     let response: Response, body;
     try {
-      response = await callSync(link.code, dirty ? { version: link.version, state: sent } : undefined);
+      response = await callSync(link.code, text, link.version);
       body = await response.json();
     } catch { return "offline"; }
     if (readLink()?.code !== link.code) return "ok"; // stopped meanwhile
-    // Deleted from the server on another device: this one goes back to being on its own, data intact.
+    // The code was changed after all, only the answer never came.
+    if (response.status === 404 && link.next) { writeLink({ ...link, code: link.next, next: undefined }); continue; }
+    // Deleted from the server, or moved to a new code, on another device: this one goes back to being on its own, data intact.
     if (response.status === 404 && link.version) { writeLink(null); writeAccount(null); return "ok"; }
     if (dirty && response.ok) {
       writeLink({ ...link, version: body.version, base: sent });
@@ -128,7 +137,7 @@ export async function syncOnce(device: Device): Promise<SyncResult> {
     if (!theirs) return "error";
     const mine = device.state();
     if (!device.save(mergeStates(link.base ?? joinBase(mine), mine, theirs))) return "error";
-    writeLink({ code: link.code, version: body.version, base: theirs });
+    writeLink({ ...link, version: body.version, base: theirs });
   }
   return "error";
 }

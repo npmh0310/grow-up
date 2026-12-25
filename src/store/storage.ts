@@ -30,21 +30,25 @@ const valid = obj({
   reviews: arr(obj({ id: is.day, answers: (v) => arr(is.str)(v) && (v as unknown[]).length === 3 })),
   lines: arr(obj({ id: is.day, text: is.str, photo: opt(isPhotoId) })),
   letters: arr(obj({ id: is.str, text: is.str, photo: opt(isPhotoId), writtenOn: is.day, opensOn: is.day, openedAt: opt(is.day) })),
+  friends: arr(obj({ id: is.str, code: is.str, me: is.str, name: is.str })),
   birth: opt(is.day),
   lifeYears: opt((v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 150),
   quietSince: opt(is.day),
   healthAt: opt(is.str),
 });
 
-const uniqueIds = (state: AppState) => [state.goals, state.milestones, state.metricLogs, state.tasks, state.habits, state.life, state.reviews, state.lines, state.letters]
+const uniqueIds = (state: AppState) => [state.goals, state.milestones, state.metricLogs, state.tasks, state.habits, state.life, state.reviews, state.lines, state.letters, state.friends]
   .every((list) => new Set(list.map((item) => item.id)).size === list.length);
+
+/** Longest state that syncs. This device keeps two copies, and browsers stop near 5 million characters. */
+export const MAX_SYNC_LENGTH = 2_000_000;
 
 /** The stored or imported state, or null when it is not readable as one. */
 export function parseState(raw: string): AppState | null {
   try {
     const read: unknown = JSON.parse(raw);
     // Data saved before these lists existed lacks them.
-    const data: unknown = typeof read === "object" && read !== null ? { lines: [], letters: [], ...read } : read;
+    const data: unknown = typeof read === "object" && read !== null ? { lines: [], letters: [], friends: [], ...read } : read;
     return valid(data) && uniqueIds(data as AppState) ? (data as AppState) : null;
   } catch {
     return null;

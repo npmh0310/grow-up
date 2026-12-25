@@ -1,22 +1,24 @@
-import { reply, tooManyNew, withRow, type Sql } from "@/lib/syncServer";
+import { lock } from "@/lib/googleLogin";
+import { parseSyncCode } from "@/lib/syncCode";
+import { reply, sha, tooManyNew, withRow, type Sql } from "@/lib/syncServer";
 import { photosOf } from "@/store/model";
-import { parseState } from "@/store/storage";
+import { MAX_SYNC_LENGTH, parseState } from "@/store/storage";
 
-const MAX_LENGTH = 1_000_000;
-
-async function current(sql: Sql, id: string, status: number) {
-  const [row] = await sql`select version, state from sync_state where id = ${id}`;
-  return row ? reply({ version: row.version, state: JSON.parse(row.state) }, status) : reply({ error: "Không thấy mã này." }, 404);
+/** Without `state` when the device already has this version. */
+async function current(sql: Sql, id: string, status: number, has = 0) {
+  const [row] = await sql`select version, case when version <> ${has}::int then state end as state from sync_state where id = ${id}`;
+  return row ? reply({ version: row.version, state: row.state ? JSON.parse(row.state) : undefined }, status) : reply({ error: "Không thấy mã này." }, 404);
 }
 
 export async function GET(request: Request) {
-  return withRow(request, (sql, id) => current(sql, id, 200));
+  const has = Number(request.headers.get("x-version"));
+  return withRow(request, (sql, id) => current(sql, id, 200, Number.isInteger(has) && has > 0 && has < 2 ** 31 ? has : 0));
 }
 
 /** Saves only on top of the version the device last saw; otherwise answers 409 with the newer copy to merge. */
 export async function PUT(request: Request) {
   const raw = await request.text();
-  if (raw.length > MAX_LENGTH) return reply({ error: "Dữ liệu quá lớn để đồng bộ." }, 413);
+  if (raw.length > MAX_SYNC_LENGTH) return reply({ error: "Dữ liệu quá lớn để đồng bộ." }, 413);
   let body: { version?: unknown; state?: unknown } | null = null;
   try { body = JSON.parse(raw); } catch { /* answered below */ }
   const version = body?.version;
@@ -36,5 +38,26 @@ export async function PUT(request: Request) {
       where owner = ${id} and (gone_at is null) <> (id = any(${used}::text[]))`;
     await sql`delete from sync_photo where owner = ${id} and gone_at < now() - interval '7 days'`;
     return reply({ version: row.version });
+  });
+}
+
+/** Moves everything to the code in the body, account included. The old code opens nothing afterwards. */
+export async function POST(request: Request) {
+  const next = parseSyncCode(String((await request.json().catch(() => null))?.code ?? ""));
+  if (!next) return reply({ error: "Mã không đúng." }, 400);
+  return withRow(request, async (sql, id) => {
+    const busy = await tooManyNew(sql, request);
+    if (busy) return busy;
+    const to = sha(next);
+    const accounts = await sql`select id from account where owner = ${id}`;
+    // A code already in use breaks the primary key, and then nothing moves.
+    const [moved] = await sql.transaction([
+      sql`update sync_state set id = ${to} where id = ${id} returning id`,
+      sql`update sync_photo set owner = ${to} where owner = ${id}`,
+      sql`update sync_health set owner = ${to} where owner = ${id}`,
+      sql`update ai_use set owner = ${to} where owner = ${id}`,
+      ...accounts.map((account) => sql`update account set owner = ${to}, code = ${lock(next, account.id)} where id = ${account.id}`),
+    ]);
+    return moved.length ? reply({ ok: true }) : reply({ error: "Không thấy mã này." }, 404);
   });
 }

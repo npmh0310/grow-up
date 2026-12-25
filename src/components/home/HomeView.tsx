@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { FriendsStrip } from "@/components/friends/FriendsStrip";
 import { GoalPill } from "@/components/goals/GoalPill";
 import { HabitRow, habitsOn } from "@/components/habits/HabitRow";
 import { HeaderProgress, PageHeader, WeekStrip } from "@/components/layout/PageHeader";
@@ -94,6 +95,7 @@ export function HomeView() {
 
   return <div className={styles.columns}>
       <div className={styles.column}>
+        <FriendsStrip />
         <LetterDue />
         <SyncInvite />
         <DayLine day={today} />

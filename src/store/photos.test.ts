@@ -59,3 +59,18 @@ it("start-up clears photos nothing points to, but never because of the sample", 
   expect([...local.keys()]).toEqual(["photo-0001"]);
   expect(parseState(JSON.stringify(state))).toEqual(state);
 });
+
+it("a wrong photo does not hold up the next one, and a full server is asked only once", async () => {
+  writeLink({ code: newSyncCode(), version: 1, base: null });
+  const two = { ...state, life: [...state.life, { id: "m", title: "Bơi", photo: "photo-0002" }] };
+  local.set("photo-0001", { data: new Uint8Array([1]).buffer }).set("photo-0002", { data: jpeg });
+  expect(await sendPhotos(two)).toBe("error");
+  expect([...server.keys()].map((key) => key.split(" ")[1])).toEqual(["photo-0002"]);
+
+  local.set("photo-0001", { data: jpeg });
+  vi.mocked(fetch).mockClear().mockResolvedValue(new Response("{}", { status: 409 }));
+  expect([await sendPhotos(two), await sendPhotos(two)]).toEqual(["photosFull", "photosFull"]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await sendPhotos(state); // one photo fewer: worth asking again
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
