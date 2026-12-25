@@ -72,6 +72,14 @@ async function callAll(asked: { friend: Friend; row: ReturnType<typeof friendRow
 /** Who sent an invitation. */
 export const readInvite = (code: string) => call({ code });
 
+/** Reports a post, a chat line (by id) or a person (by handle). Returns an error message or null. */
+export async function sendReport(code: string, kind: "post" | "person" | "note", id: string, reason: string) {
+  try {
+    const response = await fetch("/api/report", { method: "POST", cache: "no-store", headers: { authorization: `Bearer ${code}`, "content-type": "application/json" }, body: JSON.stringify({ kind, id, reason }) });
+    return response.ok ? null : ((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? FAILED;
+  } catch { return FAILED; }
+}
+
 /** Opens or joins a pair; returns an error message or null. */
 export async function sendFriend(state: AppState, friend: Friend) {
   // Not remembered here: a run already going would take a pair it does not know for one that was left.

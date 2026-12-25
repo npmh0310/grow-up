@@ -6,11 +6,12 @@ import { Button, Dialog } from "@/components/ui";
 import { formatDay, type Day } from "@/store/model";
 import { vietnamDate } from "@/lib/dates";
 import { levelOf, LEVELS } from "@/lib/streak";
-import { likePost, photoPath, removePost, type Post } from "@/store/posts";
+import { likePost, photoPath, removePost, reportPost, type Post } from "@/store/posts";
 import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { Flame } from "./Flame";
 import { Picture } from "./Picture";
+import { Report } from "./Report";
 import styles from "./News.module.css";
 
 const clock = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
@@ -49,7 +50,8 @@ function Open({ post, close }: { post: Post; close: () => void }) {
   return <div className={styles.open}>
     <Picture path={photoPath(post)} alt={`Ảnh của ${post.mine ? "bạn" : post.name}`} />
     {post.words && <p>{post.words}</p>}
-    <div><Like post={post} />{post.mine && <Button size="sm" variant="ghost" loading={busy} onClick={() => void remove()}>Xóa ảnh</Button>}</div>
+    <div><Like post={post} />{post.mine ? <Button size="sm" variant="ghost" loading={busy} onClick={() => void remove()}>Xóa ảnh</Button>
+      : <Report title="Báo xấu tin này" send={(code, reason) => reportPost(code, post.id, reason)} done={close} trigger={<Button size="sm" variant="ghost">Báo xấu</Button>} />}</div>
   </div>;
 }
 

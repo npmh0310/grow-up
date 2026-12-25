@@ -1,10 +1,11 @@
-import { backUrl, challenge, FLOW, go, googleReady, random, seal, setCookie } from "@/lib/googleLogin";
+import { APP_CHALLENGE, backUrl, challenge, FLOW, go, googleReady, random, seal, setCookie } from "@/lib/googleLogin";
 
 /** Sends the person to Google. */
 export async function GET(request: Request) {
   if (!googleReady()) return go("/");
-  const admin = new URL(request.url).searchParams.get("ve") === "admin";
-  const flow = { state: random(), nonce: random(), verifier: random(), admin };
+  const query = new URL(request.url).searchParams, app = query.get("app") ?? "";
+  const admin = query.get("ve") === "admin";
+  const flow = { state: random(), nonce: random(), verifier: random(), admin, ...(!admin && APP_CHALLENGE.test(app) && { app }) };
   const to = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   to.search = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!, redirect_uri: backUrl(request), response_type: "code", scope: "openid email",

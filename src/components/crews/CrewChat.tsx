@@ -5,10 +5,12 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Face } from "@/components/friends/Face";
 import { Picture } from "@/components/friends/Picture";
 import { usePhotoPicker } from "@/components/friends/usePhotoPicker";
+import { Report } from "@/components/friends/Report";
 import { IconButton, Runner } from "@/components/ui";
 import rows from "@/components/ui/Rows.module.css";
 import { vietnamDate } from "@/lib/dates";
 import { toBase64 } from "@/lib/photo";
+import { sendReport } from "@/store/friends";
 import { photoPath, type Crew, type Note } from "@/store/crews";
 import { newId, relativeDay } from "@/store/model";
 import { useNet, useStore } from "@/store/StoreProvider";
@@ -62,7 +64,9 @@ export function CrewChat({ crew }: { crew: Crew }) {
               {note.mine
                 ? <><button type="button" className={styles.bubble} data-photo={note.photo || undefined} aria-expanded={picked === note.id} onClick={() => setPicked(picked === note.id ? null : note.id)}><Said note={note} /></button>
                   {picked === note.id && <button type="button" className={styles.unsay} onClick={() => unsay(note)}>Gỡ</button>}</>
-                : <div className={styles.bubble} data-photo={note.photo || undefined}><Said note={note} /></div>}
+                : <><button type="button" className={styles.bubble} data-photo={note.photo || undefined} aria-expanded={picked === note.id} onClick={() => setPicked(picked === note.id ? null : note.id)}><Said note={note} /></button>
+                  {picked === note.id && <Report title="Báo xấu tin nhắn này" send={(code, reason) => sendReport(code, "note", note.id, reason).then((problem) => { if (!problem) void send({ crew: crew.id, seen: true }); return problem; })}
+                    trigger={<button type="button" className={styles.unsay}>Báo xấu</button>} />}</>}
             </li>}
         </Fragment>;
       })}

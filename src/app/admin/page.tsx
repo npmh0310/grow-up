@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Camera, CircleUserRound, Database, GitCommitHorizontal, HardDrive, Handshake, House, KeyRound, LogOut, MessageSquareText, Monitor, Smartphone, Sparkles, Users, Zap, type LucideIcon } from "lucide-react";
+import { Camera, CircleUserRound, Database, Flag, GitCommitHorizontal, HardDrive, Handshake, House, KeyRound, LogOut, MessageSquareText, Monitor, Smartphone, Sparkles, Users, Zap, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/shadcn/button";
 import { Card } from "@/components/shadcn/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/tabs";
-import { adminReady, deviceText, readAdmin, SHOWN, signedInAdmin, sizeText, timeText, type Message, type Numbers, type Person } from "@/lib/admin";
+import { adminReady, deviceText, readAdmin, SHOWN, signedInAdmin, sizeText, timeText, type Message, type Numbers, type Person, type Report } from "@/lib/admin";
 import { database } from "@/lib/syncServer";
+import { REASONS } from "@/lib/words";
 import { signOut } from "./actions";
 import { MessageActions } from "./MessageActions";
+import { ReportActions } from "./ReportActions";
 import "./admin.css";
 
 export const metadata: Metadata = { title: "Quản trị", robots: { index: false, follow: false } };
@@ -27,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ "
   if (!adminReady()) notFound();
   const email = await signedInAdmin();
   if (!email) return <SignIn problem={PROBLEMS[String((await searchParams)["ket-qua"])]} />;
-  const { numbers, messages, people } = await readAdmin(database());
+  const { numbers, messages, people, reports } = await readAdmin(database());
   const open = messages.filter((item) => !item.done_at);
 
   return <>
@@ -39,6 +41,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ "
           <TabsTrigger value="tong-quan" className={link}><House aria-hidden /><Tip>Tổng quan</Tip></TabsTrigger>
           <TabsTrigger value="gop-y" className={link}><MessageSquareText aria-hidden /><Tip>Góp ý</Tip>
             {numbers.open > 0 && <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold text-primary-foreground">{numbers.open}<span className="visually-hidden"> chưa xử lý</span></span>}</TabsTrigger>
+          <TabsTrigger value="bao-xau" className={link}><Flag aria-hidden /><Tip>Báo xấu</Tip>
+            {numbers.reports > 0 && <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold text-primary-foreground">{numbers.reports}<span className="visually-hidden"> chưa xử lý</span></span>}</TabsTrigger>
           <TabsTrigger value="nguoi-dung" className={link}><Users aria-hidden /><Tip>Người dùng</Tip></TabsTrigger>
         </TabsList>
         <form action={signOut} className="mt-auto"><Button variant="ghost" size="icon" className="group relative text-muted-foreground"><LogOut aria-hidden /><Tip>{`Đăng xuất ${email}`}</Tip></Button></form>
@@ -60,6 +64,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ "
           </TabsContent>
           <TabsContent value="gop-y"><Title count={numbers.messages}>Góp ý</Title>
             {messages.length === 0 ? <Empty icon={MessageSquareText}>Chưa có góp ý</Empty> : <Messages messages={messages} />}<More shown={messages.length} total={numbers.messages} /></TabsContent>
+          <TabsContent value="bao-xau"><Title count={numbers.reports}>Báo xấu</Title>
+            {reports.length === 0 ? <Empty icon={Flag}>Chưa có báo xấu nào</Empty> : <Reports reports={reports} />}<More shown={reports.length} total={numbers.reports} /></TabsContent>
           <TabsContent value="nguoi-dung"><Title count={numbers.people}>Người dùng</Title>
             {people.length === 0 ? <Empty icon={Users}>Chưa có ai đồng bộ</Empty> : <People people={people} />}<More shown={people.length} total={numbers.people} /></TabsContent>
         </div>
@@ -114,6 +120,21 @@ function Messages({ messages }: { messages: Message[] }) {
       <MessageActions id={item.id} done={!!item.done_at} />
     </li>;
   })}</ul></Card>;
+}
+
+const KIND = { post: "Tin", person: "Hồ sơ", note: "Tin nhắn nhóm" };
+function Reports({ reports }: { reports: Report[] }) {
+  return <Card className={panel}><ul role="list" className="divide-y divide-border">{reports.map((item) => <li key={item.id} className="flex items-center gap-3 py-1.5 pr-2 pl-4">
+    <div className="min-w-0 flex-1">
+      <p className="break-words whitespace-pre-wrap">{item.copy}</p>
+      {/* eslint-disable-next-line @next/next/no-img-element -- read from the post itself, by the admin only */}
+      {item.photo ? <img src={`/admin/photo?id=${item.id}`} alt="Ảnh bị báo" loading="lazy" className="mt-1 max-h-40 rounded-md" />
+        : item.copy.endsWith("[có ảnh]") && <p className="mt-1 text-xs text-muted-foreground">Nội dung đã bị xoá</p>}
+    </div>
+    <span className="text-xs whitespace-nowrap text-muted-foreground">{KIND[item.kind]} · {REASONS.find((one) => one.id === item.reason)?.label ?? item.reason}</span>
+    <time className="w-20 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">{timeText(item.created_at)}</time>
+    <ReportActions id={item.id} kind={item.kind} />
+  </li>)}</ul></Card>;
 }
 
 function People({ people }: { people: Person[] }) {

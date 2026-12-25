@@ -13,7 +13,8 @@ export async function drawCard(canvas: HTMLCanvasElement, stats: YearStats): Pro
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const family = getComputedStyle(document.body).fontFamily;
-  const [cat] = await Promise.all([loadImage("/brand/grow-up-symbol.webp"), document.fonts?.load(`700 100px ${family}`)]);
+  // Android has no local fallback font and rejects the load: the card is still drawn.
+  const [cat] = await Promise.all([loadImage("/brand/grow-up-symbol.webp"), document.fonts?.load(`700 100px ${family}`).catch(() => {})]);
   const text = (value: string, x: number, y: number, size: number, color: string, weight = 700) => {
     ctx.font = `${weight} ${size}px ${family}`;
     ctx.fillStyle = color;

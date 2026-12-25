@@ -30,13 +30,14 @@ export default function Page() {
       <li><b>Hồ sơ và tìm bạn:</b> chỉ có khi bạn tạo tên riêng. Máy chủ lưu tên riêng, tên bạn đặt, người bạn đang follow mà chưa follow lại và người bạn đã chặn. Ai đã đăng nhập, có tên riêng và gõ đúng tên riêng của bạn thì thấy tên bạn, trừ khi bạn tắt tìm kiếm hoặc đã chặn họ. Người bạn follow sẽ thấy tên và tên riêng của bạn.</li>
       <li><b>Tin và ảnh khoe bạn bè:</b> chỉ có khi bạn bấm đăng. Máy chủ lưu ảnh, tên việc và dòng bạn viết, chỉ người follow qua lại với bạn xem được. Khi chuỗi lên màu lửa mới, họ cũng thấy tên bạn và số ngày. Tin ẩn sau 30 ngày, bạn xóa ảnh lúc nào cũng được.</li>
       <li><b>Nhóm:</b> chỉ có khi bạn tạo hoặc được thêm vào nhóm. Người trong nhóm thấy tên bạn, tên những việc và thói quen bạn chọn cho nhóm hôm đó, việc nào đã xong, phần bạn góp vào mục tiêu chung, tin nhắn và ảnh bạn gửi. Tin nhắn và ảnh ẩn sau 30 ngày, bạn gỡ tin của mình lúc nào cũng được. Rời nhóm thì phần việc của bạn bị xóa, tin đã gửi còn tới khi hết 30 ngày. Xóa tài khoản thì xóa hết.</li>
+      <li><b>Báo xấu:</b> khi bạn báo một tin, một tin nhắn nhóm hoặc một hồ sơ, máy chủ lưu lý do bạn chọn và bản chép nội dung lúc báo để người quản trị xem. Người bị báo không biết ai báo. Báo hồ sơ cũng là chặn người đó. Tin, tin nhắn nhóm, tên nhóm, tên hiển thị có từ tục thì bị từ chối ngay khi gửi.</li>
       <li><b>Góp ý:</b> lưu nội dung bạn gửi, trang đang mở và loại trình duyệt.</li>
       <li><b>Gợi ý việc bằng AI:</b> khi tính năng này được bật và bạn bấm dùng, tên và lý do của mục tiêu đó được gửi cho Anthropic để tạo gợi ý.</li>
       <li><b>Chống lạm dụng:</b> địa chỉ mạng được băm và lưu tạm để giới hạn số lần gọi.</li>
     </ul>
 
     <h2>Ai giữ dữ liệu</h2>
-    <p>Grow Up chạy trên Vercel và lưu cơ sở dữ liệu tại Neon, máy chủ đặt ở Mỹ. Hai bên này xử lý dữ liệu để ứng dụng hoạt động. Trang quản trị chỉ hiện góp ý và số liệu như số người dùng, dung lượng, lần đồng bộ cuối, không hiện nội dung bạn ghi. Grow Up không bán dữ liệu, không có quảng cáo và không dùng dữ liệu Google của bạn vào việc nào khác ngoài đăng nhập.</p>
+    <p>Grow Up chạy trên Vercel và lưu cơ sở dữ liệu tại Neon, máy chủ đặt ở Mỹ. Hai bên này xử lý dữ liệu để ứng dụng hoạt động. Trang quản trị chỉ hiện góp ý, nội dung đã bị báo xấu và số liệu như số người dùng, dung lượng, lần đồng bộ cuối, không hiện nội dung khác bạn ghi. Grow Up không bán dữ liệu, không có quảng cáo và không dùng dữ liệu Google của bạn vào việc nào khác ngoài đăng nhập.</p>
 
     <h2>Lưu bao lâu và xóa thế nào</h2>
     <ul>

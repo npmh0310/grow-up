@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { Tick } from "@/components/ui";
 import styles from "@/components/ui/Rows.module.css";
+import { tap } from "@/lib/device";
 import { isOverdue, relativeDay, SHOW_LINKS, type Task } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 
@@ -24,6 +25,6 @@ export function TaskRow({ task, hideGoal, showDay, planOnly }: { task: Task; hid
       <Plus size={14} strokeWidth={2.6} aria-hidden="true" />Hôm nay
     </button>}
     <Tick title={task.title} done={!!task.doneAt} important={task.focus} disabled={planOnly}
-      onClick={() => act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true, share: !task.doneAt && task.title })} />
+      onClick={() => { void tap(); act({ type: "toggleTask", id: task.id, today }, { message: task.doneAt ? "Đã mở lại việc." : "Xong một việc!", undo: true, share: !task.doneAt && task.title }); }} />
   </li>;
 }

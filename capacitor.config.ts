@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+import { KeyboardResize } from "@capacitor/keyboard";
 
 const live = "https://grow-up-green.vercel.app";
 
@@ -16,7 +17,7 @@ const config: CapacitorConfig = {
   plugins: {
     SystemBars: { style: "DARK", initialViewportFitValueHint: "cover" },
     // App.swift makes room for the keyboard; the plugin is here to hide Safari's bar with arrows above it.
-    Keyboard: { resize: "none" },
+    Keyboard: { resize: KeyboardResize.None },
   },
   // Service workers, which open the app without a network, only run in a WKWebView limited to its own domains (WKAppBoundDomains in Info.plist).
   ios: { limitsNavigationsToAppBoundDomains: true, contentInset: "never" },

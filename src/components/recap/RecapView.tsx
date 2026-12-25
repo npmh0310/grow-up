@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Illustration } from "@/components/ui";
 import { Photo } from "@/components/ui/Photo";
+import { shareImage } from "@/lib/device";
 import { formatNumber } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { cardNumbers, drawCard } from "./card";
@@ -85,19 +86,11 @@ function ShareCard({ stats }: { stats: YearStats }) {
   useEffect(() => { picture.current = drawCard(canvas.current!, first); }, [first]);
 
   const share = async () => {
-    const blob = await picture.current;
+    const blob = await picture.current?.catch(() => null);
     if (!blob) return fail("Chưa tạo được ảnh, thử lại nhé.");
-    const file = new File([blob], `grow-up-${stats.year}.png`, { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); } catch (error) {
-        if ((error as Error).name !== "AbortError") fail("Chưa chia sẻ được, thử lại nhé.");
-      }
-      return;
-    }
-    const url = URL.createObjectURL(blob);
-    Object.assign(document.createElement("a"), { href: url, download: file.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify("Đã lưu ảnh.");
+    try {
+      if (await shareImage(blob, `grow-up-${stats.year}.png`) === "saved") notify("Đã lưu ảnh.");
+    } catch { fail("Chưa chia sẻ được, thử lại nhé."); }
   };
 
   return <>

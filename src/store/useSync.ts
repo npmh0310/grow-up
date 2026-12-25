@@ -16,8 +16,8 @@ export interface Sync {
   renew: () => Promise<string | null>;
   /** The Google address this device signed in with. */
   account: string | null;
-  /** After Google sent the person back: takes on the account's code, or gives it this device's. */
-  signIn: () => Promise<string | null>;
+  /** After Google sent the person back: takes on the account's code, or gives it this device's. The app brings its ticket and verifier instead of the cookie. */
+  signIn: (app?: { ve: string; verifier: string }) => Promise<string | null>;
   /** Data stays on this device and on the others. */
   stop: () => void;
   /** Deletes the account and everything on the server; data stays on this device. */
@@ -105,9 +105,9 @@ export function useSync(state: AppState | null, device: Device): Sync {
         if (!found?.ok) return found?.status === 404 ? "Không thấy mã này, bạn xem lại nhé." : FAILED;
         return start(next);
       },
-      signIn: async () => {
+      signIn: async (app?: { ve: string; verifier: string }) => {
         const mine = readLink()?.code;
-        const response = await fetch("/api/account", { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: mine ?? newSyncCode() }) }).catch(() => null);
+        const response = await fetch("/api/account", { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: mine ?? newSyncCode(), ...app }) }).catch(() => null);
         const body = await response?.json().catch(() => null);
         if (!response?.ok || !body?.code) return body?.error ?? FAILED;
         if (body.code !== mine) {

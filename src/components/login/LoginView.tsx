@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { inApp } from "@/lib/device";
 import { useNet, useStore } from "@/store/StoreProvider";
+import { listen, openGoogle, type Back } from "./appLogin";
 import { markWelcomed } from "./FirstVisit";
 import styles from "./LoginView.module.css";
 
@@ -16,9 +18,9 @@ export function LoginView({ result }: { result?: string }) {
   const started = useRef(false);
 
   const enter = () => { markWelcomed(); router.replace("/"); };
-  const finish = async () => {
-    if (result !== "xong") return fail(result === "huy" ? "Bạn chưa đăng nhập. Lúc nào cần thì bấm lại nhé." : "Chưa đăng nhập được, bạn thử lại nhé.");
-    const problem = await sync.signIn();
+  const finish = async (app?: { ve: string; verifier: string }) => {
+    if (!app && result !== "xong") return fail(result === "huy" ? "Bạn chưa đăng nhập. Lúc nào cần thì bấm lại nhé." : "Chưa đăng nhập được, bạn thử lại nhé.");
+    const problem = await sync.signIn(app);
     if (problem) { setBusy(false); return fail(problem); }
     enter();
     notify("Đã đăng nhập, dữ liệu sẽ theo bạn qua mọi máy.");
@@ -30,6 +32,33 @@ export function LoginView({ result }: { result?: string }) {
     history.replaceState(null, "", "/login");
     void finish();
   });
+
+  // In the app, Google opens in the phone's browser and the result comes back as a link to the app.
+  const handled = useRef(false);
+  const signInRef = useRef(finish);
+  useEffect(() => { signInRef.current = finish; });
+  useEffect(() => {
+    if (!inApp()) return;
+    let stop = () => {};
+    let gone = false;
+    void listen((got: Back) => {
+      handled.current = true;
+      if (got.ve && got.verifier) { setBusy(true); void signInRef.current({ ve: got.ve, verifier: got.verifier }); return; }
+      setBusy(false);
+      fail(got.result === "huy" ? "Bạn chưa đăng nhập. Lúc nào cần thì bấm lại nhé." : "Chưa đăng nhập được, bạn thử lại nhé.");
+    // The link can arrive just after the browser closes itself, so wait a moment before calling it a cancel.
+    }, () => setTimeout(() => { if (!handled.current) setBusy(false); }, 800)).then((off) => { if (gone) off(); else stop = off; });
+    return () => { gone = true; stop(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const google = (event: React.MouseEvent) => {
+    if (busy) return event.preventDefault();
+    setBusy(true);
+    if (!inApp()) return;
+    event.preventDefault();
+    handled.current = false;
+    openGoogle().catch(() => { setBusy(false); fail("Chưa mở được trình duyệt, bạn thử lại nhé."); });
+  };
 
   return <main className={styles.page}>
     <div className={styles.head}>
@@ -48,7 +77,7 @@ export function LoginView({ result }: { result?: string }) {
     </div>
     <Drawer>
       {/* A plain link: this leaves the app for Google. */}
-      <a href="/api/auth/google" className={styles.google} aria-disabled={busy} onClick={(event) => { if (busy) event.preventDefault(); else setBusy(true); }}><GoogleMark />{busy ? "Đang đăng nhập…" : "Tiếp tục với Google"}</a>
+      <a href="/api/auth/google" className={styles.google} aria-disabled={busy} onClick={google}><GoogleMark />{busy ? "Đang đăng nhập…" : "Tiếp tục với Google"}</a>
       <button type="button" className={styles.skip} disabled={busy} onClick={enter}>Dùng không cần tài khoản</button>
       <p className={styles.note}>Dữ liệu trên máy này được giữ nguyên và gộp vào tài khoản. <Link href="/privacy">Quyền riêng tư</Link></p>
     </Drawer>

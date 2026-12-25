@@ -3,6 +3,7 @@ import { parseHandle } from "@/lib/handle";
 import { bodyOf, text } from "@/lib/input";
 import { mutuals } from "@/lib/mutual";
 import { isPhotoId, MAX_SHARED_BYTES } from "@/lib/photo";
+import { isRude, RUDE_REPLY } from "@/lib/words";
 import { NUDGES, NUDGES_A_DAY, streakOf } from "@/lib/streak";
 import { reply, sha, tooManyTries, withAccount, type Sql } from "@/lib/syncServer";
 import { mondayOf, shiftDay, type Day } from "@/store/model";
@@ -56,11 +57,11 @@ async function look(sql: Sql, me: string, chat = "") {
       where n.receiver = ${me} and n.day = ${today} and not exists (select 1 from person_block where person = ${me} and blocked = n.sender) order by n.crew, n.at desc`,
     sql`select distinct on (n.crew) n.crew, n.author = ${me} as mine, p.name, n.kind, n.words, n.photo is not null as photo, n.created_at::text as at
       from crew_note n join person p on p.id = n.author join crew_mate m on m.crew = n.crew and m.person = ${me} where n.seq > m.since
-      and not exists (select 1 from person_block where (person = ${me} and blocked = n.author) or (person = n.author and blocked = ${me})) order by n.crew, n.seq desc`,
+      and not exists (select 1 from report where reporter = ${me} and kind = 'note' and target = n.id) and not exists (select 1 from person_block where (person = ${me} and blocked = n.author) or (person = n.author and blocked = ${me})) order by n.crew, n.seq desc`,
     sql`select n.id, n.author = ${me} as mine, p.name, n.kind, n.words, n.photo is not null as photo, n.created_at::text as at
       from crew_note n join person p on p.id = n.author join crew_mate m on m.crew = n.crew and m.person = ${me}
       where n.crew = ${chat} and n.seq > m.since and n.created_at > now() - interval '30 days'
-      and not exists (select 1 from person_block where (person = ${me} and blocked = n.author) or (person = n.author and blocked = ${me}))
+      and not exists (select 1 from report where reporter = ${me} and kind = 'note' and target = n.id) and not exists (select 1 from person_block where (person = ${me} and blocked = n.author) or (person = n.author and blocked = ${me}))
       order by n.seq desc limit ${SHOWN_NOTES}::int`,
     sql`select handle, name, array(select crew from crew_mate where person = p.id and crew in (select crew from crew_mate where person = ${me})) as crews
       from person p where id = any(${friends}::text[]) and id <> ${me} order by name`,
@@ -98,7 +99,7 @@ export async function GET(request: Request) {
   return withAccount(request, async (sql, me) => {
     if (photo) {
       const [row] = await sql`select n.photo from crew_note n join crew_mate m on m.crew = n.crew and m.person = ${me} and n.seq > m.since where n.id = ${photo} and n.photo is not null
-        and not exists (select 1 from person_block where (person = ${me} and blocked = n.author) or (person = n.author and blocked = ${me}))`;
+        and not exists (select 1 from report where reporter = ${me} and kind = 'note' and target = n.id) and not exists (select 1 from person_block where (person = ${me} and blocked = n.author) or (person = n.author and blocked = ${me}))`;
       return row ? new Response(Buffer.from(row.photo, "base64"), { headers: { "content-type": "image/jpeg", "x-content-type-options": "nosniff", "cache-control": "no-store" } }) : reply({ error: "Ảnh này không còn nữa." }, 404);
     }
     const seen = await answer(sql, me, asked.get("chat") ?? "");
@@ -140,6 +141,7 @@ export async function POST(request: Request) {
     if (body.create !== undefined) {
       const made = body.create as { id?: unknown; name?: unknown; add?: unknown } | null, name = text(made?.name, 40), id = made?.id;
       if (!isPhotoId(id) || !name) return no(BAD, 400);
+      if (isRude(name)) return no(RUDE_REPLY, 400);
       const busy = await tooManyTries(sql, `nhom:${me}`, 20);
       if (busy) return busy;
       const [[person], [room]] = await sql.transaction([
@@ -229,6 +231,7 @@ export async function POST(request: Request) {
       const photo = typeof said?.photo === "string" ? Buffer.from(said.photo, "base64") : null;
       if (photo && photo.length > MAX_SHARED_BYTES) return no("Ảnh quá lớn.", 413);
       if (!isPhotoId(id) || (photo ? photo[0] !== 0xff || photo[1] !== 0xd8 : !words)) return no(BAD, 400);
+      if (isRude(words)) return no(RUDE_REPLY, 400);
       const busy = await tooManyTries(sql, `nhan:${me}`, 300);
       if (busy) return busy;
       const [, , [kept]] = await sql.transaction([
@@ -253,6 +256,7 @@ export async function POST(request: Request) {
     if (body.pool !== undefined) {
       const pool = body.pool as { title?: unknown; goal?: unknown; unit?: unknown } | null, title = text(pool?.title, 60), unit = text(pool?.unit, 12), goal = pool?.goal;
       if (pool && (!title || !unit || !Number.isInteger(goal) || (goal as number) < 1 || (goal as number) > 1_000_000)) return no(BAD, 400);
+      if (isRude(`${title} ${unit}`)) return no(RUDE_REPLY, 400);
       // Another unit makes the numbers of before mean nothing.
       await sql.transaction([
         sql`delete from crew_give g using crew c where c.id = ${crew} and g.crew = c.id and g.week = ${week} and c.pool_unit is distinct from ${pool ? unit : null}::text`,

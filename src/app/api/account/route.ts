@@ -1,17 +1,26 @@
-import { bodyOf } from "@/lib/input";
-import { cookieOf, googleReady, lock, unlock, unseal, WHO, type Who } from "@/lib/googleLogin";
+import { bodyOf, text } from "@/lib/input";
+import { appWho, cookieOf, googleReady, lock, unlock, unseal, WHO, type Who } from "@/lib/googleLogin";
 import { leave } from "@/lib/leave";
 import { parseSyncCode } from "@/lib/syncCode";
 import { reply, sha, withDb, withRow } from "@/lib/syncServer";
 
-/** Right after signing in: the first device gives the account its code, every later one receives it. */
+/** Right after signing in: the first device gives the account its code, every later one receives it. The app shows its ticket and verifier instead of the cookie. */
 export async function POST(request: Request) {
-  const who = googleReady() ? unseal<Who>("who", cookieOf(request, WHO)) : null;
+  const body = await bodyOf(request);
+  const ticket = text(body?.ve, 600);
+  const app = !googleReady() || !ticket ? null : appWho(ticket, text(body?.verifier, 200));
+  const who = !googleReady() ? null : ticket ? app?.who : unseal<Who>("who", cookieOf(request, WHO));
   if (!who) return reply({ error: "Phiên đăng nhập đã hết, bạn đăng nhập lại nhé." }, 401);
-  const offered = parseSyncCode(String((await bodyOf(request))?.code ?? ""));
+  const offered = parseSyncCode(String(body?.code ?? ""));
   if (!offered) return reply({ error: "Mã không đúng." }, 400);
   const id = sha(`google:${who.sub}`);
   return withDb(request, async (sql) => {
+    if (app) {
+      // A ticket works once, counted by the random id sealed inside it (not the text, which can carry extras); kept a day, it lives two minutes.
+      const [first] = await sql`insert into app_login (id) values (${sha(app.id)}) on conflict do nothing returning id`;
+      await sql`delete from app_login where at < now() - interval '1 day'`;
+      if (!first) return reply({ error: "Phiên đăng nhập đã hết, bạn đăng nhập lại nhé." }, 401);
+    }
     await sql`insert into account (id, owner, code) values (${id}, ${sha(offered)}, ${lock(offered, id)}) on conflict (id) do nothing`;
     const [row] = await sql`select code from account where id = ${id}`;
     return reply({ code: unlock(row.code, id), email: who.email });

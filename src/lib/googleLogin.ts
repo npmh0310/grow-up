@@ -34,8 +34,17 @@ export function unlock(locked: string, owner: string) {
 
 export const FLOW = "gu_flow";
 export const WHO = "gu_who";
-export interface Flow { state: string; nonce: string; verifier: string; admin?: boolean }
+/** `app`: the challenge of the verifier the phone app keeps, when the trip started from the app. */
+export interface Flow { state: string; nonce: string; verifier: string; admin?: boolean; app?: string }
 export interface Who { sub: string; email: string }
+
+/** The ticket the app trades for the account's code: one use of `seal`, tied to the verifier only that app holds. */
+export const APP_CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
+export function appWho(ticket: string, verifier: string): { who: Who; id: string } | null {
+  const sealed = unseal<{ who: Who; challenge: string; id: string }>("ve", ticket);
+  const [given, right] = [Buffer.from(challenge(verifier)), Buffer.from(sealed?.challenge ?? "")];
+  return sealed && given.length === right.length && timingSafeEqual(given, right) && sealed.id ? sealed : null;
+}
 
 export const cookieOf = (request: Request, name: string) => request.headers.get("cookie")?.split(/; */).find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1);
 /** Lax: sent when Google sends the person back, never with another site's own requests. */

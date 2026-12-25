@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { toBase64 } from "@/lib/photo";
+import { sendReport } from "./friends";
 import { newId } from "./model";
 import { dropPictures } from "./pictures";
 
@@ -53,6 +54,12 @@ export async function likePost(code: string, id: string, on: boolean) {
 }
 export async function removePost(code: string, id: string) {
   const problem = await send(code, "DELETE", `?id=${id}`);
+  if (!problem && shown) show({ ...shown, posts: shown.posts.filter((post) => post.id !== id) });
+  return problem;
+}
+/** The server hides it from this person at once; so does the page. */
+export async function reportPost(code: string, id: string, reason: string) {
+  const problem = await sendReport(code, "post", id, reason);
   if (!problem && shown) show({ ...shown, posts: shown.posts.filter((post) => post.id !== id) });
   return problem;
 }

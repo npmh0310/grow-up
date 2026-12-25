@@ -2,6 +2,7 @@ import { lock, unlock } from "@/lib/googleLogin";
 import { parseHandle } from "@/lib/handle";
 import { bodyOf, text } from "@/lib/input";
 import { parseSyncCode } from "@/lib/syncCode";
+import { isRude, RUDE_REPLY } from "@/lib/words";
 import { reply, sha, tooManyTries, withAccount, type Sql } from "@/lib/syncServer";
 
 /** The same words whether nobody has that name, it is hidden, or the asker is blocked. */
@@ -61,6 +62,7 @@ export async function PUT(request: Request) {
   const handle = parseHandle(body?.handle), name = text(body?.name, 30), open = body?.open;
   if (!name || typeof open !== "boolean") return reply({ error: BAD }, 400);
   if (!handle) return reply({ error: "Tên riêng gồm 3 đến 20 chữ không dấu, số, dấu chấm hoặc gạch dưới." }, 400);
+  if (isRude(name)) return reply({ error: RUDE_REPLY }, 400);
   return withAccount(request, async (sql, me) => {
     const busy = await tooManyTries(sql, `ho-so:${me}`, 30);
     if (busy) return busy;

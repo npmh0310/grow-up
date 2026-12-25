@@ -4,9 +4,11 @@ import { ChevronLeft, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { buttonClassName } from "@/components/ui";
+import { keyboardLike, minimizeApp, onBack } from "@/lib/device";
+import { readTheme } from "@/lib/theme";
 import { useStore } from "@/store/StoreProvider";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { Late } from "./Late";
@@ -38,6 +40,16 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
   const [navOpen, setNavOpen] = useState(false);
   const avatarButton = useRef<HTMLButtonElement>(null);
   useSettle();
+  const router = useRouter();
+  // The keyboard forgets its colour when the app is closed; the saved theme is applied again on opening.
+  useEffect(() => { void keyboardLike(readTheme()); }, []);
+  // Android Back: an open dialog or sheet first (Escape, as Radix expects), then the page before, and on Home the app is put away.
+  useEffect(() => onBack(({ canGoBack }) => {
+    if (document.querySelector('[role="dialog"], [role="alertdialog"]')) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    else if (pathname === "/") void minimizeApp();
+    else if (canGoBack) history.back();
+    else router.replace("/");
+  }), [router, pathname]);
 
   // On phones a main screen puts its title in the bar, beside the avatar; a child screen has a back button there.
   const parent = breadcrumb.length > 2 ? breadcrumb.at(-2) : undefined;

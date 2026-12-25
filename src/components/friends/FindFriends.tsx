@@ -8,7 +8,7 @@ import dialog from "@/components/layout/ProfileSheet.module.css";
 import rows from "@/components/ui/Rows.module.css";
 import { parseHandle } from "@/lib/handle";
 import { newSyncCode } from "@/lib/syncCode";
-import { leaveFriend, sendFriend } from "@/store/friends";
+import { leaveFriend, sendFriend, sendReport } from "@/store/friends";
 import { parseFindLink } from "@/store/invite";
 import { newId } from "@/store/model";
 import type { Ask, Found, Someone } from "@/store/people";
@@ -16,6 +16,7 @@ import { withoutSample } from "@/store/seed";
 import { useNet, useStore } from "@/store/StoreProvider";
 import { Face } from "./Face";
 import { SEEN } from "./InviteDialog";
+import { Report } from "./Report";
 import { ProfileDialog } from "./ProfileDialog";
 import styles from "./Friends.module.css";
 
@@ -90,11 +91,12 @@ function SearchBox() {
       {typed.trim() && <Button type="submit" size="sm" loading={busy && !found}>Tìm</Button>}
     </form>
     <div role="status">{typeof found === "string" ? <p className={styles.nobody}>{found}</p> : found && <>
-      <ul role="list" className={styles.list}><Person person={found}>
+      <ul role="list" className={styles.list}><Person person={found}><span className={styles.acts}>
         {found.standing === "new" ? <Button size="sm" loading={busy} onClick={() => void ask(found)}>Follow</Button>
           : incoming ? <AcceptButton ask={incoming} done={() => { setFound(null); setTyped(""); }} />
           : <span className={rows.muted}>{STANDING[found.standing as keyof typeof STANDING]}</span>}
-      </Person></ul>
+        {found.standing !== "me" && found.standing !== "blocked" && <Report title={`Báo xấu ${found.name}`} send={(code, reason) => sendReport(code, "person", found.handle, reason)} done={() => { setFound(null); setTyped(""); }} trigger={<Button size="sm" variant="ghost">Báo xấu</Button>} />}
+      </span></Person></ul>
       {found.standing === "new" && <p className={styles.nobody}>{SEEN}</p>}
     </>}</div>
   </div>;
