@@ -73,7 +73,8 @@ export function ProfileSheet({ open, onOpenChange, opener, nav }: { open: boolea
             ? <button type="button" className={styles.row} onClick={() => { sync.stop(); notify("Đã đăng xuất. Dữ liệu vẫn còn trên máy này."); }}><Inner icon={LogOut} tone={2} label="Đăng xuất" /></button>
             : <Link href="/login" className={styles.row} onClick={close}><Inner icon={LogIn} tone={2} label="Đăng nhập" /></Link>}</li>}
           <li><SyncDialog trigger={<button type="button" className={styles.row}><Inner icon={RefreshCw} tone={0} label="Đồng bộ các máy" /></button>} /></li>
-          <li><HealthDialog trigger={<button type="button" className={styles.row}><Inner icon={Footprints} tone={1} label="Số bước từ iPhone" /></button>} /></li>
+          {/* The sheet only opens after a tap, so the server never draws this. */}
+          {!/Android/.test(navigator.userAgent) && <li><HealthDialog trigger={<button type="button" className={styles.row}><Inner icon={Footprints} tone={1} label="Số bước từ iPhone" /></button>} /></li>}
           <li><button type="button" className={styles.row} onClick={download}><Inner icon={Download} tone={1} label="Lưu ra file" /></button></li>
           <li><button type="button" className={styles.row} onClick={() => file.current?.click()}><Inner icon={Upload} tone={2} label="Mở từ file" /></button></li>
           {/* No confirm step: the toast can undo it. */}
