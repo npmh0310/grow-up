@@ -27,7 +27,7 @@ const cookies = (response: Response) => response.headers.getSetCookie().map((lin
 async function trip(sub: string, claims: object = {}, state?: string) {
   const out = await leave(new Request("https://x/api/auth/google"));
   const to = new URL(out.headers.get("location")!);
-  const answer = { iss: "https://accounts.google.com", aud: "app", sub, email: `${sub}@example.com`, nonce: to.searchParams.get("nonce"), exp: Date.now() / 1000 + 60, ...claims };
+  const answer = { iss: "https://accounts.google.com", aud: "app", sub, email: `${sub}@example.com`, email_verified: true, nonce: to.searchParams.get("nonce"), exp: Date.now() / 1000 + 60, ...claims };
   const google = vi.fn(async () => Response.json({ id_token: `h.${Buffer.from(JSON.stringify(answer)).toString("base64url")}.s` }));
   vi.stubGlobal("fetch", google);
   const response = await back(new Request(`https://x/api/auth/google/callback?code=c&state=${state ?? to.searchParams.get("state")}`, { headers: { cookie: cookies(out) } }));

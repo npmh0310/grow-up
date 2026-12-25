@@ -4,7 +4,7 @@ import { CheckCircle2, Target, Trash2, Undo2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button, Input, Select, TextLink } from "@/components/ui";
 import { PhotoField } from "./PhotoField";
-import { AREAS, SHOW_LINKS, type LifeItem } from "@/store/model";
+import { AREAS, newId, SHOW_LINKS, type LifeItem } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { titleError } from "@/store/validate";
 import lifeStyles from "@/components/life/Life.module.css";
@@ -24,6 +24,33 @@ export function LifeAsk({ item }: { item: LifeItem }) {
     <Input label="Ghi một kỷ niệm" value={memory} maxLength={160} autoComplete="off" placeholder="Ví dụ: Lạnh run nhưng đáng" onChange={(event) => setMemory(event.target.value)} />
     <Button type="submit" fullWidth><CheckCircle2 size={16} aria-hidden="true" />Đã làm</Button>
     <Button variant="ghost" fullWidth onClick={closeSheet}>Chưa, để sau</Button>
+  </form>;
+}
+
+function AreaSelect({ value, own, onChange }: { value: string; /** Kept as a choice even when it is not on the list. */ own?: string; onChange: (area: string) => void }) {
+  return <Select label="Lĩnh vực" value={value} onChange={(event) => onChange(event.target.value)}>
+    <option value="">Chưa chọn</option>
+    {[...new Set([...AREAS, ...(own ? [own] : [])])].map((entry) => <option key={entry} value={entry}>{entry}</option>)}
+  </Select>;
+}
+
+export function LifeAdd() {
+  const { act, closeSheet, fail } = useStore();
+  const [title, setTitle] = useState("");
+  const [area, setArea] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  return <form noValidate className={styles.form} onSubmit={(event) => {
+    event.preventDefault();
+    const problem = titleError(title);
+    setError(problem);
+    if (problem) return fail(problem);
+    act({ type: "put", list: "life", item: { id: newId(), title: title.trim(), area: area || undefined } }, { message: `Đã thêm “${title.trim()}”.` });
+    closeSheet();
+  }}>
+    <Input label="Điều muốn làm" value={title} error={error} maxLength={120} autoComplete="off" placeholder="Ví dụ: Ngắm cực quang" data-autofocus=""
+      onChange={(event) => { setTitle(event.target.value); setError(null); }} />
+    <AreaSelect value={area} onChange={setArea} />
+    <Button type="submit" fullWidth>Thêm</Button>
   </form>;
 }
 
@@ -62,10 +89,7 @@ export function LifeForm({ item }: { item: LifeItem }) {
 
   return <form onSubmit={submit} noValidate className={styles.form}>
     <Input label="Điều muốn làm" value={title} error={error} maxLength={120} autoComplete="off" onChange={(event) => { setTitle(event.target.value); setError(null); }} />
-    <Select label="Lĩnh vực" value={area} onChange={(event) => setArea(event.target.value)}>
-      <option value="">Chưa chọn</option>
-      {[...new Set([...AREAS, ...(item.area ? [item.area] : [])])].map((entry) => <option key={entry} value={entry}>{entry}</option>)}
-    </Select>
+    <AreaSelect value={area} own={item.area} onChange={setArea} />
     {item.doneAt && <>
       <Input label="Ngày đã làm" type="date" value={doneAt} max={today} onChange={(event) => setDoneAt(event.target.value)} />
       <Input label="Kỷ niệm" value={memory} maxLength={160} autoComplete="off" placeholder="Một dòng để nhớ lại" onChange={(event) => setMemory(event.target.value)} />

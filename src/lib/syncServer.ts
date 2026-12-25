@@ -24,6 +24,7 @@ async function createTables(sql: Sql) {
     updated_at timestamptz not null default now(), primary key (share, member))`;
   await sql`create table if not exists feedback (
     id serial primary key, message text not null, page text, user_agent text, created_at timestamptz not null default now())`;
+  await sql`alter table feedback add column if not exists done_at timestamptz`;
   await sql`create table if not exists account (id text primary key, owner text not null, code text not null, created_at timestamptz not null default now())`;
   await sql`create table if not exists api_use (id text primary key, count integer not null, until timestamptz not null)`;
   await sql`delete from api_use where until < now()`;
@@ -52,13 +53,18 @@ export async function withRow(request: Request, work: (sql: Sql, id: string) => 
   return withDb(request, (sql) => work(sql, sha(code)));
 }
 
-export async function withDb(request: Request, work: (sql: Sql) => Promise<Response>, failed = "Chưa đồng bộ được, thử lại sau nhé.") {
-  const url = process.env.DATABASE_URL;
-  if (!url) return reply({ error: "Chưa nối cơ sở dữ liệu." }, 503);
-  const sql = neon(url);
+/** The database with its tables in place; throws when it cannot be reached. */
+export async function database() {
+  const sql = neon(process.env.DATABASE_URL!);
   ready ??= createTables(sql);
+  try { await ready; } catch (error) { ready = null; throw error; }
+  return sql;
+}
+
+export async function withDb(request: Request, work: (sql: Sql) => Promise<Response>, failed = "Chưa đồng bộ được, thử lại sau nhé.") {
+  if (!process.env.DATABASE_URL) return reply({ error: "Chưa nối cơ sở dữ liệu." }, 503);
   try {
-    await ready;
+    const sql = await database();
     return await tooMany(sql, request, "goi", 300, 60) ?? await work(sql);
   } catch (error) {
     ready = null;

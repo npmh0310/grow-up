@@ -20,6 +20,7 @@ import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { Logo } from "./Logo";
 import { ProfileSheet } from "./ProfileSheet";
 import { isActive, navGroups, tabs, type NavItem, SHOW_PREVIEW } from "./nav";
+import { useSettle } from "./useSettle";
 import styles from "./AppShell.module.css";
 
 export interface AppShellProps {
@@ -39,6 +40,7 @@ export function AppShell({ breadcrumb = [], children }: AppShellProps) {
   const { openSheet } = useStore();
   const [navOpen, setNavOpen] = useState(false);
   const avatarButton = useRef<HTMLButtonElement>(null);
+  useSettle();
 
   // On phones a main screen puts its title in the bar, beside the avatar; a child screen has a back button there.
   const parent = breadcrumb.length > 2 ? breadcrumb.at(-2) : undefined;

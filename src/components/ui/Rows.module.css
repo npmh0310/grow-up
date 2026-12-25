@@ -3,6 +3,7 @@
 .heading { font-size: 15px; font-weight: 700; }
 .count { color: var(--color-text-muted); font-size: var(--text-sm); }
 .more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -5px 0 -5px auto; padding: 0; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.sectionHead .actions { display: flex; gap: var(--space-4); margin-left: auto; }
 .muted { color: var(--color-text-muted); font-size: var(--text-xs); }
 .empty { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 

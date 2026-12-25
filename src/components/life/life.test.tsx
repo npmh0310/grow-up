@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 describe("LifeView", () => {
-  it("counts lived items, filters by status and adds from the always-visible input", async () => {
+  it("counts lived items, filters by status and adds from the button beside the title", async () => {
     const user = setup();
     expect(screen.getByText("/100 đã làm")).toHaveTextContent("1/100");
     expect(screen.getByText("Đã viết 3 điều")).toBeInTheDocument();
@@ -42,7 +42,8 @@ describe("LifeView", () => {
     await user.click(filter(/^Đã/));
     expect(items()[0]).toContain("Nấu một bữa cơm");
 
-    await user.type(screen.getByLabelText("Thêm điều muốn làm"), "Lặn ngắm san hô{Enter}");
+    await user.click(screen.getByRole("button", { name: "Thêm điều muốn làm" }));
+    await user.type(screen.getByRole("textbox", { name: "Điều muốn làm" }), "Lặn ngắm san hô{Enter}");
     expect(saved().life.at(-1)?.title).toBe("Lặn ngắm san hô");
     // Back to all, so the new item is in view.
     expect(filter(/^Tất cả/)).toHaveAttribute("aria-pressed", "true");

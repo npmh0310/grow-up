@@ -6,13 +6,14 @@ import { HeaderProgress, PageHeader, WeekStepper, WeekStrip } from "@/components
 import { DayLine } from "@/components/lines/Lines";
 import { DayTasks } from "@/components/tasks/DayTasks";
 import { TaskRow } from "@/components/tasks/TaskRow";
-import { Button, Fold, Section } from "@/components/ui";
+import { AddButton, Button, Fold, Section } from "@/components/ui";
 import { formatDay, shiftDay, tasksOn, type Day } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
+import rows from "@/components/ui/Rows.module.css";
 import styles from "./Today.module.css";
 
 export function TodayView({ initialDay }: { /** Day tapped on Home. */ initialDay?: Day }) {
-  const { state, today } = useStore();
+  const { state, today, openSheet } = useStore();
   // null follows today, so the screen rolls over at midnight.
   const [picked, setPicked] = useState<Day | null>(initialDay && initialDay !== today ? initialDay : null);
   const day = picked ?? today;
@@ -33,7 +34,9 @@ export function TodayView({ initialDay }: { /** Day tapped on Home. */ initialDa
 
     <div className={styles.columns}>
       <div className={styles.column}>
-        {habits.length > 0 && <Section id="today-habits" title="Thói quen" done={habitsDone} count={habits.length}>
+        {(habits.length > 0 || day >= today) && <Section id="today-habits" title="Thói quen" done={habitsDone} count={habits.length}
+          more={day >= today && <AddButton label="Thêm thói quen" onClick={() => openSheet({ kind: "add", tab: "habit" })} />}>
+          {habits.length === 0 && <div className={rows.empty}><p className={rows.muted}>Chưa có thói quen nào.</p></div>}
           <ul role="list" aria-labelledby="today-habits">{habits.map((habit, i) => <HabitRow key={habit.id} habit={habit} day={day} tone={i} />)}</ul>
         </Section>}
 

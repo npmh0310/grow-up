@@ -32,7 +32,7 @@ export default function Page() {
     </ul>
 
     <h2>Ai giữ dữ liệu</h2>
-    <p>Grow Up chạy trên Vercel và lưu cơ sở dữ liệu tại Neon, máy chủ đặt ở Mỹ. Hai bên này xử lý dữ liệu để ứng dụng hoạt động. Grow Up không bán dữ liệu, không có quảng cáo và không dùng dữ liệu Google của bạn vào việc nào khác ngoài đăng nhập.</p>
+    <p>Grow Up chạy trên Vercel và lưu cơ sở dữ liệu tại Neon, máy chủ đặt ở Mỹ. Hai bên này xử lý dữ liệu để ứng dụng hoạt động. Trang quản trị chỉ hiện góp ý và số liệu như số người dùng, dung lượng, lần đồng bộ cuối, không hiện nội dung bạn ghi. Grow Up không bán dữ liệu, không có quảng cáo và không dùng dữ liệu Google của bạn vào việc nào khác ngoài đăng nhập.</p>
 
     <h2>Lưu bao lâu và xóa thế nào</h2>
     <ul>

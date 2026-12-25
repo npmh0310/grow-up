@@ -10,7 +10,7 @@ import { LifeYear } from "@/components/life/LifeMap";
 import { LetterForm, letterTitle, LetterView } from "@/components/life/Letters";
 import { GoalForm } from "./GoalForm";
 import { HabitForm } from "./HabitForm";
-import { LifeAsk, LifeForm } from "./LifeForm";
+import { LifeAdd, LifeAsk, LifeForm } from "./LifeForm";
 import { MetricForm } from "./MetricForm";
 import { TaskForm } from "./TaskForm";
 import styles from "./Sheets.module.css";
@@ -23,7 +23,7 @@ export function SheetHost() {
   if (wanted && wanted !== sheet) setSheet(wanted);
   const content = () => {
     switch (sheet?.kind) {
-      case "add": return sheet.tab === "goal"
+      case "add": return sheet.tab === "life" ? ["Thêm điều muốn làm", <LifeAdd key="life" />] as const : sheet.tab === "goal"
         ? ["Mục tiêu mới", <GoalForm key="goal" lifeId={sheet.lifeId} />] as const
         : [sheet.tab === "habit" ? "Thêm thói quen" : "Thêm việc", <TaskForm key="add" repeats={sheet.tab === "habit"} goalId={sheet.goalId} milestoneId={sheet.milestoneId} day={sheet.day} />] as const;
       case "task": { const task = state.tasks.find((entry) => entry.id === sheet.id); return task && (["Chi tiết việc", <TaskForm key={task.id} task={task} />] as const); }

@@ -10,6 +10,7 @@ import { newId } from "@/store/model";
 import { withoutSample } from "@/store/seed";
 import { useStore } from "@/store/StoreProvider";
 import { parseInvite, readShared, sendRow, type SharedGoal } from "@/store/together";
+import rows from "@/components/ui/Rows.module.css";
 import styles from "./Goals.module.css";
 
 /** Joins a friend's goal from a link (#moi=…) or a pasted code: first shows what it is, then asks for a name. */
@@ -75,7 +76,7 @@ export function JoinDialog() {
   return <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) { setFound(null); setTyped(""); setError(null); } }}
     title={found ? found.goal.title : "Vào mục tiêu của bạn bè"}
     description={found ? "Mọi người chỉ thấy tên bạn và tiến độ mục tiêu này." : "Sao chép liên kết bạn bè gửi, rồi dán vào đây."}
-    trigger={<Button variant="ghost" className={styles.entry} data-invite=""><UserPlus size={18} aria-hidden="true" />Nhập lời mời</Button>}>
+    trigger={<button type="button" className={rows.more}><UserPlus size={15} strokeWidth={2.4} aria-hidden="true" />Nhập lời mời</button>}>
     {found
       ? <form key="name" noValidate className={dialog.sync} onSubmit={(event) => void join(event)}>
           <ul role="list" className={styles.inside} aria-label="Đang có">{found.mates.map((mate, i) => <li key={i}><span className={styles.face} data-tone={i % 3} aria-hidden="true">{[...mate.name][0]?.toUpperCase()}</span>{mate.name}</li>)}</ul>

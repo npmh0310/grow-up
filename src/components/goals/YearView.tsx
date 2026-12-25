@@ -3,12 +3,13 @@
 import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { HeaderProgress, PageHeader } from "@/components/layout";
-import { Button, EmptyState, Illustration } from "@/components/ui";
+import { AddButton, Button, EmptyState, Illustration, Section } from "@/components/ui";
 import { isRecapSeason, recapYear } from "@/components/recap/yearStats";
 import type { Goal } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
 import { GoalPill } from "./GoalPill";
 import { JoinDialog } from "./JoinDialog";
+import rows from "@/components/ui/Rows.module.css";
 import styles from "./Goals.module.css";
 
 /** Compact list of goals; each row opens the goal page. */
@@ -33,14 +34,10 @@ export function YearView() {
       ? <EmptyState centered headingLevel={2} icon={<Illustration name="year" size={120} />} title="Năm nay bạn muốn đi tới đâu?"
           description="Viết ra vài mục tiêu. Trang chủ sẽ nhắc bạn mỗi ngày." action={<div className={styles.start}>{add}<JoinDialog /></div>} />
       : <div className={styles.split}>
-          <section aria-labelledby="year-active" className={styles.section}>
-            <h2 id="year-active" className="visually-hidden">Đang làm</h2>
+          <Section id="year-active" title="Mục tiêu" count={active.length}
+            more={<div className={rows.actions}><JoinDialog /><AddButton label="Thêm mục tiêu" onClick={openAdd} /></div>}>
             {active.length ? <GoalList goals={active} /> : <p className={styles.muted}>Chưa có mục tiêu nào đang làm.</p>}
-            <div className={styles.entries}>
-              <Button variant="ghost" className={styles.entry} onClick={openAdd}><Plus size={18} aria-hidden="true" />Mục tiêu mới</Button>
-              <JoinDialog />
-            </div>
-          </section>
+          </Section>
           <div className={styles.side}>
             {(["paused", "done"] as const).map((status) => {
               const goals = byStatus(status);

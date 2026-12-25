@@ -13,7 +13,7 @@ import { useSync, type Sync } from "./useSync";
 import { useShare } from "./together";
 
 export type SheetState =
-  | { kind: "add"; tab?: "task" | "habit" | "goal"; goalId?: string; milestoneId?: string; day?: Day; lifeId?: string }
+  | { kind: "add"; tab?: "task" | "habit" | "goal" | "life"; goalId?: string; milestoneId?: string; day?: Day; lifeId?: string }
   | { kind: "task" | "habit" | "goal" | "life"; id: string }
   /** The one line about a day, and all of them. */
   | { kind: "line"; day: Day }

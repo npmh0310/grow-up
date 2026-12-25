@@ -49,8 +49,8 @@ async function page(event) {
   const { pathname } = new URL(event.request.url);
   const online = fetch(event.request).then((response) => {
     if (response.status >= 500) throw new Error(String(response.status));
-    // A kept sign-in page would carry the result of an older trip.
-    if (response.ok && !response.redirected && pathname !== "/login") {
+    // A kept sign-in page would carry the result of an older trip, a kept admin page would open after signing out.
+    if (response.ok && !response.redirected && pathname !== "/login" && !pathname.startsWith("/admin")) {
       const copy = response.clone();
       event.waitUntil(caches.open(CACHE).then((cache) => cache.put(pathname, copy)));
     }

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Star } from "lucide-react";
+import { Check, ChevronDown, Plus, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./Rows.module.css";
 
@@ -12,6 +12,11 @@ export function Section({ id, title, done, count = 0, more, children }: { id: st
     </div>
     {children}
   </section>;
+}
+
+/** The one way to add to a list: beside its title, on every screen. */
+export function AddButton({ label, onClick }: { /** Full name for screen readers, starting with "Thêm". */ label: string; onClick: () => void }) {
+  return <button type="button" className={styles.more} aria-label={label} onClick={onClick}><Plus size={15} strokeWidth={2.4} aria-hidden="true" />Thêm</button>;
 }
 
 /** A section the user can fold away. */

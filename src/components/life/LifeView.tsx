@@ -1,14 +1,13 @@
 "use client";
 
 import { Check, CircleDot, Plus } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { HeaderProgress, PageHeader } from "@/components/layout";
-import { IconButton, Illustration, Input } from "@/components/ui";
+import { AddButton, Illustration, Section } from "@/components/ui";
 import { Photo } from "@/components/ui/Photo";
 import rows from "@/components/ui/Rows.module.css";
 import { formatDay, lifeGoal, lifeStatus, newId, SHOW_LINKS, type LifeItem, type LifeStatus } from "@/store/model";
 import { useStore } from "@/store/StoreProvider";
-import { titleError } from "@/store/validate";
 import { Letters } from "./Letters";
 import { LifeMap } from "./LifeMap";
 import styles from "./Life.module.css";
@@ -45,11 +44,13 @@ export function LifeView() {
       </button>)}
     </div>
 
-    {filter === "map" ? <><LifeMap /><Letters /></> : <><AddLife onAdd={add} />{state.life.length === 0
+    {filter === "map" ? <><LifeMap /><Letters /></> : <Section id="life-list" title="Điều muốn làm" count={shown.length}
+      // The new one is not done yet, so go where it will show.
+      more={<AddButton label="Thêm điều muốn làm" onClick={() => { setFilter("all"); openSheet({ kind: "add", tab: "life" }); }} />}>{state.life.length === 0
       ? <div className={styles.empty}>
           <Illustration name="life" size={120} />
           <h2 className={styles.emptyTitle}>Một lần trong đời, bạn muốn…</h2>
-          <p className={styles.muted}>Chạm một gợi ý để thêm, hoặc tự viết ở ô phía trên.</p>
+          <p className={styles.muted}>Chạm một gợi ý để thêm, hoặc bấm Thêm để tự viết.</p>
           <ul role="list" className={styles.suggestions}>
             {SUGGESTIONS.map(([title, area]) => <li key={title}>
               <button type="button" className={styles.suggestion} onClick={() => add(title, area)}><Plus size={16} aria-hidden="true" />{title}</button>
@@ -90,26 +91,6 @@ export function LifeView() {
               </li>;
             })}
           </ul>
-        </>}</>}
+        </>}</Section>}
   </>;
-}
-
-/** One round line to write in, under the filters. */
-function AddLife({ onAdd }: { onAdd: (title: string) => void }) {
-  const { fail } = useStore();
-  const [title, setTitle] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const problem = titleError(title);
-    setError(problem);
-    if (problem) return fail(problem);
-    onAdd(title.trim());
-    setTitle("");
-  };
-  return <form onSubmit={submit} noValidate className={styles.add}>
-    <Input label="Thêm điều muốn làm" value={title} error={error} maxLength={120} autoComplete="off" placeholder="Thêm điều bạn muốn làm"
-      onChange={(event) => { setTitle(event.target.value); setError(null); }}
-      suffix={<IconButton type="submit" size="sm" label="Thêm" className={styles.addButton} icon={<Plus />} />} />
-  </form>;
 }

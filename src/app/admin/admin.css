@@ -1,0 +1,31 @@
+/* Tailwind for the admin page only. "reference" writes no variables and there is no reset, so the app's own styles stay as they are.
+   Not in a layer: globals.css is not either, and would win over every utility. */
+@import "tailwindcss/theme.css" theme(reference);
+@import "tailwindcss/utilities.css" source(none);
+@source "./";
+@source "../../components/shadcn";
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/* shadcn's names on the app's tokens, dark mode included. */
+@theme inline reference {
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-text);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-text);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-text);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-on-accent);
+  --color-secondary: var(--color-accent-soft);
+  --color-secondary-foreground: var(--color-accent);
+  --color-muted: var(--color-surface-muted);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-accent: var(--color-hover);
+  --color-accent-foreground: var(--color-text);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-border);
+  --color-input: var(--color-border-strong);
+  --color-ring: var(--color-accent);
+}
+:where([data-slot]) { border: 0 solid var(--color-border); }
+:where(button[data-slot]) { background: transparent; cursor: pointer; }

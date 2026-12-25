@@ -101,7 +101,7 @@ function Surface({
               event.preventDefault();
               // The opener may be gone (e.g. its row was deleted from the sheet); keep the keyboard on the page.
               const opener = finalFocusRef.current;
-              (opener.isConnected ? opener : document.getElementById("main"))?.focus();
+              (opener.isConnected ? opener : document.getElementById("main"))?.focus({ preventScroll: true });
             }
           }}
           {...(description ? {} : { "aria-describedby": undefined })}

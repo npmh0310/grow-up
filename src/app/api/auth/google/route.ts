@@ -3,7 +3,8 @@ import { backUrl, challenge, FLOW, go, googleReady, random, seal, setCookie } fr
 /** Sends the person to Google. */
 export async function GET(request: Request) {
   if (!googleReady()) return go("/");
-  const flow = { state: random(), nonce: random(), verifier: random() };
+  const admin = new URL(request.url).searchParams.get("ve") === "admin";
+  const flow = { state: random(), nonce: random(), verifier: random(), admin };
   const to = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   to.search = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!, redirect_uri: backUrl(request), response_type: "code", scope: "openid email",

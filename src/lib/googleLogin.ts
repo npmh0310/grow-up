@@ -34,13 +34,13 @@ export function unlock(locked: string, owner: string) {
 
 export const FLOW = "gu_flow";
 export const WHO = "gu_who";
-export interface Flow { state: string; nonce: string; verifier: string }
+export interface Flow { state: string; nonce: string; verifier: string; admin?: boolean }
 export interface Who { sub: string; email: string }
 
 export const cookieOf = (request: Request, name: string) => request.headers.get("cookie")?.split(/; */).find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1);
 /** Lax: sent when Google sends the person back, never with another site's own requests. */
-export const setCookie = (request: Request, name: string, value: string, seconds: number) =>
-  `${name}=${value}; Path=/api; HttpOnly; SameSite=Lax; Max-Age=${seconds}${new URL(request.url).protocol === "https:" ? "; Secure" : ""}`;
+export const setCookie = (request: Request, name: string, value: string, seconds: number, path = "/api") =>
+  `${name}=${value}; Path=${path}; HttpOnly; SameSite=Lax; Max-Age=${seconds}${new URL(request.url).protocol === "https:" ? "; Secure" : ""}`;
 export const backUrl = (request: Request) => `${new URL(request.url).origin}/api/auth/google/callback`;
 export function go(to: string, ...cookies: string[]) {
   const headers = new Headers({ location: to, "cache-control": "no-store" });
@@ -59,5 +59,5 @@ export async function whoSignedIn(code: string, flow: Flow, back: string): Promi
   const claims = JSON.parse(Buffer.from(String(id_token).split(".")[1] ?? "", "base64url").toString());
   const good = ["https://accounts.google.com", "accounts.google.com"].includes(claims.iss)
     && claims.aud === process.env.GOOGLE_CLIENT_ID && claims.nonce === flow.nonce && claims.exp * 1000 > Date.now() && typeof claims.sub === "string" && claims.sub;
-  return good ? { sub: claims.sub, email: String(claims.email ?? "") } : null;
+  return good ? { sub: claims.sub, email: claims.email_verified ? String(claims.email ?? "") : "" } : null;
 }
